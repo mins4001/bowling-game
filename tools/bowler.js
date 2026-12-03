@@ -23,6 +23,8 @@ function styleSpin(sp, st = curStyle()) {
 const BOWLER = (() => {
   // 치수(인치)는 트리포 모델(키 1 → 66인치)의 관절 위치에서 잰 값. 모델 다리 길이가 좌우 조금 달라 따로 둬요
   const GS = 66, GLB_URL = 'bowler.glb';
+  // 2026-12-03 대표님 「볼링장을 더 키워서 캐릭터가 거터로 튀어나오지 않게」: 볼러를 레인 대비 0.85배로(= 볼링장이 1.18배 커 보임). 카메라도 같은 비율로 당겨 화면 속 볼러 크기는 그대로
+  const KS = 0.85;
   const LEG = { R: { x: 3.70, L1: 14.96, L2: 18.30, F: 0.69 }, L: { x: -3.70, L1: 16.16, L2: 16.14, F: 1.64 } };
   const PELVIS_Y = 33.96, SH = { R: [6.25, 16.15, -0.23], L: [-6.26, 16.15, -0.23] }, NECK_Y = 15.35;
   const ARM = { R: { UA: 11.28, FA: 7.70 }, L: { UA: 10.78, FA: 8.32 } };
@@ -110,17 +112,17 @@ const BOWLER = (() => {
       follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.5, abR: -0.15, elR: 0.35, twR: -1.3, shL: -1.3, abL: 1.0, elL: 0.15 },
       finish: { lean: 0.96, twist: 0.4, head: 0.68, shR: 1.35, abR: -0.12, elR: 0.45, twR: -1.3, shL: -1.1, abL: 0.95, elL: 0.2 },
     }),
-    // 덤리스(한 손, 엄지 없이): 손을 공 밑에 컵 모양으로 받치고, 크랭커만큼 높은 백스윙, 클래식과 투핸드 사이 숙임, 손목을 크게 돌리며 팔꿈치 굽힌 팔로스루
+    // 덤리스(한 손, 엄지 없이): 손을 공 밑에 컵 모양으로 받치고, 팔꿈치를 굽힌 채 스윙(2026-12-03 대표님 「백스윙이 그렇게 높으면 안 되고 팔꿈치가 굽어져야」 → 허리~가슴 높이), 손목을 크게 돌리며 팔꿈치 굽힌 팔로스루
     thumbless: mkStyle({
       address: { hipR: 0.12, kneeR: 0.28, hipL: 0.12, kneeL: 0.28 },
       release: { kneeL: 1.62, hipL: 1.22, hipR: -0.92, adR: 0.42 },
     }, {
       address: { lean: 0.26, head: 0.1, shR: 0.25, abR: -0.04, elR: 1.35, twR: 0.9, wrR: 0.5, shL: 0.45, abL: -0.45, elL: 1.35 },
       push: { lean: 0.3, shR: 0.6, elR: 0.4, twR: 0.9, wrR: 0.5, shL: 0.6, abL: -0.3, elL: 0.6 },
-      down: { lean: 0.42, twist: -0.25, head: 0.12, shR: -0.45, elR: 0.1, twR: 0.9, wrR: 0.5, ...BAL.down },
-      top: { lean: 0.85, twist: -0.8, head: 0.35, shR: -2.45, abR: 0.12, elR: 0.2, twR: 1.2, wrR: 0.4, ...BAL.top },
-      drive: { lean: 0.88, twist: -0.3, head: 0.42, shR: -1.1, elR: 0.2, twR: 0.8, wrR: 0.6, ...BAL.drive },
-      release: { lean: 0.88, twist: 0.1, head: 0.45, shR: -0.22, elR: 0.3, twR: -1.4, wrR: 0.55, ...BAL.release },
+      down: { lean: 0.42, twist: -0.2, head: 0.12, shR: -0.45, elR: 0.5, twR: 0.9, wrR: 0.5, ...BAL.down },
+      top: { lean: 0.72, twist: -0.5, head: 0.3, shR: -1.9, abR: 0.1, elR: 0.85, twR: 1.1, wrR: 0.45, ...BAL.top },   // 백스윙은 허리~가슴 높이(공 밑 30인치, 클래식 35·크랭커 49), 팔꿈치를 굽혀 공을 몸 가까이
+      drive: { lean: 0.85, twist: -0.25, head: 0.42, shR: -0.95, elR: 0.8, twR: 0.8, wrR: 0.6, ...BAL.drive },
+      release: { lean: 0.88, twist: 0.1, head: 0.45, shR: -0.22, elR: 0.6, twR: -1.4, wrR: 0.55, ...BAL.release },
       follow: { lean: 0.72, twist: 0.4, head: 0.4, shR: 1.5, abR: -0.45, elR: 1.3, twR: -1.7, ...BAL.release },
       finish: { lean: 0.72, twist: 0.35, head: 0.42, shR: 1.35, abR: -0.4, elR: 1.45, twR: -1.7, shL: -0.35, abL: 1.2, elL: 0.25 },
     }),
@@ -158,7 +160,7 @@ const BOWLER = (() => {
     const grp = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
     const cyl = (r, l, s = 14) => new THREE.CylinderGeometry(r, r, l, s);
     const ring = (r, t) => { const g = new THREE.TorusGeometry(r, t, 8, 28); g.rotateX(Math.PI / 2); return g; };
-    root = new THREE.Group(); root.name = 'bowler';
+    root = new THREE.Group(); root.name = 'bowler'; root.scale.setScalar(KS);
     const shTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, false);
     j.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
     j.shadow.rotation.x = -Math.PI / 2; j.shadow.position.y = 0.1; j.shadow.scale.set(24, 34, 1); j.shadow.renderOrder = 2; root.add(j.shadow);
@@ -190,7 +192,7 @@ const BOWLER = (() => {
       const hdk = j['hd' + k] = grp(el, 0, -A.FA, 0);
       mk(new THREE.SphereGeometry(1.7, 16, 12), skin, hdk, 0, -0.6, 0);
       if (k === 'R') {
-        anchor = new THREE.Object3D(); anchor.position.set(0, -4.6, -0.8); hdk.add(anchor);
+        anchor = new THREE.Object3D(); anchor.position.set(0, -4.6 / KS, -0.8 / KS); hdk.add(anchor);   // 공은 실제 크기 그대로라 손목→공 중심 거리는 월드에서 4.6인치로
       }
     }
     root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
@@ -221,6 +223,25 @@ const BOWLER = (() => {
     outgoingLight *= mix(1., nl < -.05 ? .68 : (nl < .35 ? .85 : 1.), ck); }
   #endif
   #include <opaque_fragment>`);
+  }
+  // 2026-12-03 대표님 「머리 스타일 맞드라이브처럼」: 볼링장 조명(따뜻한 스포트·반구광)이 캐릭터에 그대로 먹어 머리가 갈색으로 번져 보였어요
+  //   → 캐릭터 재질만 맞드라이브 선수 화면처럼 흰 주광 한 개 + 3단 툰(.8 · .91 · 1)으로 칠해요. 옷 2단 명암·머리 그늘(INKSH)도 같은 빛 방향(카메라 기준 왼쪽 위 앞)
+  const MD_KEY = 'normalize(vec3(-.35, .55, .75))';
+  const mdLit = f => sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float kd = dot(normalize(normal), ${MD_KEY}); outgoingLight = diffuseColor.rgb * (kd < -.05 ? .8 : (kd < .35 ? .91 : 1.)); }\n#include <opaque_fragment>`);
+    if (f) f(sh);
+    sh.fragmentShader = sh.fragmentShader.replace(/directionalLights\[0\]\.direction/g, MD_KEY);
+  };
+  // 외곽선(2026-12-03 대표님 「캐릭터 외곽선 추가」): 법선 쪽으로 부풀린 먹색 뒷면. 맞드라이브는 모델 머리의 오목한 눈·입에 선이 비쳐 껐지만, 여기선 모델 머리를 숨기고 매끈한 구 머리를 써서 그 문제가 없어요
+  const INK = 0x15141c;
+  function inkHull(o, th) {
+    const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+    if (o.isSkinnedMesh) {
+      m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * ' + th.toFixed(4) + ';'); };
+      m.customProgramCacheKey = () => 'bwInkS' + th;
+      const h = new THREE.SkinnedMesh(o.geometry, m); h.bind(o.skeleton, o.bindMatrix); h.frustumCulled = false; h.name = 'bwInk'; o.parent.add(h); return h;
+    }
+    const h = new THREE.Mesh(o.geometry, m); h.scale.setScalar(1 + th); h.frustumCulled = false; h.name = 'bwInk'; o.add(h); return h;
   }
   const inShade = sh => {
     sh.vertexShader = 'attribute float aIn;\nvarying float vIn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn = aIn;');
@@ -279,7 +300,7 @@ const BOWLER = (() => {
       if (!o.isSkinnedMesh) return;
       const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace;
       o.material = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
-      o.material.onBeforeCompile = sh => { clothShade(sh); recolor(sh); inShade(sh); };
+      o.material.onBeforeCompile = mdLit(sh => { clothShade(sh); recolor(sh); inShade(sh); }); o.material.customProgramCacheKey = () => 'bwBody';
       try { HM = mdBody(o, PM, RU); if (map && map.image) BASEC = PM.texStats(map.image); } catch (e) { HM = null; console.warn('bowler look', String(e && e.stack || e)); }
     });
     if (BASEC) {
@@ -288,12 +309,15 @@ const BOWLER = (() => {
       RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
     }
     if (HM && bones.Head) {
-      const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = clothShade; return m; };
+      const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = m.userData.mdl = mdLit(clothShade); m.customProgramCacheKey = () => 'bwPart'; return m; };
       const HG = new THREE.Group(); HG.position.copy(HM.lc); HG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(HM.X, HM.Y, HM.Z)); HG.scale.setScalar(HM.rl);
       try {
         const parts = PM.mkParts(THREE, pmat); HG.add(parts.root);
         parts.set({ hairId: KIT.hairId, hairCol: KIT.hair, band: KIT.band, skin: KIT.skin, faceKey: 'std', drawFace: (g, x, y, hr) => drawFace(g, x, y, hr) });
         HG.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+        // 머리카락 덩어리는 부품 파일이 재질 명암(INKSH)을 바꿔 끼워요 → 같은 맞드라이브 빛으로 한 번 더 감싸요(먹선 HULL은 그대로)
+        HG.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshToonMaterial || m.onBeforeCompile === m.userData.mdl) return; const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = mdLit(f); m.customProgramCacheKey = () => 'bwMd|' + k; m.needsUpdate = true; });
+        inkHull(parts.head, 0.035);   // 머리(구) 외곽선. 머리카락은 부품 파일의 먹선이 있어요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
     }
@@ -307,9 +331,10 @@ const BOWLER = (() => {
     sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = 0.75; o.material.metalness = 0; } } });
     if (!bones.Hip || MAP.some(m => !bones[m[1]])) { root.remove(box); console.warn('bowler: 모델 뼈 이름이 달라요'); return; }
     if (PM) try { mdLook(sc, bones, PM); } catch (e) { console.warn('bowler look', String(e && e.stack || e)); }   // 부품 파일을 못 불러오면 트리포 원래 모습(보라 옷) 그대로
+    try { const sk = []; sc.traverse(o => { if (o.isSkinnedMesh && o.name !== 'bwInk') sk.push(o); }); for (const o of sk) inkHull(o, 0.011); } catch (e) { console.warn('bowler ink', e); }   // 몸 외곽선(약 0.6인치)
     // 기본 자세(A자)를 잴 때는 볼러를 원점·정면·오른손으로
-    const keep = [root.position.clone(), root.rotation.y, root.scale.x];
-    root.position.set(0, 0, 0); root.rotation.y = 0; root.scale.x = 1;
+    const keep = [root.position.clone(), root.rotation.y, root.scale.clone()];
+    root.position.set(0, 0, 0); root.rotation.y = 0; root.scale.set(1, 1, 1);
     apply(P0); root.updateMatrixWorld(true);
     const pos = n => bones[n].getWorldPosition(new V3());
     const maps = [];
@@ -324,7 +349,7 @@ const BOWLER = (() => {
     }
     const hipParent = bones.Hip.parent;
     glb = { box, bones, maps, top: hipParent, topRL: hipParent.getWorldQuaternion(new Q()), hipRest: pos('Hip'), hipInv: hipParent.matrixWorld.clone().invert(), pelvisRest: j.pelvis.position.y };
-    root.position.copy(keep[0]); root.rotation.y = keep[1]; root.scale.x = keep[2];
+    root.position.copy(keep[0]); root.rotation.y = keep[1]; root.scale.copy(keep[2]);
     for (const m of fallback) m.visible = false;
     window.__bwGlb = true;
   }
@@ -367,10 +392,10 @@ const BOWLER = (() => {
   // 릴리스 자세에서 손(공 중심)이 몸 기준점에서 얼마나 떨어져 있는지: 공이 파울 라인에서 나가도록 몸 위치를 맞춰요
   function relOff(st, hand) {
     const key = st + hand; if (relCache[key]) return relCache[key];
-    const px = root.position.clone(), sx = root.scale.x, ry = root.rotation.y;
-    root.position.set(0, 0, 0); root.scale.x = hand;
+    const px = root.position.clone(), sx = root.scale.clone(), ry = root.rotation.y;
+    root.position.set(0, 0, 0); root.scale.set(hand * KS, KS, KS);
     apply(POSES[st].release); root.updateMatrixWorld(true); anchor.getWorldPosition(_w);
-    root.position.copy(px); root.scale.x = sx; root.rotation.y = ry;
+    root.position.copy(px); root.scale.copy(sx); root.rotation.y = ry;
     return (relCache[key] = { x: _w.x, z: _w.z });
   }
   // 파울 선: 두 발끝 중 앞선 쪽이 선(z=0) 뒤 FOUL_GAP 안으로 들어오면 몸을 뒤로 물려요. 볼러 원점에서 발끝까지 거리를 돌려줘요
@@ -431,7 +456,7 @@ const BOWLER = (() => {
     else if (!aimLike && (mode === 'title' || mode === 'menu' || mode === 'boot') && B.phase !== 'idle') { B.phase = 'idle'; B.react = null; }
     const hand = B.phase === 'thrown' ? B.hand : B.dbg && B.dbg.hand ? isHand(B.dbg.hand) : spect ? (B.oppHand || 1) : isHand(settings.hand);   // 점검용 debug({hand})는 조준 단계에도 적용
     B.handNow = hand;
-    root.scale.x = hand;
+    root.scale.set(hand * KS, KS, KS);
     const swing = B.dbg ? B.dbg.swing : spect ? specSwing(rdt) : window.__pcSwing ? window.__pcSwing() : null;   // 이 함수 안에서는 '지금 보이는 볼러'의 스윙
     const st = B.phase === 'aim' ? (B.dbg ? B.dbg.st : spect ? B.oppSt || 'classic' : curStyle()) : B.style;
     const PS = POSES[st];
@@ -440,7 +465,7 @@ const BOWLER = (() => {
       B.style = st;
       const bx = B.phase === 'aim' ? ballX : 0;
       const off = relOff(st, hand);
-      x = bx - off.x; const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH;
+      x = bx - off.x; const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS;
       const breathe = Math.sin(B.t * 2.2) * 0.02;
       if (B.phase === 'idle') { pose = mix(IDLE, P({ lean: breathe }), 0.5); pose.lean += breathe; z = zSt; }
       else if (swing && swing.phase !== 'grab') {
@@ -485,7 +510,7 @@ const BOWLER = (() => {
     root.position.set(x, 0, z);
     apply(pose);
     // 파울 선을 넘지 않게(발끝이 선 뒤 FOUL_GAP 안으로 오면 몸째 뒤로)
-    const tz = z + toeFront() - (glb ? SHOE_TIP : 0);   // 모델이 있으면 실제 신발 앞끝 기준
+    const tz = z + toeFront() - (glb ? SHOE_TIP * KS : 0);   // 모델이 있으면 실제 신발 앞끝 기준
     if (tz < FOUL_GAP) { z += FOUL_GAP - tz; root.position.z = z; }
     B.toeZ = Math.max(tz, FOUL_GAP);
     root.updateMatrixWorld(true);

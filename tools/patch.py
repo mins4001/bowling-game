@@ -58,7 +58,7 @@ s = s[:m.end()] + EN + s[m.end():]
 
 # 4) 카메라: 캐릭터가 보이도록 뒤·위로
 rep('const EYE_H = 73.8, EYE_BACK = 240, PITCH = 9.4 * Math.PI / 180;',
-    'const EYE_H = 73.8, EYE_BACK = 240, PITCH = 9.4 * Math.PI / 180;\nconst CAM_H = 150, CAM_BACK = 540, CAM_SIDE = 18, CAM_PITCH = 12.2 * Math.PI / 180, CAM_LOOK_Z = (back, h) => h - Math.tan(CAM_PITCH) * (600 + back);   // 3인칭: 볼러 뒤·위')
+    'const EYE_H = 73.8, EYE_BACK = 240, PITCH = 9.4 * Math.PI / 180;\nconst CAM_H = 128, CAM_BACK = 460, CAM_SIDE = 15, CAM_PITCH = 12.2 * Math.PI / 180, CAM_LOOK_Z = (back, h) => h - Math.tan(CAM_PITCH) * (600 + back);   // 3인칭: 볼러 뒤·위')
 rep('this.pos = new Spring(T3(0, -EYE_BACK, EYE_H), 20); this.look = new Spring(T3(0, 600, EYE_H - Math.tan(PITCH) * 840), 20);',
     'this.pos = new Spring(T3(0, -CAM_BACK, CAM_H), 20); this.look = new Spring(T3(0, 600, CAM_LOOK_Z(CAM_BACK, CAM_H)), 20);')
 rep('let pos = T3(cx, -EYE_BACK, EYE_H), look = T3(cx * 0.6, 600, EYE_H - Math.tan(PITCH) * 840), fov = rig.vfovBase, k = 18, z = 0.9;',
@@ -69,6 +69,25 @@ rep('pos = T3(cx + 3 * d, -EYE_BACK - 30 * d, EYE_H * (1 - 0.08 * d));',
     'pos = T3(cx + side + 3 * d, -CAM_BACK - 30 * d, CAM_H * (1 - 0.05 * d));')
 rep('pos = T3(cx + (L.x - cx) * 0.18, -EYE_BACK + run, EYE_H - run * 0.06);',
     'pos = T3(cx + side * (1 - run / 150) + (L.x - cx) * 0.18, -CAM_BACK + run * 0.9, CAM_H + run * 0.75);   // 볼러 머리 위로 넘겨 공을 봐요')
+
+# 4-2) 어프로치(파울 선 뒤): 원본은 레인·거터·거터 덮개가 파울 선 뒤 90인치까지 이어져 볼러 발·팔이 거터 홈 위로 나갔어요
+#   (2026-12-03 대표님 「볼링장을 더 키워서 캐릭터가 거터로 튀어나오지 않게」) → 실제 볼링장처럼 거터는 파울 선에서 시작하고, 그 뒤는 옆 레인까지 이어진 평평한 나무 바닥
+rep("""  for (const side of [-1, 1]) {
+    const gut = new THREE.Mesh(new THREE.CylinderGeometry(GUT / 2, GUT / 2, len, 18, 1, true, Math.PI / 2, Math.PI), gutMat);
+    gut.rotation.x = -Math.PI / 2; gut.position.set(side * (half + GUT / 2), 0, -(LANE_Y0 + len / 2)); gut.receiveShadow = true; stageGroup.add(gut);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(10, 3, len), dark);
+    cap.position.set(side * (half + GUT + 5), 1.5, -(LANE_Y0 + len / 2)); stageGroup.add(cap);
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, len), glowMat); gl.position.set(side * (half + GUT + 0.6), 3.1, -(LANE_Y0 + len / 2)); gl.visible = false; stageGroup.add(gl); glows.push(gl);""",
+"""  const lenG = YB;   // 거터·덮개는 파울 선(0)부터
+  const apMat = TM({ color: 0xd9a46a }), apW = half + GUT * 2 + 10;   // 어프로치 바닥: 레인 옆 → 옆 레인 시작까지
+  for (const side of [-1, 1]) {
+    const ap = new THREE.Mesh(new THREE.PlaneGeometry(apW - half, -LANE_Y0), apMat);
+    ap.rotation.x = -Math.PI / 2; ap.position.set(side * (half + apW) / 2, 0.02, -LANE_Y0 / 2); ap.receiveShadow = true; stageGroup.add(ap);
+    const gut = new THREE.Mesh(new THREE.CylinderGeometry(GUT / 2, GUT / 2, lenG, 18, 1, true, Math.PI / 2, Math.PI), gutMat);
+    gut.rotation.x = -Math.PI / 2; gut.position.set(side * (half + GUT / 2), 0, -(lenG / 2)); gut.receiveShadow = true; stageGroup.add(gut);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(10, 3, lenG), dark);
+    cap.position.set(side * (half + GUT + 5), 1.5, -(lenG / 2)); stageGroup.add(cap);
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, lenG), glowMat); gl.position.set(side * (half + GUT + 0.6), 3.1, -(lenG / 2)); gl.visible = false; stageGroup.add(gl); glows.push(gl);""")
 
 # 4-1) 트리포 모델 로더
 rep("import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';\n",
