@@ -1669,6 +1669,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
     </section>
     <section class="overlay" id="setup" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" data-click="#suBack" aria-label="뒤로">←</button><h2 id="suTitle">경기</h2></div></div>
+      <section class="bsec" id="suFmtWrap"><div class="shead"><span>경기 방식</span></div><div class="seg" id="suFmt"><button data-v="open">오픈</button><button data-v="league">리그</button></div><p class="pdesc2" id="suFmtDesc"></p></section>
       <section class="bsec" id="suSubWrap" hidden><div class="seg" id="suSub"><button data-v="free">자유 연습</button><button data-v="spare">스페어 연습</button></div></section>
       <section class="bsec"><div class="shead"><span>오일 패턴</span></div><div class="patgrid" id="suPats"></div><p class="pdesc2" id="suPatDesc"></p></section>
       <section class="bsec"><div class="shead"><span id="suBagHead">가방 (최대 2개)</span></div><div id="suCats"></div><div class="ballrow" id="suBalls"></div><p class="pdesc2" id="suBallNote"></p></section>
@@ -2251,7 +2252,7 @@ const STAGES = [
     unlock: { patterns: ['medium'] } },
   { name: '상급', learn: '패턴과 공 특성에 맞춘 조정', tasks: [
       { id: 'p180', name: '서로 다른 패턴 3개에서 180점 이상', need: 3 }],
-    unlock: { balls: [], patterns: ['long'], oilChange: true } },
+    unlock: { balls: [], patterns: ['long'] } },
   { name: '프로', learn: '레인 변화와 상대 전략', tasks: [], unlock: {} },
 ];
 const UNLOCK_TXT = u => [...(u.balls || []).map(b => `${BALLS[b].name} 공`), ...(u.patterns || []).map(p => `${PATTERNS[p].name} 패턴`), u.oilChange ? '경기 중 오일 변화' : ''].filter(Boolean).join(', ');
@@ -3849,6 +3850,7 @@ const BOWLER = (() => {
      choose: 가방에 공이 둘 이상이면 고르기 UI(게임 쪽 #rackPick)를 띄우고 고를 때까지 기다려요(숨쉬기·공 보기)
      take  : 고른 공 칸 앞으로 옮겨 서며 숙여 잡고 → 일어서기 → 서는 곳으로 걷기 → 어드레스 */
   // tw 수건 집기 → tgo 고른 공 앞으로(숙임) → wipe 문질러 닦기 끝 → drop 수건 내려놓기 → grab 공 잡기 → up 일어서기 → walk 서는 곳 → end 어드레스
+  const YAW_RET = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 보는 방향
   const TK = { tw: 0.55, tgo: 1.0, wipe: 2.05, drop: 2.4, grab: 2.7, up: 3.35, walk: 4.45, end: 4.85 }, COME = 1.5, BLEND = 0.45, WIPE_T = 0.42;
   const TOWEL = P({ lean: 0.42, head: -0.2, shR: 0.7, abR: 0.1, elR: 0.5, shL: 0.15, abL: 0.12, elL: 0.45, hipR: 0.35, kneeR: 0.6, hipL: 0.35, kneeL: 0.6 });
   const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
@@ -3888,8 +3890,11 @@ const BOWLER = (() => {
   function startPick(roll) {
     if (!roll && B.pick) return;
     rackFill(roll ? curBall : null);
-    const yaw = root.rotation.y % (Math.PI * 2);
-    B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0: Math.abs(yaw) > Math.PI ? yaw - Math.sign(yaw) * Math.PI * 2 : yaw, from: B.last ? Object.assign({}, B.last) : null, id: null };
+    // 지금 방향을 리턴기 쪽(YAW_RET)에서 가장 가까운 같은 각도로 바꿔 짧은 쪽으로 돌아요. 만세는 리턴기 반대쪽(시계 방향)으로 돌아서
+    // 리턴기로 갈 때 같은 방향으로 이어 돌아요(2026-12-03 「세레모니하고 리턴기로 돌아갈 때 반대로 돌아가지 않고 바로」)
+    // 만세 중(덜 돌았어도)이면 시계 방향(각도가 줄어드는 쪽)으로만 이어 돌아요
+    const T2 = Math.PI * 2, dy = root.rotation.y - YAW_RET, yaw0 = YAW_RET + (B.react === 'cheer' ? ((dy % T2) + T2) % T2 : dy - T2 * Math.round(dy / T2));
+    B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0, from: B.last ? Object.assign({}, B.last) : null, id: null };
   }
   function pickNext() {
     const k = B.pick;
@@ -3899,14 +3904,14 @@ const BOWLER = (() => {
   }
   // 줍는 동안의 자세·위치 → { pose, x, z }
   function pickPose(PS, xA, zA) {
-    const k = B.pick, R = RET, px = R.RX + 17, YAW = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 봐요
+    const k = B.pick, R = RET, px = R.RX + 17, YAW = YAW_RET;
     const carry = Object.assign({}, PS.address), t = k.t;
     let pose, x, z, yaw = YAW;
     if (k.st === 'come') {
       const pz = (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1, e = ease(clamp(t / COME, 0, 1)), d = Math.hypot(px - k.x0, pz - k.z0) * e;
       x = k.x0 + (px - k.x0) * e; z = k.z0 + (pz - k.z0) * e;
       pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.1)) * clamp(d / 6, 0, 1));
-      yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp((e - 0.2) / 0.8, 0, 1));
+      yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp(e / 0.75, 0, 1));   // 걷기 시작과 함께 바로 리턴기 쪽으로 돌아요
       if (k.from) pose = mix(k.from, pose, ease(clamp(t / BLEND, 0, 1)));   // 던진 뒤 자세에서 부드럽게 이어서
     } else if (k.st === 'choose') {
       x = k.xs; z = k.zs; pose = Object.assign({}, LOOKR); pose.lean += Math.sin(B.t * 2.2) * 0.02; pose.head -= 0.08;
@@ -4327,7 +4332,7 @@ const BOWLER = (() => {
         B.reactT += rdt;
         const rp = reactPose(B.react, B.reactT), k = ease(clamp(B.reactT / 0.35, 0, 1));
         pose = mix(pose, rp, k);
-        if (B.react === 'cheer') pose.yaw = Math.PI * k * hand;
+        if (B.react === 'cheer') pose.yaw = -Math.PI * k;   // 리턴기(왼쪽) 반대로 돌아 뒤를 봐요(왼손·오른손 같은 방향: 회전은 거울 뒤에 적용)
       }
       B.last = pose;
     }
@@ -4409,7 +4414,7 @@ const BOWLER = (() => {
     get root() { return root; },
     // 화면 점검용: 스타일·스윙을 직접 넣어 자세를 고정해 봐요(null이면 해제)
     debug(d) { B.dbg = d; if (d && d.thrown != null) { B.phase = 'thrown'; B.style = d.st; B.hand = d.hand || 1; B.relT = d.thrown; B.rel = B.rel || { x: B.x, z: B.z }; } },
-    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, toeZ: B.toeZ, glb: !!glb, pick: B.pick && { st: B.pick.st, t: +B.pick.t.toFixed(2) }, towel: TWL.on }; },
+    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, yaw: root && +root.rotation.y.toFixed(2), toeZ: B.toeZ, glb: !!glb, pick: B.pick && { st: B.pick.st, t: +B.pick.t.toFixed(2) }, towel: TWL.on }; },
     get poses() { return POSES; },   // 점검용: 자세 값 확인·시험 조정
   };
 })();
@@ -4441,6 +4446,29 @@ function freshSim(rackState, oil) {
 }
 const pinCount = () => sim ? sim.pins.length : 0;
 
+/* ================= 레인 배정 =================
+  같은 패턴이라도 레인마다 오일 양·길이·바깥 마름이 조금씩 달라요: 더 도는 레인(오일 적고 짧음) · 보통 · 밀리는 레인(많고 길음)이 1/3씩.
+  리그는 이웃한 두 레인(홀수·짝수)을 프레임마다 번갈아, 레인마다 오일이 따로 말라요 */
+const LANE_KIND = [
+  { k: 'hook', vol: [0.86, 0.93], len: [-2, -1], out: [0.8, 0.9] },
+  { k: 'even', vol: [0.96, 1.04], len: [0, 0], out: [0.95, 1.05] },
+  { k: 'push', vol: [1.08, 1.18], len: [1, 3], out: [1.12, 1.3] },
+];
+function laneOil(pat, c, grid) {
+  const P = PATTERNS[pat];
+  PHYS.fillOil(grid, { len: P.len + c.len, amount: b => P.amount(b) * c.vol * (b <= 7 || b >= 33 ? c.out : 1) });
+  return grid;
+}
+function makeLanes(pat, n) {
+  const r = a => a[0] + (a[1] - a[0]) * Math.random();
+  const no0 = n === 2 ? 1 + 2 * Math.floor(Math.random() * 12) : 1 + Math.floor(Math.random() * 24);
+  return Array.from({ length: n }, (_, i) => {
+    const K = LANE_KIND[Math.floor(Math.random() * LANE_KIND.length)], c = { k: K.k, vol: +r(K.vol).toFixed(3), len: Math.round(r(K.len)), out: +r(K.out).toFixed(3) };
+    return { no: no0 + i, c, oil: laneOil(pat, c, new Float32Array(PHYS.OIL_COLS * PHYS.OIL_ROWS)) };
+  });
+}
+const laneNow = S => S && S.lanes && S.lanes.length ? S.lanes[S.lanes.length > 1 ? S.fi % 2 : 0] : null;
+const laneTxt = S => S && S.lanes ? `${S.lanes.map(l => l.no).join('·')}번 레인 · ` : '';
 /* ================= 세션 ================= */
 function newSession(kind, opts = {}) {
   const pat = opts.pattern || 'house';
@@ -4449,6 +4477,7 @@ function newSession(kind, opts = {}) {
   const n = opts.frames || 10;
   NO_ASSIST = !!opts.online;
   session = { sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, n, online: opts.online || null, pattern: pat, oil, oilChange: !!opts.oilChange, rules: opts.rules || null, frames: Array.from({ length: n }, () => ({ rolls: [], split: false })), fi: 0, rack: 'full', throws: [], spare: opts.spare ?? 0, spareIdx: 0, made: 0, tried: 0, assist: assistOn(), streak: 0, pocket4: 0, trial: opts.trial && BALLS[opts.trial] ? opts.trial : null };
+  if (opts.lanes) { session.lanes = makeLanes(pat, opts.lanes); session.oil = session.lanes[0].oil; }
   fixBag(); if (!canUseBall(curBall)) curBall = bagArr()[0];
   if (opts.ball && canUseBall(opts.ball)) curBall = opts.ball;
   if (session.trial) curBall = session.trial;   // 상점 체험: 아직 없는 공도 이 세션에서만 굴려봐요
@@ -4591,15 +4620,19 @@ function analyze(path, params, hitT) {
   const gutter = path.some(s => s.st === 'gutter' && (hitT == null || s.t < hitT));   // 핀을 맞힌 뒤 튕겨서 빠진 건 거터가 아니에요
   return { arrow: arrow ? brd(arrow.x) : null, bp: hooked ? bp : null, entry: gutter ? null : entry, rollFt, gutter, pocket: !!(entry && !gutter && entry.b >= 16 && entry.b <= 19.5 && entry.ang > 0), path: path.map(s => ({ b: brd(s.x), ft: s.d / PHYS.FT, slip: s.slip, st: s.st, sp: s.sp })) };
 }
-function oilWear(path, absorb) {
+const WEAR_W = [[0, 1], [-1, 0.55], [1, 0.55], [-2, 0.2], [2, 0.2]];
+function oilWear(path, absorb, wide) {
   const g = session.oil, C = PHYS.OIL_COLS, Rw = PHYS.OIL_ROWS;
   for (const s of path) {
     if (s.st !== 'lane') continue;
     const i = PHYS.oilIndex(s.x, s.d); if (i < 0) continue;
-    const take = g[i] * 0.012 * absorb;
-    g[i] -= take;
-    const j = i + 4 * C;                       // 4피트 뒤로 밀림(캐리다운)
-    if (j < C * Rw) g[j] = Math.min(1.2, g[j] + take * 0.35);
+    for (const [o, w] of wide ? WEAR_W : WEAR_W.slice(0, 1)) {
+      const c = i % C + o; if (c < 0 || c >= C) continue;
+      const ii = i + o, take = g[ii] * 0.012 * absorb * w;
+      g[ii] -= take;
+      const j = ii + 4 * C;                      // 4피트 뒤로 밀림(캐리다운)
+      if (j < C * Rw) g[j] = Math.min(1.2, g[j] + take * 0.35);
+    }
   }
 }
 const ADJ = (() => { const P = PHYS.PIN_SPOTS, a = {}; for (let i = 1; i <= 10; i++) { a[i] = []; for (let j = 1; j <= 10; j++) if (i !== j && Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) < 12.5) a[i].push(j); } return a; })();
@@ -4627,7 +4660,7 @@ function endThrow() {
   L.result = { knocked, standIds, ana, afterRack: standing.map(p => { const t = p.body.translation(), q = p.body.rotation(); const n = Math.hypot(q.y, q.w) || 1; return { id: p.id, t: { x: t.x, y: 0.0005, z: t.z }, q: { x: 0, y: q.y / n, z: 0, w: q.w / n } }; }) };
   session.throws.push(L);
   if (session.online) netResult(L);
-  if (session.oilChange) oilWear(sim.path, BALLS[L.ball].absorb);
+  if (session.oilChange) oilWear(sim.path, BALLS[L.ball].absorb, !session.online);
   if (!L.assist && !session.trial) { meta.throws++; if (ana.pocket) meta.pocket++; if (ana.pocket && ana.entry.ang >= 3.5) bumpTask('pocket4'); saveMeta(); }
   if (session.kind === 'game') gameRoll(knocked, standIds, ana);
   else if (session.kind === 'practice') practiceRoll(knocked, standIds, ana);
@@ -4729,6 +4762,7 @@ function gameRoll(knocked, standIds, ana) {
   const quick = (S.tour && frameDone) || !(frameDone && S.fi + 1 >= S.n);
   setTimeout(() => {
     if (frameDone) S.fi++;
+    if (frameDone && S.lanes && S.lanes.length > 1 && S.fi < S.n) { const LN = laneNow(S); S.oil = LN.oil; toast(`${LN.no}번 레인으로 옮겨요`); }   // 리그: 다음 프레임은 옆 레인
     if (S.online) netProgress();
     // 토너먼트: 내 프레임이 끝나면 상대가 그 프레임을 굴리는 걸 보여주고 이어가요
     if (S.tour && frameDone) {   // 핀세터가 새 랙을 세운 뒤 상대가 그 프레임을 굴려요
@@ -4807,7 +4841,7 @@ function spareRoll(knocked, standIds, ana) {
   session.rack = SPARES[session.spare].ids.slice();
   setTimeout(() => { mode = 'sweep'; sweepT = 0; }, 150);   // 결과 문구와 동시에 핀세터
 }
-function resetOil() { PHYS.fillOil(session.oil, PATTERNS[session.pattern]); makeOilMapTex(); toast('오일을 새로 깔았어요'); }
+function resetOil() { const LN = laneNow(session); if (LN) laneOil(session.pattern, LN.c, session.oil); else PHYS.fillOil(session.oil, PATTERNS[session.pattern]); makeOilMapTex(); toast('오일을 새로 깔았어요'); }
 
 /* ================= 온라인 투구 시간: 10초 + 10초 카운트다운, 넘기면 파울(F, 0점) ================= */
 const FOUL = { since: 0, key: '', shown: -1 };
@@ -6391,7 +6425,7 @@ document.querySelector('#menu').addEventListener('click', e => {
 });
 
 /* ================= 경기 설정 ================= */
-let setup = { kind: 'game', sub: 'free', pattern: 'house', ball: 'spare', oilChange: false, spare: 0, spareRandom: false };
+let setup = { kind: 'game', sub: 'free', pattern: 'house', ball: 'spare', oilChange: true, spare: 0, spareRandom: false, fmt: settings.fmt === 'league' ? 'league' : 'open' };
 function oilSvg(p) {
   const P = PATTERNS[p], W = 120, H = 34;
   let bars = '';
@@ -6463,6 +6497,9 @@ function renderSetup() {
   const k = setup.kind, spareMode = k === 'practice' && setup.sub === 'spare';
   $('#suTitle').textContent = k === 'game' ? 'GAME' : k === 'quick' ? 'QUICK GAME' : 'PRACTICE';
   $('#suSubWrap').hidden = k !== 'practice';
+  $('#suFmtWrap').hidden = k === 'practice';
+  $('#suFmt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === setup.fmt)));
+  $('#suFmtDesc').textContent = setup.fmt === 'league' ? '이웃한 두 레인을 한 프레임씩 번갈아 쳐요. 같은 패턴이라도 레인마다 오일이 조금씩 달라요' : '배정받은 레인 하나에서 끝까지 쳐요. 같은 패턴이라도 레인마다 오일이 조금씩 달라요';
   $('#setup').classList.toggle('spare', spareMode);   // 스페어 연습: 패턴 설명을 줄여 한 화면에
   $('#suSub').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === setup.sub)));
   $('#suPats').innerHTML = Object.keys(PATTERNS).map(p => {
@@ -6476,9 +6513,10 @@ function renderSetup() {
   $('#suBagHead').textContent = `가방 (최대 ${bagMax()}개)`;
   $('#suSpareWrap').hidden = !spareMode;
   if (spareMode) $('#suSpares').innerHTML = `<button class="chip ${setup.spareRandom ? 'set' : ''}" data-s="r">무작위</button>` + SPARES.map((s, i) => { const r = meta.spareDrill[s.name]; return `<button class="chip ${!setup.spareRandom && setup.spare === i ? 'set' : ''}" data-s="${i}">${s.name}${r ? ` <small>${Math.round(r[0] / r[1] * 100)}%</small>` : ''}</button>`; }).join('');
-  $('#suOilWrap').hidden = !meta.oilChange || spareMode;
+  $('#suOilWrap').hidden = true;   // 오일은 언제나 던질수록 말라요(켜고 끄기 없음)
   $('#suOil').setAttribute('aria-pressed', String(setup.oilChange));
 }
+$('#suFmt').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; setup.fmt = settings.fmt = v; saveSettings(); audio.tick(); renderSetup(); });
 $('#suSub').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; setup.sub = v; audio.tick(); renderSetup(); });
 $('#suPats').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; setup.pattern = b.dataset.p; audio.tick(); renderSetup(); });
 $('#suCats').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; setBagCat(c.dataset.cat); renderSetup(); });
@@ -6494,10 +6532,10 @@ $('#suGo').addEventListener('click', () => {
   const k = setup.kind, spareMode = k === 'practice' && setup.sub === 'spare';
   const kind = k === 'practice' ? (spareMode ? 'spare' : 'practice') : 'game';
   const sp = setup.spareRandom ? Math.floor(Math.random() * SPARES.length) : setup.spare;
-  newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: setup.oilChange, spare: sp, frames: k === 'quick' ? 5 : 10 });
+  newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: true, spare: sp, frames: k === 'quick' ? 5 : 10, lanes: kind === 'game' && setup.fmt === 'league' ? 2 : 1 });
   session.spareRandom = setup.spareRandom; session.mode = k;
   setOilMap(kind === 'practice');
-  banner(kind === 'game' ? (k === 'quick' ? '신속 경기' : '1프레임') : kind === 'practice' ? '연습' : SPARES[sp].name, `${PATTERNS[setup.pattern].name} · ${BALLS[curBall].name}${kind === 'spare' ? ' · ' + SPARES[sp].tip : ''}`);
+  banner(kind === 'game' ? (k === 'quick' ? '신속 경기' : '1프레임') : kind === 'practice' ? '연습' : SPARES[sp].name, `${laneTxt(session)}${PATTERNS[setup.pattern].name} · ${BALLS[curBall].name}${kind === 'spare' ? ' · ' + SPARES[sp].tip : ''}`);
 });
 
 /* ================= HUD ================= */
@@ -6542,7 +6580,7 @@ function updateHud() {
   $('#styleChip').textContent = STYLES[curStyle()].name; $('#styleChip').hidden = oppShot;
   $('#retBtn').hidden = oppShot || mode === 'over' || !!(S.lockBalls && S.lockBalls.length < 2);   // 토너먼트는 처음 고른 공들로만
   $('#emoBtn').hidden = !(S.online && NET.match && NET.match.started && !NET.match.finished); if ($('#emoBtn').hidden) $('#emoTray').hidden = true;
-  $('#patChip').textContent = `${PATTERNS[S.pattern].name} ${PATTERNS[S.pattern].len}ft${S.oilChange ? ' · 오일 변화' : ''}`;
+  $('#patChip').textContent = `${PATTERNS[S.pattern].name} ${PATTERNS[S.pattern].len}ft${laneNow(S) ? ` · ${laneNow(S).no}번 레인` : S.oilChange ? ' · 오일 변화' : ''}`;
   const L = lastThrow;
   $('#throwInfo').textContent = L ? `${L.kmh.toFixed(1)} km/h · ${L.rpm} RPM · 축 ${L.axis}°${L.perfect ? ' · PERFECT' : ''}` : '';
   $('#oilBtn').hidden = S.kind !== 'practice' && S.kind !== 'game';
@@ -7466,7 +7504,7 @@ function screenSnap() {
     const S = session;
     const last = SS.get('pc-screen');
     if (mode !== 'aim') return last && last.v === 'game' ? last : null;   // 굴러가는 중에는 직전 조준 상태를 유지
-    return { v: 'game', S: { kind: S.kind, n: S.n, pattern: S.pattern, oil: Array.from(S.oil, x => Math.round(x * 1000) / 1000), oilChange: S.oilChange, frames: S.frames, fi: S.fi, rack: S.rack, spare: S.spare, spareIdx: S.spareIdx, made: S.made, tried: S.tried, streak: S.streak, pocket4: S.pocket4, mode: S.mode, spareRandom: S.spareRandom,
+    return { v: 'game', S: { kind: S.kind, n: S.n, pattern: S.pattern, oil: Array.from(S.oil, x => Math.round(x * 1000) / 1000), oilChange: S.oilChange, frames: S.frames, fi: S.fi, rack: S.rack, spare: S.spare, spareIdx: S.spareIdx, made: S.made, tried: S.tried, streak: S.streak, pocket4: S.pocket4, mode: S.mode, spareRandom: S.spareRandom, lanes: S.lanes ? S.lanes.map(l => ({ no: l.no, c: l.c, oil: Array.from(l.oil, x => Math.round(x * 1000) / 1000) })) : null,
       throws: S.throws.map(t => ({ kmh: t.kmh, spareShot: t.spareShot, result: { standIds: t.result ? t.result.standIds : [], ana: { entry: t.result && t.result.ana.entry, pocket: t.result && t.result.ana.pocket } } })) },
       ball: curBall, x: ballX, off: aimOff, oilMap: typeof oilMapOn !== 'undefined' ? oilMapOn : false };
   }
@@ -7492,6 +7530,7 @@ function restoreScreen() {
       const S = s.S;
       newSession(S.kind, { pattern: S.pattern, frames: S.n, ball: s.ball, oilChange: S.oilChange, spare: S.spare });
       Object.assign(session, S, { oil: Float32Array.from(S.oil) });
+      if (S.lanes) { session.lanes = S.lanes.map(l => ({ no: l.no, c: l.c, oil: Float32Array.from(l.oil) })); session.oil = laneNow(session).oil; } else session.lanes = null;
       curBall = canUseBall(s.ball) ? s.ball : meta.bag[0]; ballX = s.x; aimOff = s.off;
       if ((S.kind === 'practice' || S.kind === 'game') && typeof setOilMap === 'function') setOilMap(!!s.oilMap);
       startRoll(); toast('하던 경기를 이어서 해요');

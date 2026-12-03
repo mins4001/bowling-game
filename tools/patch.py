@@ -439,5 +439,87 @@ rep("  const fabOff = $('#menu').hidden || homeView !== 'main' || !$('#chat').hi
     "  const fabOff = true, fab = $('#chatFab');   // 홈 채팅은 위 줄 버튼(#homeChat)으로 옮겼어요")
 rep("  const c = $('#passCard'); if (c && !$('#menu').hidden) c.outerHTML = passCardHtml();\n",
     "  const c = $('#passCard'); if (c && !$('#menu').hidden) c.outerHTML = passCardHtml();\n  if (!$('#menu').hidden && homeView === 'main') renderHome();   // 홈 배틀패스 아이콘(레벨·받을 보상) 갱신\n")
+
+# 16) 경기 방식·레인 배정·오일 마름(2026-12-03 대표님 「게임 시작할 때 오픈으로 할지 리그로 할지 · 리그면 한 프레임마다 레인 번갈아
+#     · 같은 하우스 패턴이라도 레인이 랜덤으로 배정(조금 더 돌 수도 밀릴 수도 같을 수도) · 치면 칠수록 드라이해지도록」)
+#   경기 설정 화면에서 시작한 경기만(온라인·토너먼트·체험은 예전 그대로 — 온라인은 두 사람의 오일 계산이 같아야 해서)
+rep("""      <section class="bsec" id="suSubWrap" hidden>""",
+    """      <section class="bsec" id="suFmtWrap"><div class="shead"><span>경기 방식</span></div><div class="seg" id="suFmt"><button data-v="open">오픈</button><button data-v="league">리그</button></div><p class="pdesc2" id="suFmtDesc"></p></section>
+      <section class="bsec" id="suSubWrap" hidden>""")
+rep("let setup = { kind: 'game', sub: 'free', pattern: 'house', ball: 'spare', oilChange: false, spare: 0, spareRandom: false };",
+    "let setup = { kind: 'game', sub: 'free', pattern: 'house', ball: 'spare', oilChange: true, spare: 0, spareRandom: false, fmt: settings.fmt === 'league' ? 'league' : 'open' };")
+rep("  $('#suSubWrap').hidden = k !== 'practice';\n",
+    "  $('#suSubWrap').hidden = k !== 'practice';\n"
+    "  $('#suFmtWrap').hidden = k === 'practice';\n"
+    "  $('#suFmt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === setup.fmt)));\n"
+    "  $('#suFmtDesc').textContent = setup.fmt === 'league' ? '이웃한 두 레인을 한 프레임씩 번갈아 쳐요. 같은 패턴이라도 레인마다 오일이 조금씩 달라요' : '배정받은 레인 하나에서 끝까지 쳐요. 같은 패턴이라도 레인마다 오일이 조금씩 달라요';\n")
+rep("  $('#suOilWrap').hidden = !meta.oilChange || spareMode;\n",
+    "  $('#suOilWrap').hidden = true;   // 오일은 언제나 던질수록 말라요(켜고 끄기 없음)\n")
+rep("$('#suSub').addEventListener('click',",
+    "$('#suFmt').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; setup.fmt = settings.fmt = v; saveSettings(); audio.tick(); renderSetup(); });\n$('#suSub').addEventListener('click',")
+rep("  newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: setup.oilChange, spare: sp, frames: k === 'quick' ? 5 : 10 });\n",
+    "  newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: true, spare: sp, frames: k === 'quick' ? 5 : 10, lanes: kind === 'game' && setup.fmt === 'league' ? 2 : 1 });\n")
+rep("""  banner(kind === 'game' ? (k === 'quick' ? '신속 경기' : '1프레임') : kind === 'practice' ? '연습' : SPARES[sp].name, `${PATTERNS[setup.pattern].name} · ${BALLS[curBall].name}${kind === 'spare' ? ' · ' + SPARES[sp].tip : ''}`);\n""",
+    """  banner(kind === 'game' ? (k === 'quick' ? '신속 경기' : '1프레임') : kind === 'practice' ? '연습' : SPARES[sp].name, `${laneTxt(session)}${PATTERNS[setup.pattern].name} · ${BALLS[curBall].name}${kind === 'spare' ? ' · ' + SPARES[sp].tip : ''}`);\n""")
+rep("/* ================= 세션 ================= */\n", r"""/* ================= 레인 배정 =================
+  같은 패턴이라도 레인마다 오일 양·길이·바깥 마름이 조금씩 달라요: 더 도는 레인(오일 적고 짧음) · 보통 · 밀리는 레인(많고 길음)이 1/3씩.
+  리그는 이웃한 두 레인(홀수·짝수)을 프레임마다 번갈아, 레인마다 오일이 따로 말라요 */
+const LANE_KIND = [
+  { k: 'hook', vol: [0.86, 0.93], len: [-2, -1], out: [0.8, 0.9] },
+  { k: 'even', vol: [0.96, 1.04], len: [0, 0], out: [0.95, 1.05] },
+  { k: 'push', vol: [1.08, 1.18], len: [1, 3], out: [1.12, 1.3] },
+];
+function laneOil(pat, c, grid) {
+  const P = PATTERNS[pat];
+  PHYS.fillOil(grid, { len: P.len + c.len, amount: b => P.amount(b) * c.vol * (b <= 7 || b >= 33 ? c.out : 1) });
+  return grid;
+}
+function makeLanes(pat, n) {
+  const r = a => a[0] + (a[1] - a[0]) * Math.random();
+  const no0 = n === 2 ? 1 + 2 * Math.floor(Math.random() * 12) : 1 + Math.floor(Math.random() * 24);
+  return Array.from({ length: n }, (_, i) => {
+    const K = LANE_KIND[Math.floor(Math.random() * LANE_KIND.length)], c = { k: K.k, vol: +r(K.vol).toFixed(3), len: Math.round(r(K.len)), out: +r(K.out).toFixed(3) };
+    return { no: no0 + i, c, oil: laneOil(pat, c, new Float32Array(PHYS.OIL_COLS * PHYS.OIL_ROWS)) };
+  });
+}
+const laneNow = S => S && S.lanes && S.lanes.length ? S.lanes[S.lanes.length > 1 ? S.fi % 2 : 0] : null;
+const laneTxt = S => S && S.lanes ? `${S.lanes.map(l => l.no).join('·')}번 레인 · ` : '';
+/* ================= 세션 ================= */
+""")
+rep("  fixBag(); if (!canUseBall(curBall)) curBall = bagArr()[0];\n",
+    "  if (opts.lanes) { session.lanes = makeLanes(pat, opts.lanes); session.oil = session.lanes[0].oil; }\n"
+    "  fixBag(); if (!canUseBall(curBall)) curBall = bagArr()[0];\n")
+rep("    if (frameDone) S.fi++;\n    if (S.online) netProgress();\n",
+    "    if (frameDone) S.fi++;\n"
+    "    if (frameDone && S.lanes && S.lanes.length > 1 && S.fi < S.n) { const LN = laneNow(S); S.oil = LN.oil; toast(`${LN.no}번 레인으로 옮겨요`); }   // 리그: 다음 프레임은 옆 레인\n"
+    "    if (S.online) netProgress();\n")
+# 오일 마름: 공이 지나간 보드와 양옆 2보드까지(가운데 가장 많이). 온라인은 두 사람 계산이 같아야 해서 예전 그대로(한 보드)
+rep("function oilWear(path, absorb) {", "const WEAR_W = [[0, 1], [-1, 0.55], [1, 0.55], [-2, 0.2], [2, 0.2]];\nfunction oilWear(path, absorb, wide) {")
+rep("""    const take = g[i] * 0.012 * absorb;
+    g[i] -= take;
+    const j = i + 4 * C;                       // 4피트 뒤로 밀림(캐리다운)
+    if (j < C * Rw) g[j] = Math.min(1.2, g[j] + take * 0.35);
+""", """    for (const [o, w] of wide ? WEAR_W : WEAR_W.slice(0, 1)) {
+      const c = i % C + o; if (c < 0 || c >= C) continue;
+      const ii = i + o, take = g[ii] * 0.012 * absorb * w;
+      g[ii] -= take;
+      const j = ii + 4 * C;                      // 4피트 뒤로 밀림(캐리다운)
+      if (j < C * Rw) g[j] = Math.min(1.2, g[j] + take * 0.35);
+    }
+""")
+rep("  if (session.oilChange) oilWear(sim.path, BALLS[L.ball].absorb);\n",
+    "  if (session.oilChange) oilWear(sim.path, BALLS[L.ball].absorb, !session.online);\n")
+rep("unlock: { balls: [], patterns: ['long'], oilChange: true } },", "unlock: { balls: [], patterns: ['long'] } },")
+rep("${PATTERNS[S.pattern].len}ft${S.oilChange ? ' · 오일 변화' : ''}`;",
+    "${PATTERNS[S.pattern].len}ft${laneNow(S) ? ` · ${laneNow(S).no}번 레인` : S.oilChange ? ' · 오일 변화' : ''}`;")
+rep("function resetOil() { PHYS.fillOil(session.oil, PATTERNS[session.pattern]); makeOilMapTex();",
+    "function resetOil() { const LN = laneNow(session); if (LN) laneOil(session.pattern, LN.c, session.oil); else PHYS.fillOil(session.oil, PATTERNS[session.pattern]); makeOilMapTex();")
+# 이어하기: 레인(번호·상태·말라 간 오일)도 저장
+rep("mode: S.mode, spareRandom: S.spareRandom,\n",
+    "mode: S.mode, spareRandom: S.spareRandom, lanes: S.lanes ? S.lanes.map(l => ({ no: l.no, c: l.c, oil: Array.from(l.oil, x => Math.round(x * 1000) / 1000) })) : null,\n")
+rep("      Object.assign(session, S, { oil: Float32Array.from(S.oil) });\n",
+    "      Object.assign(session, S, { oil: Float32Array.from(S.oil) });\n"
+    "      if (S.lanes) { session.lanes = S.lanes.map(l => ({ no: l.no, c: l.c, oil: Float32Array.from(l.oil) })); session.oil = laneNow(session).oil; } else session.lanes = null;\n")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

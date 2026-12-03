@@ -253,6 +253,7 @@ const BOWLER = (() => {
      choose: 가방에 공이 둘 이상이면 고르기 UI(게임 쪽 #rackPick)를 띄우고 고를 때까지 기다려요(숨쉬기·공 보기)
      take  : 고른 공 칸 앞으로 옮겨 서며 숙여 잡고 → 일어서기 → 서는 곳으로 걷기 → 어드레스 */
   // tw 수건 집기 → tgo 고른 공 앞으로(숙임) → wipe 문질러 닦기 끝 → drop 수건 내려놓기 → grab 공 잡기 → up 일어서기 → walk 서는 곳 → end 어드레스
+  const YAW_RET = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 보는 방향
   const TK = { tw: 0.55, tgo: 1.0, wipe: 2.05, drop: 2.4, grab: 2.7, up: 3.35, walk: 4.45, end: 4.85 }, COME = 1.5, BLEND = 0.45, WIPE_T = 0.42;
   const TOWEL = P({ lean: 0.42, head: -0.2, shR: 0.7, abR: 0.1, elR: 0.5, shL: 0.15, abL: 0.12, elL: 0.45, hipR: 0.35, kneeR: 0.6, hipL: 0.35, kneeL: 0.6 });
   const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
@@ -292,8 +293,11 @@ const BOWLER = (() => {
   function startPick(roll) {
     if (!roll && B.pick) return;
     rackFill(roll ? curBall : null);
-    const yaw = root.rotation.y % (Math.PI * 2);
-    B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0: Math.abs(yaw) > Math.PI ? yaw - Math.sign(yaw) * Math.PI * 2 : yaw, from: B.last ? Object.assign({}, B.last) : null, id: null };
+    // 지금 방향을 리턴기 쪽(YAW_RET)에서 가장 가까운 같은 각도로 바꿔 짧은 쪽으로 돌아요. 만세는 리턴기 반대쪽(시계 방향)으로 돌아서
+    // 리턴기로 갈 때 같은 방향으로 이어 돌아요(2026-12-03 「세레모니하고 리턴기로 돌아갈 때 반대로 돌아가지 않고 바로」)
+    // 만세 중(덜 돌았어도)이면 시계 방향(각도가 줄어드는 쪽)으로만 이어 돌아요
+    const T2 = Math.PI * 2, dy = root.rotation.y - YAW_RET, yaw0 = YAW_RET + (B.react === 'cheer' ? ((dy % T2) + T2) % T2 : dy - T2 * Math.round(dy / T2));
+    B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0, from: B.last ? Object.assign({}, B.last) : null, id: null };
   }
   function pickNext() {
     const k = B.pick;
@@ -303,14 +307,14 @@ const BOWLER = (() => {
   }
   // 줍는 동안의 자세·위치 → { pose, x, z }
   function pickPose(PS, xA, zA) {
-    const k = B.pick, R = RET, px = R.RX + 17, YAW = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 봐요
+    const k = B.pick, R = RET, px = R.RX + 17, YAW = YAW_RET;
     const carry = Object.assign({}, PS.address), t = k.t;
     let pose, x, z, yaw = YAW;
     if (k.st === 'come') {
       const pz = (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1, e = ease(clamp(t / COME, 0, 1)), d = Math.hypot(px - k.x0, pz - k.z0) * e;
       x = k.x0 + (px - k.x0) * e; z = k.z0 + (pz - k.z0) * e;
       pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.1)) * clamp(d / 6, 0, 1));
-      yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp((e - 0.2) / 0.8, 0, 1));
+      yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp(e / 0.75, 0, 1));   // 걷기 시작과 함께 바로 리턴기 쪽으로 돌아요
       if (k.from) pose = mix(k.from, pose, ease(clamp(t / BLEND, 0, 1)));   // 던진 뒤 자세에서 부드럽게 이어서
     } else if (k.st === 'choose') {
       x = k.xs; z = k.zs; pose = Object.assign({}, LOOKR); pose.lean += Math.sin(B.t * 2.2) * 0.02; pose.head -= 0.08;
@@ -731,7 +735,7 @@ const BOWLER = (() => {
         B.reactT += rdt;
         const rp = reactPose(B.react, B.reactT), k = ease(clamp(B.reactT / 0.35, 0, 1));
         pose = mix(pose, rp, k);
-        if (B.react === 'cheer') pose.yaw = Math.PI * k * hand;
+        if (B.react === 'cheer') pose.yaw = -Math.PI * k;   // 리턴기(왼쪽) 반대로 돌아 뒤를 봐요(왼손·오른손 같은 방향: 회전은 거울 뒤에 적용)
       }
       B.last = pose;
     }
@@ -813,7 +817,7 @@ const BOWLER = (() => {
     get root() { return root; },
     // 화면 점검용: 스타일·스윙을 직접 넣어 자세를 고정해 봐요(null이면 해제)
     debug(d) { B.dbg = d; if (d && d.thrown != null) { B.phase = 'thrown'; B.style = d.st; B.hand = d.hand || 1; B.relT = d.thrown; B.rel = B.rel || { x: B.x, z: B.z }; } },
-    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, toeZ: B.toeZ, glb: !!glb, pick: B.pick && { st: B.pick.st, t: +B.pick.t.toFixed(2) }, towel: TWL.on }; },
+    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, yaw: root && +root.rotation.y.toFixed(2), toeZ: B.toeZ, glb: !!glb, pick: B.pick && { st: B.pick.st, t: +B.pick.t.toFixed(2) }, towel: TWL.on }; },
     get poses() { return POSES; },   // 점검용: 자세 값 확인·시험 조정
   };
 })();
