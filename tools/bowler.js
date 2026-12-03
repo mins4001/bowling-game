@@ -218,7 +218,26 @@ const BOWLER = (() => {
     add(new THREE.BoxGeometry(9, 3, 1.6), 0x15141c, RX, RAIL + 1, zS + 6.5);                      // 끝 받침
     scene.add(g);
     RET = { RX, zH, zS, cy };
+    mkTowel();
   }
+  /* ---- 볼 타월(2026-12-03 대표님 「볼 집기 전에 볼 타올로 볼 닦는 모션」) ----
+     리턴기 볼러 쪽 가장자리에 걸쳐 둔 수건(rest)을 오른손으로 집어, 고른 공을 문질러 닦고, 그 자리 가장자리에 내려놓아요.
+     손에 든 수건(cap)은 공에 씌운 듯한 반구 조각: 닦을 땐 실제 공 위에, 옮길 땐 손바닥 밑 '가상 공'(anchor) 위에 둬요 */
+  const TWL = { z: 0, rest: null, cap: null, on: false };
+  function mkTowel() {
+    const R = RET, cloth = 0xf4efe4, band = 0x7b2fc9;
+    const g = new THREE.Group(); g.name = 'towelRest';
+    const add = (w, h, d, col, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), TM({ color: col })); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    add(3.4, 0.7, 8, cloth, 6.5, 21.25, 0);          // 윗단에 접혀 걸친 부분
+    add(0.6, 7, 8, cloth, 8.6, 18, 0);               // 옆으로 늘어진 부분
+    add(0.64, 1.1, 8.04, band, 8.6, 16.2, 0);        // 줄무늬
+    scene.add(g);
+    const mt = TM({ color: cloth }); mt.side = THREE.DoubleSide;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(BALL_R + 0.35, 18, 8, 0, Math.PI * 2, 0, 0.8), mt); cap.castShadow = true; cap.visible = false; scene.add(cap);
+    TWL.rest = g; TWL.cap = cap; TWL.z = slotZ(0) + 2;
+    g.position.set(R.RX, 0, TWL.z);
+  }
+  const towelGrip = (z, out) => out.set(RET.RX + 7.6, 22.4, z);   // 수건을 집고 내려놓는 손목 자리
   // 받침 칸: 0 = 볼러 쪽 끝, 하나에 공 지름만큼 후드 쪽으로
   const slotZ = i => RET.zS - i * (BALL_R * 2 + 0.3);
   // 공 중심(월드): 후드 속에서 올라와(0~0.45초) 레일을 타고 칸(zEnd)까지 굴러와(~1.3초) 살짝 튕겨요
@@ -232,7 +251,9 @@ const BOWLER = (() => {
      come  : 던진 공이 올라와 굴러오는 동안 리턴기 앞으로 걸어가요(1.5초). 다시 고르기(repick)면 공은 이미 받침에
      choose: 가방에 공이 둘 이상이면 고르기 UI(게임 쪽 #rackPick)를 띄우고 고를 때까지 기다려요(숨쉬기·공 보기)
      take  : 고른 공 칸 앞으로 옮겨 서며 숙여 잡고 → 일어서기 → 서는 곳으로 걷기 → 어드레스 */
-  const TK = { reach: 0.6, grab: 0.85, up: 1.35, walk: 2.45, end: 2.85 }, COME = 1.5, BLEND = 0.45;
+  // tw 수건 집기 → tgo 고른 공 앞으로(숙임) → wipe 문질러 닦기 끝 → drop 수건 내려놓기 → grab 공 잡기 → up 일어서기 → walk 서는 곳 → end 어드레스
+  const TK = { tw: 0.55, tgo: 1.0, wipe: 2.05, drop: 2.4, grab: 2.7, up: 3.35, walk: 4.45, end: 4.85 }, COME = 1.5, BLEND = 0.45, WIPE_T = 0.42;
+  const TOWEL = P({ lean: 0.42, head: -0.2, shR: 0.7, abR: 0.1, elR: 0.5, shL: 0.15, abL: 0.12, elL: 0.45, hipR: 0.35, kneeR: 0.6, hipL: 0.35, kneeL: 0.6 });
   const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
   const LOOKR = P({ lean: 0.12, head: -0.12, shR: 0.1, abR: 0.1, elR: 0.35, shL: 0.1, abL: 0.1, elL: 0.35, hipR: 0.03, kneeR: 0.07, hipL: 0.03, kneeL: 0.07 });
   // 걷는 다리·팔: 지나온 거리만큼 번갈아(무릎은 뒤로 갈 때 굽혀요). arms=0이면 공을 들고 있어 팔은 그대로
@@ -264,6 +285,7 @@ const BOWLER = (() => {
       m.visible = on && id !== curBall; m.position.set(R.RX, R.cy, slotZ(i));
     });
     for (let i = RACK.ids.length; i < RACK.meshes.length; i++) RACK.meshes[i].visible = false;
+    if (TWL.rest) { TWL.rest.visible = on && !TWL.on; TWL.cap.visible = on && TWL.on; }
   }
   const slotOf = id => Math.max(0, RACK.ids.indexOf(id));
   function startPick(roll) {
@@ -292,10 +314,18 @@ const BOWLER = (() => {
     } else if (k.st === 'choose') {
       x = k.xs; z = k.zs; pose = Object.assign({}, LOOKR); pose.lean += Math.sin(B.t * 2.2) * 0.02; pose.head -= 0.08;
     } else {
-      const sz = slotZ(slotOf(k.id)) + 1, e0 = ease(clamp(t / TK.reach, 0, 1));
-      x = k.xs + (px - k.xs) * e0; z = k.zs + (sz - k.zs) * e0;   // 고른 공 칸 앞으로 옮겨 서면서 숙여요
-      if (t < TK.reach) pose = walkLegs(mix(LOOKR, REACH, ease(t / TK.reach)), Math.abs(sz - k.zs) * e0, 0.5 * (1 - e0) * clamp(Math.abs(sz - k.zs) / 6, 0, 1), 0);
-      else if (t < TK.grab) pose = Object.assign({}, REACH);
+      const sz = slotZ(slotOf(k.id)) + 1, tz = k.tz != null ? k.tz : (k.tz = TWL.z - 1);
+      x = px; z = sz;
+      if (t < TK.tw) {   // 수건 앞으로 옮겨 서며 숙여 오른손을 뻗어요
+        const e0 = ease(t / TK.tw); x = k.xs + (px - k.xs) * e0; z = k.zs + (tz - k.zs) * e0;
+        pose = walkLegs(mix(LOOKR, TOWEL, e0), Math.abs(tz - k.zs) * e0, 0.5 * (1 - e0) * clamp(Math.abs(tz - k.zs) / 6, 0, 1), 0);
+      } else if (t < TK.tgo) {   // 수건을 들고 고른 공 칸 앞으로
+        const e = ease((t - TK.tw) / (TK.tgo - TK.tw)); z = tz + (sz - tz) * e;
+        pose = walkLegs(mix(TOWEL, REACH, e), Math.abs(sz - tz) * e, 0.4 * Math.sin(Math.PI * e) * clamp(Math.abs(sz - tz) / 6, 0, 1), 0);
+      } else if (t < TK.grab) {   // 닦는 동안 상체가 손 따라 살짝 흔들려요
+        pose = Object.assign({}, REACH); pose.head -= 0.12;
+        if (t < TK.wipe) { const a = (t - TK.tgo) / WIPE_T * Math.PI * 2; pose.lean += 0.025 * Math.sin(a); pose.twist += 0.04 * Math.cos(a); }
+      }
       else if (t < TK.up) pose = mix(REACH, carry, ease((t - TK.grab) / (TK.up - TK.grab)));
       else if (t < TK.walk) {
         const e = ease((t - TK.up) / (TK.walk - TK.up)), d = Math.hypot(xA - px, zA - sz) * e;
@@ -313,10 +343,56 @@ const BOWLER = (() => {
     const k = B.pick, zc = slotZ(slotOf(curBall));
     if (k.st === 'come') return k.roll ? retBall(k.t, zc, _pb) : _pb.set(RET.RX, RET.cy, zc);
     if (k.st === 'choose') return _pb.set(RET.RX, RET.cy, zc);
-    if (k.t >= TK.up - 0.2) return null;
-    _pb.set(RET.RX, RET.cy, zc);
-    if (k.t > TK.reach) { anchor.getWorldPosition(_pa); _pb.lerp(_pa, ease(clamp((k.t - TK.reach) / (TK.grab - TK.reach + 0.1), 0, 1))); }
-    return _pb;
+    if (k.t >= TK.up) return null;
+    if (k.t >= TK.grab && k.bp) return _pb.copy(k.bp);   // 두 손으로 감싸 들어 올리는 중(towelTick이 계산)
+    return _pb.set(RET.RX, RET.cy, zc);
+  }
+
+  // 수건 집기·닦기·내려놓기: 오른손(수건)·왼손(공 받치기) 목표를 정하고 수건을 손·공에 맞춰 둬요
+  const _anc = new V3(), _lat = new V3(), _bc = new V3(), _wr = new V3(), _n = new V3(), _s = new V3(), _sh = new V3(), _tg = new V3(), _tg2 = new V3(), _UP = new V3(0, 1, 0);
+  function towelTick(k) {
+    const t = k.t, R = RET, zc = slotZ(slotOf(k.id || curBall));
+    _bc.set(R.RX, R.cy, zc);   // 닦을 공 중심
+    TWL.on = t >= TK.tw && t < TK.drop;
+    if (t >= TK.drop && !k.dropped) { k.dropped = true; TWL.z = zc + 1; TWL.rest.position.z = TWL.z; }   // 닦은 공 옆 가장자리에 내려놓아요
+    // 닦는 손목 자리: 공 위·볼러 쪽에서 원을 그리며 문질러요
+    const wipeAt = (a, out) => {
+      j.shR.getWorldPosition(_sh); _n.copy(_sh).sub(_bc); _n.y = 0; _n.normalize(); _s.crossVectors(_UP, _n);
+      return out.copy(_UP).multiplyScalar(0.85).addScaledVector(_n, 0.5 + 0.18 * Math.sin(a)).addScaledVector(_s, 0.38 * Math.cos(a)).normalize().multiplyScalar(BALL_R + 2.4).add(_bc);
+    };
+    let wR = 0;
+    if (t < TK.tw) { wR = ease(clamp((t - (TK.tw - 0.35)) / 0.35, 0, 1)); towelGrip(TWL.z, _tg); }
+    else if (t < TK.tgo) { wR = 1; towelGrip(TWL.z, _tg2); wipeAt(0, _tg); _tg.lerpVectors(_tg2, _tg, ease((t - TK.tw) / (TK.tgo - TK.tw))); }
+    else if (t < TK.wipe) { wR = 1; wipeAt((t - TK.tgo) / WIPE_T * Math.PI * 2, _tg); }
+    else if (t < TK.drop) { wR = 1; wipeAt((TK.wipe - TK.tgo) / WIPE_T * Math.PI * 2, _tg2); towelGrip(zc + 1, _tg); _tg.lerpVectors(_tg2, _tg, ease((t - TK.wipe) / (TK.drop - TK.wipe))); }
+    // 공 줍기(2026-12-03 대표님 「더 부드럽게, 더 손으로 줍는 것 같이」): 수건을 놓은 오른손이 공 오른쪽으로 → 두 손이 양옆을 감싸고 →
+    // 들어 올리면 공은 두 손 사이를 따라 올라와 들고 서는 자리(anchor)로 이어져요. 손목 = 공 중심 ± 몸 옆 방향 (BALL_R+1.9)
+    anchor.getWorldPosition(_anc);   // 손 IK 전, 지금 자세(숙임→들기)의 공 드는 자리
+    const lift = t < TK.grab ? 0 : ease(clamp((t - TK.grab) / (TK.up - TK.grab), 0, 1));
+    if (t >= TK.grab && t < TK.up) { k.bp = k.bp || new V3(); k.bp.lerpVectors(_bc, _anc, lift); k.bp.y += 1.5 * Math.sin(Math.PI * lift); }
+    const ballNow = t >= TK.grab && k.bp ? (t < TK.up ? k.bp : _anc) : _bc;
+    j.shR.getWorldPosition(_sh); j.shL.getWorldPosition(_s); _lat.copy(_sh).sub(_s); _lat.y = 0; _lat.normalize();   // 몸 오른쪽 방향
+    const sideAt = (sg, out) => { j['sh' + (sg > 0 ? 'R' : 'L')].getWorldPosition(_n); _n.sub(ballNow); _n.y = 0; _n.normalize(); return out.copy(_lat).multiplyScalar(sg).addScaledVector(_n, 0.35).addScaledVector(_UP, 0.15).normalize().multiplyScalar(BALL_R + 1.9).add(ballNow); };
+    if (t >= TK.drop && t < TK.up) {
+      if (t < TK.grab) { towelGrip(zc + 1, _tg2); sideAt(1, _tg); _tg.lerpVectors(_tg2, _tg, ease((t - TK.drop) / (TK.grab - TK.drop))); wR = 1; }
+      else { sideAt(1, _tg); wR = 1 - lift * lift; }
+    }
+    if (wR > 0) { handTo('R', _tg, wR); root.updateMatrixWorld(true); }
+    // 왼손: 닦는 동안 공 옆을 받치고, 이어서 공 왼쪽을 감싸 함께 들어요(들고 선 뒤 0.3초 동안 원래 받치는 손 자리로 넘겨줘요)
+    const wL = t < TK.tgo - 0.2 || t >= TK.up + 0.3 ? 0 : ease(clamp((t - (TK.tgo - 0.2)) / 0.3, 0, 1));
+    if (wL > 0) {
+      if (t < TK.drop) { j.shL.getWorldPosition(_sh); _n.copy(_sh).sub(_bc); _n.y = 0; _n.normalize(); _tg.copy(_n).multiplyScalar(0.9).addScaledVector(_UP, 0.3).normalize().multiplyScalar(BALL_R + 2.0).add(_bc); }
+      else { j.shL.getWorldPosition(_sh); _n.copy(_sh).sub(_bc); _n.y = 0; _n.normalize(); _tg2.copy(_n).multiplyScalar(0.9).addScaledVector(_UP, 0.3).normalize().multiplyScalar(BALL_R + 2.0).add(_bc); sideAt(-1, _tg); _tg.lerpVectors(_tg2, _tg, ease(clamp((t - TK.drop) / (TK.grab - TK.drop), 0, 1))); }
+      handTo('L', _tg, wL); root.updateMatrixWorld(true);
+    }
+    // 수건 위치: 닦는 동안엔 실제 공 위, 들고 옮길 땐 손바닥 밑 가상 공(anchor) 위
+    if (TWL.on) {
+      j.hdR.getWorldPosition(_wr); anchor.getWorldPosition(_tg2);
+      const onBall = t < TK.tgo ? ease(clamp((t - (TK.tgo - 0.2)) / 0.2, 0, 1)) : t < TK.wipe ? 1 : 1 - ease(clamp((t - TK.wipe) / 0.15, 0, 1));
+      _tg2.lerp(_bc, onBall);
+      _n.copy(_wr).sub(_tg2).normalize();
+      TWL.cap.position.copy(_tg2); TWL.cap.quaternion.setFromUnitVectors(_UP, _n);
+    }
   }
 
   /* ---- 트리포 모델 입히기: 뼈대 회전을 모델 뼈로 옮겨요(볼러 기준 좌표에서 계산해 왼손 반전에도 그대로) ---- */
@@ -545,23 +621,25 @@ const BOWLER = (() => {
   const _t = new V3(), _sp = new V3(), _t2 = new V3();
   // 팔꿈치는 아래·바깥·앞쪽을 향하게 정해(hint) 팔이 몸통을 뚫지 않고 가슴 앞으로 지나가요(투핸드: 앞으로 왔다가 공과 함께 뒤로)
   const ELH = new V3(-0.45, -1, -0.75).normalize(), _u = new V3(), _f = new V3(), _h = new V3(), _ql = new Q();
-  function leftHandTo(target, w) {
+  const ELH_R = new V3(0.45, -1, -0.75).normalize();
+  function leftHandTo(target, w) { handTo('L', target, w); }
+  function handTo(k, target, w) {
     if (w <= 0.001) return;
-    const UA = ARM.L.UA, FA = ARM.L.FA;
+    const UA = ARM[k].UA, FA = ARM[k].FA, sh = j['sh' + k], el = j['el' + k];
     j.spine.updateMatrixWorld(true);
-    _t.copy(target); j.spine.worldToLocal(_t); _t.sub(j.shL.position);
+    _t.copy(target); j.spine.worldToLocal(_t); _t.sub(sh.position);
     const L = Math.min(_t.length(), UA + FA - 0.05), tn = _t.clone().normalize();
-    const el = Math.PI - Math.acos(clamp((UA * UA + FA * FA - L * L) / (2 * UA * FA), -1, 1));
+    const elA = Math.PI - Math.acos(clamp((UA * UA + FA * FA - L * L) / (2 * UA * FA), -1, 1));
     const al = Math.acos(clamp((UA * UA + L * L - FA * FA) / (2 * UA * L), -1, 1));
     // 팔꿈치 힌트는 몸(골반) 기준 → 상체 좌표로
-    _h.copy(ELH).applyQuaternion(_ql.copy(j.spine.quaternion).invert());
+    _h.copy(k === 'L' ? ELH : ELH_R).applyQuaternion(_ql.copy(j.spine.quaternion).invert());
     _h.addScaledVector(tn, -_h.dot(tn)); if (_h.lengthSq() < 1e-6) _h.set(0, -1, 0); _h.normalize();
     _u.copy(tn).multiplyScalar(Math.cos(al)).addScaledVector(_h, Math.sin(al));
     _f.copy(tn).multiplyScalar(L).addScaledVector(_u, -UA); _f.addScaledVector(_u, -_f.dot(_u)); if (_f.lengthSq() < 1e-6) _f.copy(_h); _f.normalize();
     _by.copy(_u).negate(); _bz.copy(_f).negate(); _bx.crossVectors(_by, _bz);
     _ab.makeBasis(_bx, _by, _bz); _ql.setFromRotationMatrix(_ab);
-    j.shL.quaternion.slerp(_ql, w);
-    j.elL.rotation.x += (el - j.elL.rotation.x) * w;
+    sh.quaternion.slerp(_ql, w);
+    el.rotation.x += (elA - el.rotation.x) * w;
   }
   function reactPose(kind, t) {
     if (kind === 'cheer') {
@@ -663,8 +741,10 @@ const BOWLER = (() => {
     if (tz < FOUL_GAP) { z += FOUL_GAP - tz; root.position.z = z; }
     B.toeZ = Math.max(tz, FOUL_GAP);
     root.updateMatrixWorld(true);
+    if (B.phase === 'aim' && B.pick && B.pick.st === 'take' && TWL.cap) towelTick(B.pick);
+    else if (TWL.cap) TWL.on = false;
     if (B.phase === 'aim') {
-      let w = B.pick && !(B.pick.st === 'take' && B.pick.t >= TK.grab) ? 0 : 1;   // 공을 잡기 전엔 왼손은 자유
+      let w = !B.pick ? 1 : B.pick.st === 'take' ? ease(clamp((B.pick.t - TK.up) / 0.3, 0, 1)) : 0;   // 줍는 동안 왼손은 towelTick이 맡고, 들고 선 뒤 0.3초에 걸쳐 넘겨받아요
       if (swing && swing.phase !== 'grab') {
         if (st === 'twohand') w = swing.phase === 'back' ? 1 : clamp((1 - clamp(1 - swing.cur / (B.depthTop || 1), 0, 1)) / 0.3, 0, 1);
         else w = swing.phase === 'back' ? clamp(1 - swing.cur * 3.5, 0, 1) : 0;
@@ -732,7 +812,7 @@ const BOWLER = (() => {
     get root() { return root; },
     // 화면 점검용: 스타일·스윙을 직접 넣어 자세를 고정해 봐요(null이면 해제)
     debug(d) { B.dbg = d; if (d && d.thrown != null) { B.phase = 'thrown'; B.style = d.st; B.hand = d.hand || 1; B.relT = d.thrown; B.rel = B.rel || { x: B.x, z: B.z }; } },
-    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, toeZ: B.toeZ, glb: !!glb }; },
+    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, toeZ: B.toeZ, glb: !!glb, pick: B.pick && { st: B.pick.st, t: +B.pick.t.toFixed(2) }, towel: TWL.on }; },
     get poses() { return POSES; },   // 점검용: 자세 값 확인·시험 조정
   };
 })();
