@@ -699,15 +699,18 @@ rep("function glossMat(m) { const u = m.userData.gU = { value: 0 }; m.onBeforeCo
     "const LANE_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition);\\n"
     "  vec3 wp = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, wr = normalize(wp - cameraPosition); wr.y = -wr.y;\\n"
     "  float F = (0.05 + 0.75 * pow(1.0 - max(dot(gN, gV), 0.0), 5.0)) * (1.0 - smoothstep(-1.0, 1.0, wp.z));   // 파울 선(z 0) 뒤 어프로치는 광택 없음\\n"
-    "  vec4 ru = reflM * vec4(wp, 1.0); vec3 rc = texture2D(tRefl, ru.xy / ru.w).rgb;\\n"
-    "  outgoingLight = outgoingLight * (1.0 - F * uRefl * 0.55) + uGloss * (rc * F * uRefl * 1.4); }`;\n")
+    "  float lt = 0.0;\\n"
+    "  if (wr.y > 0.02) { float t = (230.0 - wp.y) / wr.y; vec2 h = wp.xz + wr.xz * t; float ax = abs(mod(h.x + 35.0, 70.0) - 35.0), az = abs(mod(h.y + 4000.0, 170.0) - 85.0); lt = (1.0 - smoothstep(7.0, 13.0, ax)) * (1.0 - smoothstep(30.0, 40.0, az)) * smoothstep(-1400.0, -200.0, h.y); }\\n"
+    "  vec4 ru = reflM * vec4(wp, 1.0); vec3 rc = texture2D(tRefl, ru.xy / ru.w).rgb * (1.0 - smoothstep(-420.0, -220.0, wp.z));   // 거울 반사는 핀 쪽 먼 구간만(가까운 곳은 위쪽 물체가 하얀 가로줄로 비쳤음)\\n"
+    "  outgoingLight = outgoingLight * (1.0 - F * uRefl * 0.55) + uGloss * (rc * F * uRefl * 1.4 + lt * 1.5 * F * vec3(1.0, 0.95, 0.85)); }`;\n")
 rep("  laneMat = TM({ emissive: 0xffffff, emissiveIntensity: 0 });\n",
     "  laneMat = TM({ emissive: 0xffffff, emissiveIntensity: 0 }); glossMat(laneMat, LANE_GLOSS_GLSL, 'laneGloss'); laneMat.userData.gU.value = 1;\n")
 
 # 26) 레인 반사·검은 화살표(2026-12-03 「레인은 광택이 없어 보이고 에이밍 스팟만 흐려짐. 스팟·화살표 검정으로 잘 보이게, 레인은 빛 반사되게」)
 #   24번의 가장자리 밝히기가 멀리 있는 표시를 하얗게 덮었음 → 뺌. 대신 ① 원본에 있던(꺼져 있던) 거울 반사판(Reflector)을 켜서 그 그림을 레인 재질이 직접 읽어
 #   핀·공·볼러가 비치게(품질 낮음이면 끔), ② 천장 조명(레인마다 위 230인치, 170인치 간격)이 비친 밝은 띠. 반사판이 그릴 땐 레인을 잠깐 숨겨 자기 자신을 읽지 않게.
-#   가로 빛 띠(천장 조명·핀 위 조명 가짜 반사)는 뺌(2026-12-03 「가로로 번쩍이는 효과도 없애줘」) → 거울 반사만
+#   핀 위 조명 띠(가로)는 뺌, 천장 조명 반사(레인 따라 세로 줄)는 남김. 거울 반사는 z < -220부터 서서히(-420에서 다) — 파울 선 근처에서 하얀 가로줄로 비쳤음
+#   (2026-12-03 「가로로 번쩍이는 효과도 없애줘」→「가로띠는 계속 있고 세로가 없어짐」)
 #   어프로치(파울 선 뒤, z > 0)는 광택·반사 없음(2026-12-03 「어프로치는 광택 없애줘」): F에 파울 선 기준 계단을 곱함
 #   화살표·스팟은 빨강 → 검정, 크기 키움(화살표 폭 0.85 → 1.1보드, 스팟 0.28×0.55 → 0.4×0.8보드), 예전 테두리 선은 뺌
 rep("  scene.add(reflector);\n",
