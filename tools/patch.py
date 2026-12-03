@@ -478,7 +478,7 @@ function laneOil(pat, c, grid) {
 }
 function makeLanes(pat, n) {
   const r = a => a[0] + (a[1] - a[0]) * Math.random();
-  const no0 = n === 2 ? 1 + 2 * Math.floor(Math.random() * 12) : 1 + Math.floor(Math.random() * 24);
+  const no0 = n === 2 ? 3 + 2 * Math.floor(Math.random() * 5) : 3 + Math.floor(Math.random() * 11);   // 3~13번(양옆에 레인이 둘씩 보이니 1·2번은 없음, 2026-12-03 대표님). 리그는 3·4 ~ 11·12
   return Array.from({ length: n }, (_, i) => {
     const K = LANE_KIND[Math.floor(Math.random() * LANE_KIND.length)], c = { k: K.k, vol: +r(K.vol).toFixed(3), len: Math.round(r(K.len)), out: +r(K.out).toFixed(3) };
     return { no: no0 + i, c, oil: laneOil(pat, c, new Float32Array(PHYS.OIL_COLS * PHYS.OIL_ROWS)) };
@@ -651,10 +651,11 @@ rep("  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask';
     "  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; maskMesh.visible = false; kit.add(maskMesh);\n")
 rep("neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; kit.add(neon);\n",
     "neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; neon.visible = false; kit.add(neon);\n"
-    "  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0x0b0b0e, fog: false }));   // 핀 위 검은 벽(레인 번호 칠할 곳)\n"
-    "    band.position.set(0, 34 + 28, -(YB + 3.2)); band.name = 'signWall'; stageGroup.add(band);\n"
-    "    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a30 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);\n"
-    "    LANE_SIGN.z = -(YB + 3); LANE_SIGN.y = 34 + 28; }\n")
+    "  { const SZ = -(lane.headY - 14);   // 핀 바로 앞 위에 걸린 가림막(번호 벽): 핀세터(스위프·테이블)가 이 뒤에 숨어 있다가 아래로 나와요(2026-12-03 「핀세터가 레인 간판 앞에서 나오는데 뒤에서 나오도록」)\n"
+    "    const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 110), new THREE.MeshBasicMaterial({ color: 0x0b0b0e, fog: false }));\n"
+    "    band.position.set(0, 36 + 55, SZ); band.name = 'signWall'; stageGroup.add(band);\n"
+    "    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a30 })); edge.position.set(0, 37, SZ + 0.1); stageGroup.add(edge);\n"
+    "    LANE_SIGN.z = SZ + 0.3; LANE_SIGN.y = 36 + 24; }\n")
 rep("function placeLanes(rs) {\n  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;\n",
     "const LANE_SIGN = { m: [], z: 0, y: 0 };\n"
     "function laneSignTex(n) {\n"
@@ -667,12 +668,52 @@ rep("function placeLanes(rs) {\n  for (const k in LANEK) LANEK[k].g.position.x =
     "    let m = LANE_SIGN.m[i];\n"
     "    if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(58, 36), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 3; stageGroup.add(m); LANE_SIGN.m[i] = m; }\n"
     "    const no = N + k * rs;\n"
-    "    m.visible = no >= 1;\n"
+    "    m.visible = no >= 1 && (k === 0 || !!LANEK[k]);   // 실제 레인이 있는 자리(치는 레인 + 다른 레인 5개)에만\n"
     "    if (m.visible && m.userData.no !== no) { m.userData.no = no; if (m.material.map) m.material.map.dispose(); m.material.map = laneSignTex(no); m.material.needsUpdate = true; }\n"
     "    m.position.set(k * rs * PAIR_D, LANE_SIGN.y, LANE_SIGN.z);\n"
     "  });\n"
     "}\n"
     "function placeLanes(rs) {\n  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;\n  placeSigns(rs);\n")
+
+# 22) 핀 광택·분홍 네온 막대 제거(2026-12-03 대표님 「볼링핀에도 광택 줘. 그리고 레인에 보이는 핑크색 선 없애줘」)
+#   핀 재질 전부(pinMats: 내 레인·짝 레인·다른 레인·핀세터 테이블 핀이 같이 씀)에 공과 같은 광택(세기 0.8). 분홍 선 = 뒤쪽 벽 양옆 세로 네온 막대(backNeonMat) → 숨김
+rep("  pinGroup = new THREE.Group(); scene.add(pinGroup);\n",
+    "  for (const k in pinMats) { glossMat(pinMats[k], PIN_GLOSS_GLSL, 'pinGloss'); pinMats[k].userData.gU.value = 1; }   // 핀 광택(세로로 선 원통이라 앞쪽 빛의 세로 하이라이트)\n  pinGroup = new THREE.Group(); scene.add(pinGroup);\n")
+rep("backNeonMat); nb.position.set(side * ((lane.w + GUT * 2 + 70) / 2 + 30), 95, -(YB + 2)); stageGroup.add(nb); }",
+    "backNeonMat); nb.position.set(side * ((lane.w + GUT * 2 + 70) / 2 + 30), 95, -(YB + 2)); nb.visible = false; stageGroup.add(nb); }")
+
+# 23) 핀 맞고 공이 앞으로 나오던 것(2026-12-03 「여전히 핀 맞고 공이 앞으로 나오는 버그」): 흔히 남는 핀을 버티게 할 때 그 핀의 앞뒤·좌우 이동을 잠가서,
+#   공이 그 핀에 맞으면 벽처럼 튕겨 나왔음(놓아주기는 부딪힌 뒤에야 됨). → 공이 닿기 직전(다음 3스텝 거리 안)에 미리 풀어요.
+#   안전장치: 핀에 맞은 뒤 레인·데크 위에서 공이 파울 선 쪽(+z)으로 움직이면 천천히 앞으로 가게 돌려요
+rep("      ballFloor();\n      world.step(queue);\n",
+    "      if (sim.ball && sim.stub.length) { const bt = sim.ball.body.translation(), bv = sim.ball.body.linvel(), reach = BALL_R + 0.065 + Math.hypot(bv.x, bv.z) * DT * 3; for (const id of sim.stub.slice()) { const p = sim.pins.find(q => q.id === id); if (!p) continue; const t = p.body.translation(); if (Math.hypot(t.x - bt.x, t.z - bt.z) < reach) releaseStub(p); } }\n"
+    "      ballFloor();\n      world.step(queue);\n"
+    "      if (sim.ball && sim.zone && sim.ball.state !== 'pit') { const bv = sim.ball.body.linvel(); if (bv.z > 0) sim.ball.body.setLinvel({ x: bv.x, y: bv.y, z: -Math.max(0.3, bv.z * 0.3) }, true); }\n")
+
+# 24) 레인 광택(2026-12-03 「레인에도 광택줘」): 코팅된 레인처럼 멀리(비스듬히 볼수록) 반짝이고 천장 조명이 길게 비쳐요
+rep("function glossMat(m) { const u = m.userData.gU = { value: 0 }; m.onBeforeCompile = sh => { sh.uniforms.uGloss = u; sh.fragmentShader = 'uniform float uGloss;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', GLOSS_GLSL + '\\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'ballGloss'; return m; }\n",
+    "function glossMat(m, glsl = GLOSS_GLSL, key = 'ballGloss') { const u = m.userData.gU = { value: 0 }; m.onBeforeCompile = sh => { sh.uniforms.uGloss = u; sh.fragmentShader = 'uniform float uGloss;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', glsl + '\\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => key; return m; }\n"
+    "const PIN_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gH = normalize(normalize(vec3(-0.5, 0.35, 0.8)) + gV), gH2 = normalize(normalize(vec3(0.55, 0.25, 0.8)) + gV);\\n"
+    "  float gs = smoothstep(0.55, 0.8, pow(max(dot(gN, gH), 0.0), 30.0)), gs2 = smoothstep(0.4, 0.7, pow(max(dot(gN, gH2), 0.0), 40.0)) * 0.4, gf = pow(1.0 - max(dot(gN, gV), 0.0), 3.0);\\n"
+    "  outgoingLight = mix(outgoingLight, vec3(1.0), uGloss * (gs * 0.75 + gs2)) + uGloss * gf * 0.12 * vec3(1.0); }`;\n"
+    "const LANE_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gR = reflect(-gV, gN);\\n"
+    "  float lf = pow(1.0 - max(dot(gN, gV), 0.0), 4.0), ls = pow(max(dot(gR, normalize(vec3(0.0, 0.85, -0.5))), 0.0), 10.0);\\n"
+    "  outgoingLight += uGloss * (lf * 0.3 + ls * 0.22) * vec3(1.0, 0.96, 0.9); }`;\n")
+rep("  laneMat = TM({ emissive: 0xffffff, emissiveIntensity: 0 });\n",
+    "  laneMat = TM({ emissive: 0xffffff, emissiveIntensity: 0 }); glossMat(laneMat, LANE_GLOSS_GLSL, 'laneGloss'); laneMat.userData.gU.value = 1;\n")
+
+# 25) 옆 레인 소리(2026-12-03 「옆레인에서 치는 소리도 작게 들리도록」): 소리 출력에 멀리 들리는 작은 통로 farBus(세기 0.16)를 두고,
+#   audio.farHit(첫 충돌: 스트라이크 녹음+저음)·farClack(핀끼리)·farThunk(공이 레인에 닿는 소리)를 그 통로로 내요. 좌우는 레인 자리대로(pan)
+rep("  let ac = null, master = null,", "  let farBus = null, dest = null;\n  let ac = null, master = null,")
+rep("      master.connect(comp); comp.connect(ac.destination);\n",
+    "      master.connect(comp); comp.connect(ac.destination);\n      farBus = ac.createGain(); farBus.gain.value = 0.16; farBus.connect(master);\n")
+rep("  function out(node, x, wet = 0) { const p = x !== undefined ? pan(x) : null; if (p) { node.connect(p); p.connect(master); } else node.connect(master); if (wet && verb) { const w = ac.createGain(); w.gain.value = wet;",
+    "  function out(node, x, wet = 0) { const M = dest || master; const p = x !== undefined ? pan(x) : null; if (p) { node.connect(p); p.connect(M); } else node.connect(M); if (wet && verb) { const w = ac.createGain(); w.gain.value = dest ? wet * 0.35 : wet;")
+rep("    clack(E, x, type) {\n",
+    "    farHit(E, x) { if (!on() || !farBus) return; dest = farBus; try { const e = clamp(E, 0, 1); if (SND.strike) play(SND.strike, { gain: 0.5 + 0.6 * e, x, rate: rand(0.93, 0.99), lp: 2600 + 1600 * e, low: 3, wet: 0.5, cut: 0.35 + 1.1 * e }); else knock(PIN_MODES, 0.35 + 0.4 * e, x, {}); punch(0.25 + 0.3 * e, x, 0, 125, 45, 0.15); } finally { dest = null; } },\n"
+    "    farClack(E, x) { if (!on() || !farBus) return; dest = farBus; try { const e = clamp(E, 0, 1); if (!pinSample(0.14 + 0.5 * Math.sqrt(e), x, { lp: 3200 })) knock(PIN_MODES, 0.09 + 0.3 * Math.sqrt(e), x, { pitch: rand(0.93, 1.07) }); } finally { dest = null; } },\n"
+    "    farThunk(x) { if (!on() || !farBus) return; dest = farBus; try { knock(DECK_MODES, 0.3, x, { exc: 0.005, pitch: 1.3 }); } finally { dest = null; } },\n"
+    "    clack(E, x, type) {\n")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

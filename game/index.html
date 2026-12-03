@@ -2021,8 +2021,10 @@ const PHYS = (() => {
 
     sim.step = () => {
       if (sim.ball && !sim.zone) { const bt = sim.ball.body.translation(), bv = sim.ball.body.linvel(); sim.pre = { x: bt.x, z: bt.z, vx: bv.x, vz: bv.z }; }   // 핀에 닿기 직전 공 상태(맞은 자리 판정용)
+      if (sim.ball && sim.stub.length) { const bt = sim.ball.body.translation(), bv = sim.ball.body.linvel(), reach = BALL_R + 0.065 + Math.hypot(bv.x, bv.z) * DT * 3; for (const id of sim.stub.slice()) { const p = sim.pins.find(q => q.id === id); if (!p) continue; const t = p.body.translation(); if (Math.hypot(t.x - bt.x, t.z - bt.z) < reach) releaseStub(p); } }
       ballFloor();
       world.step(queue);
+      if (sim.ball && sim.zone && sim.ball.state !== 'pit') { const bv = sim.ball.body.linvel(); if (bv.z > 0) sim.ball.body.setLinvel({ x: bv.x, y: bv.y, z: -Math.max(0.3, bv.z * 0.3) }, true); }
       sim.t += DT;
       queue.drainContactForceEvents(e => {
         const h1 = e.collider1(), h2 = e.collider2();
@@ -2461,6 +2463,7 @@ if (LANG !== 'ko') {
 
 /* ================= 사운드 엔진 ================= */
 const audio = (() => {
+  let farBus = null, dest = null;
   let ac = null, master = null, noiseBuf = null, roll = null, lastClack = 0, voices = 0, verb = null, duckUntil = 0, lastPin = -1;
   const SND = { strike: null, pins: [] };   // 실제 녹음 효과음(스트라이크 / 핀 하나 맞는 소리 13종)
   const on = () => ac && settings.sound;
@@ -2472,6 +2475,7 @@ const audio = (() => {
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3.2; comp.attack.value = 0.006; comp.release.value = 0.18; comp.knee.value = 8;
       master = ac.createGain(); master.gain.value = 1.0;
       master.connect(comp); comp.connect(ac.destination);
+      farBus = ac.createGain(); farBus.gain.value = 0.16; farBus.connect(master);
       // 볼링장 울림(짧은 홀 잔향): 노이즈를 감쇠시켜 만든 임펄스
       try {
         const len = Math.floor(ac.sampleRate * 1.3), ir = ac.createBuffer(2, len, ac.sampleRate);
@@ -2488,7 +2492,7 @@ const audio = (() => {
     } catch (e) { ac = null; }
   }
   const pan = x => { const p = ac.createStereoPanner ? ac.createStereoPanner() : null; if (p) p.pan.value = clamp(x / 40, -0.8, 0.8); return p; };
-  function out(node, x, wet = 0) { const p = x !== undefined ? pan(x) : null; if (p) { node.connect(p); p.connect(master); } else node.connect(master); if (wet && verb) { const w = ac.createGain(); w.gain.value = wet; node.connect(w); w.connect(verb); } }
+  function out(node, x, wet = 0) { const M = dest || master; const p = x !== undefined ? pan(x) : null; if (p) { node.connect(p); p.connect(M); } else node.connect(M); if (wet && verb) { const w = ac.createGain(); w.gain.value = dest ? wet * 0.35 : wet; node.connect(w); w.connect(verb); } }
   function noise(dur, type, freq, q, vol, x, delay = 0) {
     const t = ac.currentTime + delay;
     const s = ac.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = rand(0.9, 1.1);
@@ -2585,6 +2589,9 @@ const audio = (() => {
   const API = {
     init,
     resume() { if (ac && ac.state === 'suspended') ac.resume(); },
+    farHit(E, x) { if (!on() || !farBus) return; dest = farBus; try { const e = clamp(E, 0, 1); if (SND.strike) play(SND.strike, { gain: 0.5 + 0.6 * e, x, rate: rand(0.93, 0.99), lp: 2600 + 1600 * e, low: 3, wet: 0.5, cut: 0.35 + 1.1 * e }); else knock(PIN_MODES, 0.35 + 0.4 * e, x, {}); punch(0.25 + 0.3 * e, x, 0, 125, 45, 0.15); } finally { dest = null; } },
+    farClack(E, x) { if (!on() || !farBus) return; dest = farBus; try { const e = clamp(E, 0, 1); if (!pinSample(0.14 + 0.5 * Math.sqrt(e), x, { lp: 3200 })) knock(PIN_MODES, 0.09 + 0.3 * Math.sqrt(e), x, { pitch: rand(0.93, 1.07) }); } finally { dest = null; } },
+    farThunk(x) { if (!on() || !farBus) return; dest = farBus; try { knock(DECK_MODES, 0.3, x, { exc: 0.005, pitch: 1.3 }); } finally { dest = null; } },
     clack(E, x, type) {
       if (!on()) return;
       const now = performance.now();
@@ -2709,7 +2716,9 @@ let toonGrad = null, outlineMat = null, outlineBallMat = null, starSprite = null
 const TM = (o = {}) => new THREE.MeshToonMaterial(Object.assign({ gradientMap: toonGrad }, o));
 const GLOSS = { plastic: 1, pearl: 1, hybrid: 0.85, solid: 0.7, urethane: 0 };
 const GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gH = normalize(normalize(vec3(-0.35, 0.75, 0.55)) + gV), gH2 = normalize(normalize(vec3(0.6, 0.35, 0.7)) + gV);\n  float gs = smoothstep(0.8, 0.9, pow(max(dot(gN, gH), 0.0), 28.0)), gs2 = smoothstep(0.55, 0.75, pow(max(dot(gN, gH2), 0.0), 60.0)) * 0.45, gf = pow(1.0 - max(dot(gN, gV), 0.0), 3.0);\n  outgoingLight = mix(outgoingLight, vec3(1.0), uGloss * (gs * 0.85 + gs2)) + uGloss * gf * 0.22 * vec3(0.9, 0.95, 1.0); }`;
-function glossMat(m) { const u = m.userData.gU = { value: 0 }; m.onBeforeCompile = sh => { sh.uniforms.uGloss = u; sh.fragmentShader = 'uniform float uGloss;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', GLOSS_GLSL + '\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'ballGloss'; return m; }
+function glossMat(m, glsl = GLOSS_GLSL, key = 'ballGloss') { const u = m.userData.gU = { value: 0 }; m.onBeforeCompile = sh => { sh.uniforms.uGloss = u; sh.fragmentShader = 'uniform float uGloss;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', glsl + '\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => key; return m; }
+const PIN_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gH = normalize(normalize(vec3(-0.5, 0.35, 0.8)) + gV), gH2 = normalize(normalize(vec3(0.55, 0.25, 0.8)) + gV);\n  float gs = smoothstep(0.55, 0.8, pow(max(dot(gN, gH), 0.0), 30.0)), gs2 = smoothstep(0.4, 0.7, pow(max(dot(gN, gH2), 0.0), 40.0)) * 0.4, gf = pow(1.0 - max(dot(gN, gV), 0.0), 3.0);\n  outgoingLight = mix(outgoingLight, vec3(1.0), uGloss * (gs * 0.75 + gs2)) + uGloss * gf * 0.12 * vec3(1.0); }`;
+const LANE_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gR = reflect(-gV, gN);\n  float lf = pow(1.0 - max(dot(gN, gV), 0.0), 4.0), ls = pow(max(dot(gR, normalize(vec3(0.0, 0.85, -0.5))), 0.0), 10.0);\n  outgoingLight += uGloss * (lf * 0.3 + ls * 0.22) * vec3(1.0, 0.96, 0.9); }`;
 function setGloss(m, id) { if (m && m.userData.gU) { const t = (BALLS[id] || {}).type; m.userData.gU.value = t in GLOSS ? GLOSS[t] : 0.7; } }
 function makeOutline(th) {
   return new THREE.ShaderMaterial({
@@ -2776,7 +2785,7 @@ function initThree() {
   fillB = new THREE.PointLight(0xffd9a8, 0.3, 0, 0); fillB.position.set(0, 140, -260); scene.add(fillB);
 
   // 레인 재질
-  laneMat = TM({ emissive: 0xffffff, emissiveIntensity: 0 });
+  laneMat = TM({ emissive: 0xffffff, emissiveIntensity: 0 }); glossMat(laneMat, LANE_GLOSS_GLSL, 'laneGloss'); laneMat.userData.gU.value = 1;
   makeLaneTextures(0.65);
   laneMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, LANE_BASE_END - LANE_Y0), laneMat);
   laneMesh.rotation.x = -Math.PI / 2; laneMesh.position.set(0, 0, -(LANE_Y0 + LANE_BASE_END) / 2); laneMesh.receiveShadow = true; laneMesh.renderOrder = 1;
@@ -2805,6 +2814,7 @@ function initThree() {
   pinMats.shield = TM({ map: pinBandTex('#9fb0c6', '#5fa8ff', false), emissive: 0x103060, emissiveIntensity: 0.35 });
   pinMats.core = TM({ map: pinBandTex('#ff3b5c', '#f3c35a', true), emissive: 0x500010, emissiveIntensity: 0.45 });
   pinMats.queen = TM({ map: pinBandTex('#fff0fa', '#c03bff', true), emissive: 0x300040, emissiveIntensity: 0.4 });
+  for (const k in pinMats) { glossMat(pinMats[k], PIN_GLOSS_GLSL, 'pinGloss'); pinMats[k].userData.gU.value = 1; }   // 핀 광택(세로로 선 원통이라 앞쪽 빛의 세로 하이라이트)
   pinGroup = new THREE.Group(); scene.add(pinGroup);
 
   // 공
@@ -3200,10 +3210,11 @@ function buildAlley() {
   maskMesh = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: maskTex, toneMapped: false, color: 0xd0d0d0 }));
   maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; maskMesh.visible = false; kit.add(maskMesh);
   const neon = new THREE.Mesh(new THREE.BoxGeometry(MW + 6, 1.2, 1.2), neonMat); neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; neon.visible = false; kit.add(neon);
-  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0x0b0b0e, fog: false }));   // 핀 위 검은 벽(레인 번호 칠할 곳)
-    band.position.set(0, 34 + 28, -(YB + 3.2)); band.name = 'signWall'; stageGroup.add(band);
-    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a30 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);
-    LANE_SIGN.z = -(YB + 3); LANE_SIGN.y = 34 + 28; }
+  { const SZ = -(lane.headY - 14);   // 핀 바로 앞 위에 걸린 가림막(번호 벽): 핀세터(스위프·테이블)가 이 뒤에 숨어 있다가 아래로 나와요(2026-12-03 「핀세터가 레인 간판 앞에서 나오는데 뒤에서 나오도록」)
+    const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 110), new THREE.MeshBasicMaterial({ color: 0x0b0b0e, fog: false }));
+    band.position.set(0, 36 + 55, SZ); band.name = 'signWall'; stageGroup.add(band);
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a30 })); edge.position.set(0, 37, SZ + 0.1); stageGroup.add(edge);
+    LANE_SIGN.z = SZ + 0.3; LANE_SIGN.y = 36 + 24; }
   // 다른 레인 5개(자리 번호 k: 레인 가운데 = k·rs·PAIR_D, 1 = 짝 레인, -1·-2 / 2·3 = 옆 쌍): 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로
   const pinsG = new THREE.Group();
   for (let i = 1; i <= 10; i++) { const [x, y] = PHYS.PIN_SPOTS[i], pm = new THREE.Mesh(pinGeo, pinMats.normal); pm.castShadow = true; addOutline(pm, outlineMat); pm.position.set(x, 0, -(LANE_LEN + y)); pinsG.add(pm); }
@@ -3214,7 +3225,7 @@ function buildAlley() {
     stageGroup.add(g); LANEK[k] = { g, pins };
   });
   placeLanes(BOWLER.retSide);
-  for (const side of [-1, 1]) { const nb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 130, 1.2), backNeonMat); nb.position.set(side * ((lane.w + GUT * 2 + 70) / 2 + 30), 95, -(YB + 2)); stageGroup.add(nb); }
+  for (const side of [-1, 1]) { const nb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 130, 1.2), backNeonMat); nb.position.set(side * ((lane.w + GUT * 2 + 70) / 2 + 30), 95, -(YB + 2)); nb.visible = false; stageGroup.add(nb); }
   const deckC = (lane.headY + lane.deckEnd) / 2;
   deckSpot.position.set(0, 175, -(deckC - 10)); deckSpot.target.position.set(0, 0, -deckC);
   // 오일 맵 덮개
@@ -4171,7 +4182,7 @@ const BOWLER = (() => {
     R.acc += Math.min(rdt, 0.1);
     let k = 0, done = false;
     while (R.acc >= PHYS.DT && k < 30) {
-      S.step(); S.events.length = 0; R.acc -= PHYS.DT; k++;
+      S.step(); npcSound(n, L, S); S.events.length = 0; R.acc -= PHYS.DT; k++;
       R.st.rollT += PHYS.DT;
       if (rollEndCheck(S, R.st, PHYS.DT)) { done = true; break; }
     }
@@ -4188,6 +4199,20 @@ const BOWLER = (() => {
       const first = R.n0 === 10 && !n.rack;
       n.rack = first && up.length ? up : null;   // 첫 공에 남으면 다음은 스페어, 아니면 새 10핀
       npcPsStart(n, n.rack ? 'respot' : 'full');
+    }
+  }
+  // 옆 레인 소리(작게): 공이 레인에 닿을 때 · 핀에 처음 맞을 때 크게 · 핀끼리 부딪힐 때 (한 프레임에 몇 개만)
+  function npcSound(n, L, S) {
+    if (!S.ball || !S.events.length || typeof audio === 'undefined' || !audio.farHit) return;
+    const R = n.sim, bh = S.ball.body.collider(0).handle, now = performance.now();
+    for (const e of S.events) {
+      if (e.type !== 'force') continue;
+      const isBall = e.c1 === bh || e.c2 === bh, pin = S.pins.find(p => p.col.handle === (isBall ? (e.c1 === bh ? e.c2 : e.c1) : e.c1));
+      if (!pin) { if (isBall && !R.land && e.f > 3000) { R.land = true; audio.farThunk(L.lx); } continue; }
+      const x = L.lx + pin.body.translation().x / IN;
+      if (isBall && !R.hit) { R.hit = true; R.lastS = now; audio.farHit(clamp(e.f / 30000, 0.05, 1), x); continue; }
+      if (now - (R.lastS || 0) < 35) continue;
+      R.lastS = now; audio.farClack(isBall ? clamp(e.f / 30000, 0.05, 1) : clamp(e.f / 6000, 0.03, 1), x);
     }
   }
   function npcPinSync(n, L) {
@@ -4857,7 +4882,7 @@ function laneOil(pat, c, grid) {
 }
 function makeLanes(pat, n) {
   const r = a => a[0] + (a[1] - a[0]) * Math.random();
-  const no0 = n === 2 ? 1 + 2 * Math.floor(Math.random() * 12) : 1 + Math.floor(Math.random() * 24);
+  const no0 = n === 2 ? 3 + 2 * Math.floor(Math.random() * 5) : 3 + Math.floor(Math.random() * 11);   // 3~13번(양옆에 레인이 둘씩 보이니 1·2번은 없음, 2026-12-03 대표님). 리그는 3·4 ~ 11·12
   return Array.from({ length: n }, (_, i) => {
     const K = LANE_KIND[Math.floor(Math.random() * LANE_KIND.length)], c = { k: K.k, vol: +r(K.vol).toFixed(3), len: Math.round(r(K.len)), out: +r(K.out).toFixed(3) };
     return { no: no0 + i, c, oil: laneOil(pat, c, new Float32Array(PHYS.OIL_COLS * PHYS.OIL_ROWS)) };
@@ -4897,7 +4922,7 @@ function placeSigns(rs) {
     let m = LANE_SIGN.m[i];
     if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(58, 36), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 3; stageGroup.add(m); LANE_SIGN.m[i] = m; }
     const no = N + k * rs;
-    m.visible = no >= 1;
+    m.visible = no >= 1 && (k === 0 || !!LANEK[k]);   // 실제 레인이 있는 자리(치는 레인 + 다른 레인 5개)에만
     if (m.visible && m.userData.no !== no) { m.userData.no = no; if (m.material.map) m.material.map.dispose(); m.material.map = laneSignTex(no); m.material.needsUpdate = true; }
     m.position.set(k * rs * PAIR_D, LANE_SIGN.y, LANE_SIGN.z);
   });

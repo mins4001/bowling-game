@@ -556,7 +556,7 @@ const BOWLER = (() => {
     R.acc += Math.min(rdt, 0.1);
     let k = 0, done = false;
     while (R.acc >= PHYS.DT && k < 30) {
-      S.step(); S.events.length = 0; R.acc -= PHYS.DT; k++;
+      S.step(); npcSound(n, L, S); S.events.length = 0; R.acc -= PHYS.DT; k++;
       R.st.rollT += PHYS.DT;
       if (rollEndCheck(S, R.st, PHYS.DT)) { done = true; break; }
     }
@@ -573,6 +573,20 @@ const BOWLER = (() => {
       const first = R.n0 === 10 && !n.rack;
       n.rack = first && up.length ? up : null;   // 첫 공에 남으면 다음은 스페어, 아니면 새 10핀
       npcPsStart(n, n.rack ? 'respot' : 'full');
+    }
+  }
+  // 옆 레인 소리(작게): 공이 레인에 닿을 때 · 핀에 처음 맞을 때 크게 · 핀끼리 부딪힐 때 (한 프레임에 몇 개만)
+  function npcSound(n, L, S) {
+    if (!S.ball || !S.events.length || typeof audio === 'undefined' || !audio.farHit) return;
+    const R = n.sim, bh = S.ball.body.collider(0).handle, now = performance.now();
+    for (const e of S.events) {
+      if (e.type !== 'force') continue;
+      const isBall = e.c1 === bh || e.c2 === bh, pin = S.pins.find(p => p.col.handle === (isBall ? (e.c1 === bh ? e.c2 : e.c1) : e.c1));
+      if (!pin) { if (isBall && !R.land && e.f > 3000) { R.land = true; audio.farThunk(L.lx); } continue; }
+      const x = L.lx + pin.body.translation().x / IN;
+      if (isBall && !R.hit) { R.hit = true; R.lastS = now; audio.farHit(clamp(e.f / 30000, 0.05, 1), x); continue; }
+      if (now - (R.lastS || 0) < 35) continue;
+      R.lastS = now; audio.farClack(isBall ? clamp(e.f / 30000, 0.05, 1) : clamp(e.f / 6000, 0.03, 1), x);
     }
   }
   function npcPinSync(n, L) {
