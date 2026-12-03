@@ -35,6 +35,8 @@ const BOWLER = (() => {
   const B = { phase: 'idle', t: 0, relT: 0, style: 'classic', rel: null, react: null, reactT: 0, prTop: 0, depthTop: 0, last: null, x: 0, z: 0, push: 0 };
   const _w = new V3(), _w2 = new V3();
   const relCache = {};
+  // 공 드는 자리(손목 기준): 보통은 손가락 쪽 4.6·손바닥 쪽 0.8인치. 투핸드는 손바닥이 공을 감싸게(2026-12-04 대표님 「공이 손 밖으로 튀어나오면 안 돼, 감싸고 있어야」) 손바닥 쪽으로 깊이 — 포워드 스윙 끝에서 보통 자리로 돌아가 릴리스·물리는 그대로
+  const ANC0 = new V3(0, -4.6 / KS, -0.8 / KS), ANC_CUP = new V3(0, -2.6 / KS, -4.4 / KS);
   // lean 상체 숙임, twist 어깨 열기(-: 백스윙 쪽), sh 팔 앞(+)/뒤(-), ab 벌림, el 팔꿈치, tw 손목 돌림, wr 손목 컵,
   // hip 다리 앞(+)/뒤(-), knee 무릎, ad 뒷다리를 몸 뒤로 가로지르기(스윕), toe 발끝 세우기
   const P0 = { lean: 0, twist: 0, side: 0, head: 0, shR: 0, abR: 0, elR: 0, twR: 0, wrR: 0, shL: 0, abL: 0, elL: 0, hipR: 0, kneeR: 0, adR: 0, toeR: 0, hipL: 0, kneeL: 0, adL: 0, toeL: 0, lift: 0, yaw: 0, look: 0 };   // look = 어깨를 연 것과 별도로 머리를 레인 쪽으로 더 되돌리기(+)
@@ -193,7 +195,7 @@ const BOWLER = (() => {
       const hdk = j['hd' + k] = grp(el, 0, -A.FA, 0);
       mk(new THREE.SphereGeometry(1.7, 16, 12), skin, hdk, 0, -0.6, 0);
       if (k === 'R') {
-        anchor = new THREE.Object3D(); anchor.position.set(0, -4.6 / KS, -0.8 / KS); hdk.add(anchor);   // 공은 실제 크기 그대로라 손목→공 중심 거리는 월드에서 4.6인치로
+        anchor = new THREE.Object3D(); anchor.position.copy(ANC0); hdk.add(anchor);   // 공은 실제 크기 그대로라 손목→공 중심 거리는 월드에서 4.6인치로
       }
     }
     root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
@@ -741,7 +743,7 @@ const BOWLER = (() => {
     pose.yaw = yaw;
     // 내 볼러의 관절·root를 잠깐 빌려 자세를 계산(이어서 내 볼러 update가 다시 덮어써요)
     root.position.set(L.lx + x, 0, z); root.scale.setScalar(n.sz);
-    apply(pose); anchor.updateWorldMatrix(true, false);
+    anchor.position.copy(ANC0); apply(pose); anchor.updateWorldMatrix(true, false);
     if (hold) {
       anchor.getWorldPosition(_np);
       if (n.ph === 'grab' && t < 1.0 && RET) { const e = ease(clamp((t - 0.55) / 0.45, 0, 1)); _w.set(L.rx, RET.cy, slotZ(0)); _np.lerp(_w, 1 - e); }
@@ -993,7 +995,7 @@ const BOWLER = (() => {
   function relOff(st, hand) {
     const key = st + hand; if (relCache[key]) return relCache[key];
     const px = root.position.clone(), sx = root.scale.clone(), ry = root.rotation.y;
-    root.position.set(0, 0, 0); root.scale.set(hand * KS, KS, KS);
+    root.position.set(0, 0, 0); root.scale.set(hand * KS, KS, KS); anchor.position.copy(ANC0);
     apply(POSES[st].release); root.updateMatrixWorld(true); anchor.getWorldPosition(_w);
     root.position.copy(px); root.scale.copy(sx); root.rotation.y = ry;
     return (relCache[key] = { x: _w.x, z: _w.z });
@@ -1130,6 +1132,8 @@ const BOWLER = (() => {
     if (tz < FOUL_GAP) { z += FOUL_GAP - tz; root.position.z = z; }
     B.toeZ = Math.max(tz, FOUL_GAP);
     root.updateMatrixWorld(true);
+    { let c = 0; if (B.phase === 'aim' && st === 'twohand') c = swing && swing.phase === 'fwd' ? clamp(swing.cur / (B.depthTop || 1) / 0.3, 0, 1) : 1;
+      anchor.position.lerpVectors(ANC0, ANC_CUP, ease(c)); anchor.updateMatrixWorld(true); }
     if (B.phase === 'aim' && B.pick && B.pick.st === 'take' && TWL.cap) towelTick(B.pick);
     else if (TWL.cap) TWL.on = false;
     if (B.phase === 'aim') {
