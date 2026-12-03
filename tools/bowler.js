@@ -104,10 +104,10 @@ const BOWLER = (() => {
       drive: { hipL: 0.85, kneeL: 1.3 },
       release: { hipL: 1.3, kneeL: 1.75, hipR: -1.12, kneeR: 0.04, adR: 0.5, toeR: 1.0 },
     }, {
-      address: { lean: 0.5, head: 0.25, shR: 0.12, abR: -0.12, elR: 1.0, twR: 0.4, shL: 0.3, abL: -0.5, elL: 1.0 },
-      push: { lean: 0.55, twist: -0.1, head: 0.3, shR: 0.35, abR: -0.1, elR: 0.6, twR: 0.4, shL: 0.4, abL: -0.4, elL: 0.6 },
-      down: { lean: 0.85, twist: -0.55, head: 0.45, look: 0.25, shR: -0.55, abR: 0.0, elR: 0.45, twR: 0.4 },
-      top: { lean: 1.15, twist: -1.2, head: 0.8, look: 0.55, shR: -2.0, abR: 0.25, elR: 1.25, twR: 0.3 },   // (2026-12-04 대표님 「투핸드 백스윙 수정」, 벨몬테 사진) 상체를 깊이 숙이고, 윗팔은 뒤로 수평보다 조금 위·팔꿈치 굽혀 공이 오른어깨 뒤 머리 높이(전엔 shR -2.55로 팔이 위로 솟아 공이 머리 위). 왼손은 공에 붙은 채(왼손목-공 중심 6.2인치). look 0.55 = 어깨를 열어도 시선은 레인(전엔 머리가 34° 옆을 봄)
+      address: { lean: 0.5, head: 0.25, shR: 0.12, abR: -0.12, elR: 1.0, twR: 0.4, wrR: 0.45, shL: 0.3, abL: -0.5, elL: 1.0 },
+      push: { lean: 0.55, twist: -0.1, head: 0.3, shR: 0.35, abR: -0.1, elR: 0.6, twR: 0.4, wrR: 0.45, shL: 0.4, abL: -0.4, elL: 0.6 },
+      down: { lean: 0.85, twist: -0.55, head: 0.45, look: 0.25, shR: -0.55, abR: -0.04, elR: 0.45, twR: 0.4, wrR: 0.45 },
+      top: { lean: 1.15, twist: -1.2, head: 0.8, look: 0.55, shR: -2.0, abR: 0.06, elR: 1.25, twR: 0.3, wrR: 0.45 },   // (2026-12-04 대표님 「투핸드 백스윙 수정」, 벨몬테 사진) 상체를 깊이 숙이고, 윗팔은 뒤로 수평보다 조금 위·팔꿈치 굽혀 공이 오른어깨 뒤 머리 높이(전엔 shR -2.55로 팔이 위로 솟아 공이 머리 위). 왼손은 공에 붙은 채(왼손목-공 중심 6.2인치). look 0.55 = 어깨를 열어도 시선은 레인(전엔 머리가 34° 옆을 봄). abR 0.06 = 공·팔꿈치가 밖으로 빠지지 않고 몸 뒤 일자(공 x 다운 3.5·탑 3.5인치, 전 4.3→8.9). wrR 0.45 = 어드레스부터 커핑 유지(2026-12-04 대표님)
       drive: { lean: 1.15, twist: -0.5, head: 0.72, look: 0.22, shR: -1.2, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
       release: { lean: 1.05, twist: 0.05, head: 0.7, shR: -0.25, elR: 0.3, twR: -0.9, wrR: 0.35, shL: -1.3, abL: 1.0, elL: 0.15 },
       follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.9, abR: -0.15, elR: 0.4, twR: -1.3, shL: -1.7, abL: 0.7, elL: 0.15, hipR: -1.25, kneeR: 1.3, toeR: 0.3 },
