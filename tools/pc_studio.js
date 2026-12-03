@@ -46,7 +46,7 @@ module.exports = async (p, out) => {
         const hc = bp ? new T.Vector3(bp.x, bp.h + 4.25, -bp.y) : null, wp = new T.Vector3();
         sc.traverse(o => { if (!o.isMesh || o === ball || o === floor || Bw.root.getObjectById(o.id)) return; if (o.userData.__v == null) o.userData.__v = o.visible; if (!thrown) { o.visible = o.userData.__v; return; } o.getWorldPosition(wp); if (hc && wp.distanceTo(hc) < 3) o.visible = false; });
         ball.visible = thrown; ball.position.set(rt.x + 6, 4.25, rt.z - 40 - (thrown ? v : 0) * 60);
-        LH.getWorldPosition(_lh); info.push(`${st}.${k} LH-ball=${bp ? _lh.distanceTo(new T.Vector3(bp.x, bp.h + 4.25, -bp.y)).toFixed(1) : '-'} ball h=${bp ? bp.h.toFixed(1) : '-'} rel z=${bp ? (-bp.y - rt.z).toFixed(1) : '-'} x=${bp ? (bp.x - rt.x).toFixed(1) : '-'}`);
+        LH.getWorldPosition(_lh); info.push(`${st}.${k} LH-ball=${bp ? _lh.distanceTo(new T.Vector3(bp.x, bp.h + 4.25, -bp.y)).toFixed(1) : '-'} ball h=${bp ? bp.h.toFixed(1) : '-'} rel z=${bp ? (-bp.y - rt.z).toFixed(1) : '-'} x=${bp ? (bp.x - rt.x).toFixed(1) : '-'} 어깨높이차(R-L)=${(() => { const a = new T.Vector3(), b = new T.Vector3(); Bw.root.getObjectByName('R_Upperarm').getWorldPosition(a); Bw.root.getObjectByName('L_Upperarm').getWorldPosition(b); return (a.y - b.y).toFixed(1) + ' 어깨x R=' + (a.x - rt.x).toFixed(1) + ' L=' + (b.x - rt.x).toFixed(1); })()}`);
         for (let vi = 0; vi < views.length; vi++) {
           const cx = rt.x, cz = rt.z - 6, D = +(window.__D || 260), Y = 34;
           const vw = views[vi][1];

@@ -3678,7 +3678,7 @@ const BOWLER = (() => {
   const ANC0 = new V3(0, -4.6 / KS, -0.8 / KS), ANC_CUP = new V3(0, -2.6 / KS, -4.4 / KS);
   // lean 상체 숙임, twist 어깨 열기(-: 백스윙 쪽), sh 팔 앞(+)/뒤(-), ab 벌림, el 팔꿈치, tw 손목 돌림, wr 손목 컵,
   // hip 다리 앞(+)/뒤(-), knee 무릎, ad 뒷다리를 몸 뒤로 가로지르기(스윕), toe 발끝 세우기
-  const P0 = { lean: 0, twist: 0, side: 0, head: 0, shR: 0, abR: 0, elR: 0, twR: 0, wrR: 0, shL: 0, abL: 0, elL: 0, hipR: 0, kneeR: 0, adR: 0, toeR: 0, hipL: 0, kneeL: 0, adL: 0, toeL: 0, lift: 0, yaw: 0, look: 0 };   // look = 어깨를 연 것과 별도로 머리를 레인 쪽으로 더 되돌리기(+)
+  const P0 = { lean: 0, twist: 0, side: 0, head: 0, shR: 0, abR: 0, elR: 0, twR: 0, wrR: 0, shL: 0, abL: 0, elL: 0, hipR: 0, kneeR: 0, adR: 0, toeR: 0, hipL: 0, kneeL: 0, adL: 0, toeL: 0, lift: 0, yaw: 0, look: 0, sway: 0 };   // sway = 골반·몸통을 왼쪽으로 비키기(인치, +). 발은 제자리(다리를 그만큼 기울임). 투핸드 백스윙에서 어깨를 덜 열어도 공이 몸을 뚫지 않게   // look = 어깨를 연 것과 별도로 머리를 레인 쪽으로 더 되돌리기(+)
   const P = o => Object.assign({}, P0, o);
   const mix = (a, b, t) => { const o = {}; for (const k in P0) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
   const ease = t => t * t * (3 - 2 * t), easeOut = t => 1 - (1 - t) * (1 - t);
@@ -3747,9 +3747,9 @@ const BOWLER = (() => {
     }, {
       address: { lean: 0.5, head: 0.25, shR: 0.12, abR: -0.12, elR: 1.0, twR: 0.4, wrR: 0.45, shL: 0.3, abL: -0.5, elL: 1.0 },
       push: { lean: 0.55, twist: -0.1, head: 0.3, shR: 0.35, abR: -0.1, elR: 0.6, twR: 0.4, wrR: 0.45, shL: 0.4, abL: -0.4, elL: 0.6 },
-      down: { lean: 0.85, twist: -0.55, head: 0.45, look: 0.25, shR: -0.55, abR: -0.04, elR: 0.45, twR: 0.4, wrR: 0.45 },
-      top: { lean: 1.15, twist: -1.2, head: 0.8, look: 0.55, shR: -2.0, abR: 0.06, elR: 1.25, twR: 0.3, wrR: 0.45 },   // (2026-12-04 대표님 「투핸드 백스윙 수정」, 벨몬테 사진) 상체를 깊이 숙이고, 윗팔은 뒤로 수평보다 조금 위·팔꿈치 굽혀 공이 오른어깨 뒤 머리 높이(전엔 shR -2.55로 팔이 위로 솟아 공이 머리 위). 왼손은 공에 붙은 채(왼손목-공 중심 6.2인치). look 0.55 = 어깨를 열어도 시선은 레인(전엔 머리가 34° 옆을 봄). abR 0.06 = 공·팔꿈치가 밖으로 빠지지 않고 몸 뒤 일자(공 x 다운 3.5·탑 3.5인치, 전 4.3→8.9). wrR 0.45 = 어드레스부터 커핑 유지(2026-12-04 대표님)
-      drive: { lean: 1.15, twist: -0.5, head: 0.72, look: 0.22, shR: -1.2, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
+      down: { lean: 0.85, twist: -0.15, side: -0.1, sway: 3, head: 0.45, look: 0.05, shR: -0.55, abR: 0.1, elR: 0.45, twR: 0.4, wrR: 0.45 },
+      top: { lean: 1.15, twist: -0.15, side: -0.15, sway: 6, head: 0.8, look: 0, shR: -2.0, abR: 0.3, elR: 1.25, twR: 0.3, wrR: 0.45 },   // (2026-12-04 대표님 「투핸드 백스윙 수정」, 벨몬테 사진) 상체를 깊이 숙이고, 윗팔은 뒤로 수평보다 조금 위·팔꿈치 굽혀 공이 오른어깨 뒤 머리 높이(전엔 shR -2.55로 팔이 위로 솟아 공이 머리 위). 왼손은 공에 붙은 채(왼손목-공 중심 6.2인치). look 0.55 = 어깨를 열어도 시선은 레인(전엔 머리가 34° 옆을 봄). abR 0.06 = 공·팔꿈치가 밖으로 빠지지 않고 몸 뒤 일자(공 x 다운 3.5·탑 3.5인치, 전 4.3→8.9). wrR 0.45 = 어드레스부터 커핑 유지(2026-12-04 대표님). (2026-12-04 「몸이 바깥으로 빠지면서 공이 몸을 뚫지 않게」「어깨 더 들리면 안 되고 수평」) 숙인 채 어깨를 크게 열면(twist -1.2) 오른어깨가 9인치 들리고 다운~탑 사이 공이 몸통에 2.6인치까지 파고들었음 → 어깨 열기 -0.15·side로 수평(높이차 1인치 이하), sway 6 = 골반·몸통을 왼쪽으로 비켜 공이 몸 오른쪽 옆을 지남(몸통-공 9.8인치 이상), abR 0.3은 몸이 비킨 만큼 공 길을 제자리에 두는 값
+      drive: { lean: 1.15, twist: -0.25, side: -0.1, sway: 3, head: 0.72, look: 0.1, shR: -1.2, abR: 0.1, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
       release: { lean: 1.05, twist: 0.05, head: 0.7, shR: -0.25, elR: 0.3, twR: -0.9, wrR: 0.35, shL: -1.3, abL: 1.0, elL: 0.15 },
       follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.9, abR: -0.15, elR: 0.4, twR: -1.3, shL: -1.7, abL: 0.7, elL: 0.15, hipR: -1.25, kneeR: 1.3, toeR: 0.3 },
       finish: { lean: 0.96, twist: 0.4, head: 0.68, shR: 2.1, abR: -0.12, elR: 0.5, twR: -1.3, shL: -1.8, abL: 0.7, elL: 0.2, hipR: -1.4, kneeR: 1.5, toeR: 0.3 },
@@ -4157,7 +4157,7 @@ const BOWLER = (() => {
   function npcRetarget(n) {
     for (const m of glb.maps) rlQuat(j[m.drv], m.D);
     const H = n.bones.Hip;
-    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest;
+    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest; _w2.x += j.pelvis.position.x;
     H.position.copy(_w2.applyMatrix4(glb.hipInv));
     solveBone(H, glb.topRL);
   }
@@ -4604,7 +4604,7 @@ const BOWLER = (() => {
     if (!glb) return;
     for (const m of glb.maps) rlQuat(j[m.drv], m.D);
     const H = glb.bones.Hip;
-    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest;
+    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest; _w2.x += j.pelvis.position.x;
     H.position.copy(_w2.applyMatrix4(glb.hipInv));
     solveBone(H, glb.topRL);
   }
@@ -4623,11 +4623,12 @@ const BOWLER = (() => {
     j.neck.rotation.set(p.head * 0.5 + p.lean * 0.35, -p.twist * 0.5 + p.look, 0);
     armQ(j.shR, p.shR, p.abR, 1); j.elR.rotation.set(p.elR, 0, 0); j.hdR.rotation.set(p.wrR, p.twR, 0);
     armQ(j.shL, p.shL, p.abL, -1); j.elL.rotation.set(p.elL, 0, 0); j.hdL.rotation.set(0, 0, 0);
-    j.hipR.rotation.set(p.hipR, 0, 0.03 - p.adR); j.knR.rotation.set(-p.kneeR, 0, 0); j.ankR.rotation.set(-(p.hipR - p.kneeR) * 0.85 - p.toeR, 0, 0);
-    j.hipL.rotation.set(p.hipL, 0, -0.03 + p.adL); j.knL.rotation.set(-p.kneeL, 0, 0); j.ankL.rotation.set(-(p.hipL - p.kneeL) * 0.85 - p.toeL, 0, 0);
+    const sw = Math.atan2(p.sway, PELVIS_Y * 0.8);
+    j.hipR.rotation.set(p.hipR, 0, 0.03 - p.adR + sw); j.knR.rotation.set(-p.kneeR, 0, 0); j.ankR.rotation.set(-(p.hipR - p.kneeR) * 0.85 - p.toeR, 0, 0);
+    j.hipL.rotation.set(p.hipL, 0, -0.03 + p.adL + sw); j.knL.rotation.set(-p.kneeL, 0, 0); j.ankL.rotation.set(-(p.hipL - p.kneeL) * 0.85 - p.toeL, 0, 0);
     // 골반 높이: 더 긴(덜 굽힌) 다리가 바닥에 닿게
     const yR = reach(LEG.R, p.hipR, p.kneeR) * Math.cos(p.adR) + LEG.R.F * Math.cos(p.toeR * 0.6), yL = reach(LEG.L, p.hipL, p.kneeL) * Math.cos(p.adL) + LEG.L.F;
-    j.pelvis.position.y = Math.max(yR, yL) + p.lift;
+    j.pelvis.position.y = Math.max(yR, yL) * Math.cos(sw) + p.lift; j.pelvis.position.x = -p.sway;
     root.rotation.y = p.yaw;
   }
   // 릴리스 자세에서 손(공 중심)이 몸 기준점에서 얼마나 떨어져 있는지: 공이 파울 라인에서 나가도록 몸 위치를 맞춰요
