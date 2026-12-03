@@ -67,24 +67,25 @@ const BOWLER = (() => {
   // 왼팔(균형 팔): 다운스윙부터 옆으로 펴고, 릴리스 때 어깨 높이 아래에서 살짝 뒤로
   const BAL = { down: { shL: 0.1, abL: 0.6, elL: 0.35 }, top: { shL: -0.1, abL: 1.0, elL: 0.3 }, drive: { shL: -0.2, abL: 1.2, elL: 0.25 }, release: { shL: -0.3, abL: 1.25, elL: 0.2 } };
   const POSES = {
-    // 클래식(스트로커, Walter Ray Williams Jr.·Norm Duke형): 상체 30° 남짓, 어깨 높이 백스윙(팔 수평), 어깨는 조금만 열고, 곧은 팔, 목표 쪽으로 높이 뻗는 팔로스루
+    // 클래식(크리스 반즈 Chris Barnes, 2026-12-03 대표님 지정): 오른어깨를 왼쪽보다 낮게(side -0.15, 약 1.3인치) 셋업부터 피니시까지, 곧은 스윙,
+    // 깊은 슬라이드에 뒷다리는 바닥에 끌며 길게, 팔로스루는 팔을 곧게 펴 머리 위 거의 수직까지
     classic: mkStyle({}, {
-      address: { lean: 0.14, head: 0.05, shR: 0.3, abR: 0.08, elR: 1.55, twR: 0.1, shL: 0.5, abL: -0.45, elL: 1.4 },
-      push: { lean: 0.2, shR: 0.78, abR: 0.02, elR: 0.22, shL: 0.75, abL: -0.3, elL: 0.5 },
-      down: { lean: 0.3, twist: -0.1, head: 0.1, shR: -0.3, elR: 0.03, ...BAL.down },
-      top: { lean: 0.55, twist: -0.35, head: 0.22, shR: -1.6, abR: 0.04, elR: 0.03, ...BAL.top },
-      drive: { lean: 0.6, twist: -0.15, head: 0.3, shR: -0.75, elR: 0.02, ...BAL.drive },
-      release: { lean: 0.62, head: 0.36, shR: 0.12, twR: -0.25, ...BAL.release },
-      follow: { lean: 0.5, twist: 0.1, head: 0.3, shR: 2.3, abR: -0.04, elR: 0.1, twR: -0.3, ...BAL.release },
-      finish: { lean: 0.5, twist: 0.08, head: 0.32, shR: 2.2, abR: -0.06, elR: 0.2, twR: -0.3, shL: -0.35, abL: 1.15, elL: 0.25 },
+      address: { lean: 0.14, side: -0.1, head: 0.05, shR: 0.3, abR: 0.08, elR: 1.55, twR: 0.1, shL: 0.5, abL: -0.45, elL: 1.4 },
+      push: { lean: 0.2, side: -0.12, shR: 0.78, abR: 0.02, elR: 0.22, shL: 0.75, abL: -0.3, elL: 0.5 },
+      down: { lean: 0.3, side: -0.12, twist: -0.1, head: 0.1, shR: -0.3, elR: 0.03, ...BAL.down },
+      top: { lean: 0.55, side: -0.12, twist: -0.35, head: 0.22, shR: -1.6, abR: 0.04, elR: 0.03, ...BAL.top },
+      drive: { lean: 0.6, side: -0.15, twist: -0.15, head: 0.3, shR: -0.75, elR: 0.02, ...BAL.drive },
+      release: { lean: 0.62, side: -0.15, head: 0.36, shR: 0.12, twR: -0.25, ...BAL.release },
+      follow: { lean: 0.5, side: -0.15, twist: 0.1, head: 0.3, shR: 2.65, abR: -0.04, elR: 0.12, twR: -0.3, ...BAL.release },
+      finish: { lean: 0.5, side: -0.15, twist: 0.08, head: 0.32, shR: 2.8, abR: -0.06, elR: 0.15, twR: -0.3, shL: -0.35, abL: 1.15, elL: 0.25 },
     }),
-    // 크랭커(Pete Weber·Robert Smith형): 낮은 자세, 머리보다 높은 백스윙, 어깨를 45° 가까이 열고 손목을 컵, 팔꿈치를 굽혀 '들어 올리는' 릴리스, 손이 귀 옆으로
+    // 크랭커(박상필, 2026-12-03 대표님 지정): 어드레스는 상체를 세우고 팔꿈치를 굽혀 공을 가슴 높이에, 머리보다 높은 백스윙, 어깨를 45° 가까이 열고 손목을 컵, 팔꿈치를 굽혀 '들어 올리는' 릴리스, 손이 귀 옆으로
     cranker: mkStyle({
       address: { hipR: 0.14, kneeR: 0.32, hipL: 0.14, kneeL: 0.32 },
       top: { hipR: 0.62, kneeR: 0.72, kneeL: 0.6 },
       release: { kneeL: 1.62, hipL: 1.22, hipR: -0.9, adR: 0.42 },
     }, {
-      address: { lean: 0.3, head: 0.1, shR: 0.2, abR: 0.02, elR: 1.3, twR: 0.2, shL: 0.45, abL: -0.45, elL: 1.3 },
+      address: { lean: 0.16, head: 0.1, shR: 0.4, abR: 0.02, elR: 1.75, twR: 0.2, shL: 0.45, abL: -0.45, elL: 1.3 },
       push: { lean: 0.34, shR: 0.55, elR: 0.45, twR: 0.2, wrR: 0.2, shL: 0.6, abL: -0.3, elL: 0.6 },
       down: { lean: 0.45, twist: -0.3, head: 0.15, shR: -0.5, elR: 0.1, wrR: 0.3, ...BAL.down },
       top: { lean: 0.75, twist: -0.75, head: 0.35, shR: -2.55, abR: 0.15, elR: 0.12, wrR: 0.3, shL: 0.0, abL: 1.15, elL: 0.2 },
@@ -93,7 +94,7 @@ const BOWLER = (() => {
       follow: { lean: 0.66, twist: 0.45, head: 0.38, shR: 1.7, abR: -0.4, elR: 1.9, twR: -1.6, ...BAL.release, abL: 1.35 },
       finish: { lean: 0.68, twist: 0.4, head: 0.4, shR: 1.55, abR: -0.35, elR: 2.0, twR: -1.6, shL: -0.35, abL: 1.25, elL: 0.2 },
     }),
-    // 투핸드(Jason Belmonte·Kyle Troup형): 깊게 앉은 어드레스에서 공을 무릎 앞에 낮게, 왼팔이 가슴 앞을 가로질러 공 위를 덮은 채 백스윙 탑까지,
+    // 투핸드(제이슨 벨몬테 Jason Belmonte, 2026-12-03 대표님 지정): 탑에서 공이 오른쪽 머리 옆(두 손), 릴리스 뒤 뒷다리를 무릎 굽혀 높이 차올리고 왼팔은 뒤·위로. 깊게 앉은 어드레스에서 공을 무릎 앞에 낮게, 왼팔이 가슴 앞을 가로질러 공 위를 덮은 채 백스윙 탑까지,
     // 탑에서 상체 60° 이상 숙이고 어깨를 크게 열어(오른어깨 뒤) 공은 오른쪽 등보다 높이, 오른팔꿈치 살짝 굽힘. 왼손은 포워드 스윙 중 떼고 뒤로
     twohand: mkStyle({
       address: { hipR: 0.24, kneeR: 0.46, hipL: 0.24, kneeL: 0.46 },
@@ -106,13 +107,13 @@ const BOWLER = (() => {
       address: { lean: 0.5, head: 0.25, shR: 0.12, abR: -0.12, elR: 1.0, twR: 0.4, shL: 0.3, abL: -0.5, elL: 1.0 },
       push: { lean: 0.55, twist: -0.1, head: 0.3, shR: 0.35, abR: -0.1, elR: 0.6, twR: 0.4, shL: 0.4, abL: -0.4, elL: 0.6 },
       down: { lean: 0.75, twist: -0.55, head: 0.45, shR: -0.55, abR: 0.0, elR: 0.45, twR: 0.4 },
-      top: { lean: 1.15, twist: -1.45, head: 0.7, shR: -2.2, abR: 0.2, elR: 1.4, twR: 0.3 },   // 어깨 약 80° 열기, 공은 오른어깨 바깥 뒤·위(어깨를 100° 넘게 열면 공이 몸 왼쪽으로 넘어가요). 왼팔은 가슴 앞을 지나 공을 덮어요(왼손목-공 중심 6.3인치)
+      top: { lean: 0.95, twist: -1.45, head: 0.7, shR: -2.55, abR: 0.2, elR: 1.55, twR: 0.3 },   // 어깨 약 80° 열기, 공은 오른쪽 머리 옆 높이(어깨를 100° 넘게 열면 공이 몸 왼쪽으로 넘어가요). 왼팔은 가슴 앞을 지나 공을 덮어요(왼손목-공 중심 7.4인치)
       drive: { lean: 1.15, twist: -0.5, head: 0.72, shR: -1.2, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
       release: { lean: 1.05, twist: 0.05, head: 0.7, shR: -0.25, elR: 0.3, twR: -0.9, wrR: 0.35, shL: -1.3, abL: 1.0, elL: 0.15 },
-      follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.5, abR: -0.15, elR: 0.35, twR: -1.3, shL: -1.3, abL: 1.0, elL: 0.15 },
-      finish: { lean: 0.96, twist: 0.4, head: 0.68, shR: 1.35, abR: -0.12, elR: 0.45, twR: -1.3, shL: -1.1, abL: 0.95, elL: 0.2 },
+      follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.9, abR: -0.15, elR: 0.4, twR: -1.3, shL: -1.7, abL: 0.7, elL: 0.15, hipR: -1.25, kneeR: 1.3, toeR: 0.3 },
+      finish: { lean: 0.96, twist: 0.4, head: 0.68, shR: 2.1, abR: -0.12, elR: 0.5, twR: -1.3, shL: -1.8, abL: 0.7, elL: 0.2, hipR: -1.4, kneeR: 1.5, toeR: 0.3 },
     }),
-    // 덤리스(한 손, 엄지 없이): 손을 공 밑에 컵 모양으로 받치고, 팔꿈치를 굽힌 채 스윙(2026-12-03 대표님 「백스윙이 그렇게 높으면 안 되고 팔꿈치가 굽어져야」 → 허리~가슴 높이), 손목을 크게 돌리며 팔꿈치 굽힌 팔로스루
+    // 덤리스(톰 도허티 Tom Daugherty, 2026-12-03 대표님 지정: 릴리스에서 상체를 거의 수평까지 숙이고 공은 발목 옆, 피니시에 뒷다리를 높이 차올리고 팔은 머리 위로)(한 손, 엄지 없이): 손을 공 밑에 컵 모양으로 받치고, 팔꿈치를 굽힌 채 스윙(2026-12-03 대표님 「백스윙이 그렇게 높으면 안 되고 팔꿈치가 굽어져야」 → 허리~가슴 높이), 손목을 크게 돌리며 팔꿈치 굽힌 팔로스루
     thumbless: mkStyle({
       address: { hipR: 0.12, kneeR: 0.28, hipL: 0.12, kneeL: 0.28 },
       release: { kneeL: 1.62, hipL: 1.22, hipR: -0.92, adR: 0.42 },
@@ -122,9 +123,9 @@ const BOWLER = (() => {
       down: { lean: 0.42, twist: -0.2, head: 0.12, shR: -0.45, elR: 0.5, twR: 0.9, wrR: 0.5, ...BAL.down },
       top: { lean: 0.72, twist: -0.5, head: 0.3, shR: -1.9, abR: 0.1, elR: 0.85, twR: 1.1, wrR: 0.45, ...BAL.top },   // 백스윙은 허리~가슴 높이(공 밑 30인치, 클래식 35·크랭커 49), 팔꿈치를 굽혀 공을 몸 가까이
       drive: { lean: 0.85, twist: -0.25, head: 0.42, shR: -0.95, elR: 0.8, twR: 0.8, wrR: 0.6, ...BAL.drive },
-      release: { lean: 0.88, twist: 0.1, head: 0.45, shR: -0.22, elR: 0.6, twR: -1.4, wrR: 0.55, ...BAL.release },
-      follow: { lean: 0.72, twist: 0.4, head: 0.4, shR: 1.5, abR: -0.45, elR: 1.3, twR: -1.7, ...BAL.release },
-      finish: { lean: 0.72, twist: 0.35, head: 0.42, shR: 1.35, abR: -0.4, elR: 1.45, twR: -1.7, shL: -0.35, abL: 1.2, elL: 0.25 },
+      release: { lean: 1.0, twist: 0.1, head: 0.45, shR: -0.22, elR: 0.6, twR: -1.4, wrR: 0.55, ...BAL.release },
+      follow: { lean: 0.72, twist: 0.4, head: 0.4, shR: 2.3, abR: -0.45, elR: 0.55, twR: -1.7, ...BAL.release, hipR: -1.2, kneeR: 1.25, toeR: 0.3 },
+      finish: { lean: 0.78, twist: 0.35, head: 0.42, shR: 2.55, abR: -0.4, elR: 0.6, twR: -1.7, shL: -0.35, abL: 1.2, elL: 0.25, hipR: -1.35, kneeR: 1.45, toeR: 0.3 },
     }),
   };
   // 백스윙(손가락을 당기는 양)에 따른 키: 0 어드레스 → 0.3 푸시어웨이 → 0.62 다운스윙 → 1 탑. 몸 위치(pr)는 스텝 진행
