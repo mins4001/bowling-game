@@ -137,13 +137,19 @@ const BOWLER = (() => {
   const BACK_KEYS = [['address', 0], ['push', 0.3], ['down', 0.62], ['top', 1]];
   const PR = { address: 0, push: 0.16, down: 0.4, top: 0.64, drive: 0.82, release: 1 };
   // 크랭커 손목 털기(2026-12-04 대표님 「던지기 직전에 한번 손목을 털어줘야」, 동작만·물리 그대로): 포워드 스윙 중반부터 손목을 깊게 꺾어(컵) 공 뒤·밑을 받치다가,
-  // 놓기 직전(마지막 14%)에 빠르게 풀며 손을 공 옆으로 돌려 릴리스 자세로. u=1이면 덧입힌 값이 0이라 릴리스 자세·공 위치는 그대로. 놓은 뒤 0.3초는 손목이 한 번 더 튕기듯 펴짐
-  const FLICK = { wr: 1.45, tw: 0.7, u0: 0.4, u1: 0.72, s0: 0.86, after: 0.3, wrA: 1.2, twA: 0.8 };
+  // 놓기 직전(마지막 14%)에 빠르게 풀며 손을 공 옆으로 돌려 릴리스 자세로. u=1이면 덧입힌 값이 0이라 릴리스 자세·공 위치는 그대로.
+  // (2026-12-04 「너무 약해서 티가 안 남」) 손이 동그란 덩어리라 손목만 돌리면 안 보임 + 손가락을 빨리 밀면 놓기 직전 구간은 1~2프레임 → 놓은 뒤(시간 기준) 0.3초에
+  // 팔꿈치·아래팔이 '탁' 튕겨 올라갔다(elA) 한 번 되튕기는(감쇠 진동) 털기. 손이 바깥으로도 살짝 튐(abA). 포워드 중반엔 팔꿈치를 조금 굽혀(el) 힘을 모았다가 놓을 때 폄
+  const FLICK = { wr: 1.45, tw: 0.7, el: 0.3, u0: 0.4, u1: 0.72, s0: 0.86, after: 0.3, wrA: 1.2, twA: 0.8, elA: 1.25, abA: 0.45 };
   function flickFwd(p, u) {
     const h = ease(clamp((u - FLICK.u0) / (FLICK.u1 - FLICK.u0), 0, 1)) * (1 - easeOut(clamp((u - FLICK.s0) / (1 - FLICK.s0), 0, 1)));
-    p.wrR += (FLICK.wr - p.wrR) * h; p.twR += (FLICK.tw - p.twR) * h;
+    p.wrR += (FLICK.wr - p.wrR) * h; p.twR += (FLICK.tw - p.twR) * h; p.elR += FLICK.el * h;
   }
-  function flickAfter(p, t) { if (t >= FLICK.after) return; const k = Math.sin(Math.PI * t / FLICK.after); p.wrR -= FLICK.wrA * k; p.twR -= FLICK.twA * k; }
+  function flickAfter(p, t) {
+    if (t >= FLICK.after) return;
+    const k = Math.exp(-t / 0.11) * Math.sin(2 * Math.PI * t / (FLICK.after / 1.5)) / 0.64;   // 0.05초에 1(튕겨 올림) → 0.15초에 -0.4(되튕김) → 0.3초에 0
+    p.elR += FLICK.elA * k; p.abR += FLICK.abA * k; p.wrR -= FLICK.wrA * k; p.twR -= FLICK.twA * k;
+  }
   function backPose(PS, w) {
     w = clamp(w, 0, 1);
     for (let i = 1; i < BACK_KEYS.length; i++) {
