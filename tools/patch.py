@@ -645,20 +645,20 @@ rep("      const mat = TM({});\n      const m = new THREE.Mesh(new THREE.SphereG
 rep("    P.mat.map = ballTexOf(id); P.mat.needsUpdate = true;\n",
     "    P.mat.map = ballTexOf(id); P.mat.needsUpdate = true; setGloss(P.mat, id);\n")
 
-# 21) 핀 위 스크린(PIN CRASH 마스킹 판·네온 줄)을 없애고, 참고 사진처럼 밝은 벽에 레인마다 큰 검은 기울임 레인 번호(2026-12-03 대표님 「앞쪽에 스크린 없애고, 레퍼런스 이미지처럼 레인 번호」)
+# 21) 핀 위 스크린(PIN CRASH 마스킹 판·네온 줄)을 없애고, 검은 벽에 레인마다 큰 흰 기울임 레인 번호(처음엔 참고 사진처럼 밝은 벽·검은 숫자 → 대표님 「기존 검정 화면에 흰 숫자로」)(2026-12-03 대표님 「앞쪽에 스크린 없애고, 레퍼런스 이미지처럼 레인 번호」)
 #   번호: 치는 레인(x=0) = 지금 레인 번호 N, 자리 k(x = k·rs·PAIR_D)의 레인 = N + k·rs(왼쪽→오른쪽으로 커져요). 레인 번호 없는 세션은 7·8번
 rep("  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; kit.add(maskMesh);\n",
     "  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; maskMesh.visible = false; kit.add(maskMesh);\n")
 rep("neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; kit.add(neon);\n",
     "neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; neon.visible = false; kit.add(neon);\n"
-    "  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0xe4e1db, fog: false }));   // 핀 위 밝은 벽(레인 번호 칠할 곳)\n"
+    "  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0x0b0b0e, fog: false }));   // 핀 위 검은 벽(레인 번호 칠할 곳)\n"
     "    band.position.set(0, 34 + 28, -(YB + 3.2)); band.name = 'signWall'; stageGroup.add(band);\n"
-    "    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x8e8a84 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);\n"
+    "    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a30 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);\n"
     "    LANE_SIGN.z = -(YB + 3); LANE_SIGN.y = 34 + 28; }\n")
 rep("function placeLanes(rs) {\n  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;\n",
     "const LANE_SIGN = { m: [], z: 0, y: 0 };\n"
     "function laneSignTex(n) {\n"
-    "  return canvasTex(256, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#050505'; g.font = 'italic 900 136px system-ui, \"Arial Black\", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, h / 2 + 6); });\n"
+    "  return canvasTex(256, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = 'italic 900 136px system-ui, \"Arial Black\", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, h / 2 + 6); });\n"
     "}\n"
     "function placeSigns(rs) {\n"
     "  if (!LANE_SIGN.z) return;\n"

@@ -3200,9 +3200,9 @@ function buildAlley() {
   maskMesh = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: maskTex, toneMapped: false, color: 0xd0d0d0 }));
   maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; maskMesh.visible = false; kit.add(maskMesh);
   const neon = new THREE.Mesh(new THREE.BoxGeometry(MW + 6, 1.2, 1.2), neonMat); neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; neon.visible = false; kit.add(neon);
-  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0xe4e1db, fog: false }));   // 핀 위 밝은 벽(레인 번호 칠할 곳)
+  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0x0b0b0e, fog: false }));   // 핀 위 검은 벽(레인 번호 칠할 곳)
     band.position.set(0, 34 + 28, -(YB + 3.2)); band.name = 'signWall'; stageGroup.add(band);
-    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x8e8a84 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x2a2a30 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);
     LANE_SIGN.z = -(YB + 3); LANE_SIGN.y = 34 + 28; }
   // 다른 레인 5개(자리 번호 k: 레인 가운데 = k·rs·PAIR_D, 1 = 짝 레인, -1·-2 / 2·3 = 옆 쌍): 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로
   const pinsG = new THREE.Group();
@@ -4888,7 +4888,7 @@ function newSession(kind, opts = {}) {
 // 리턴기: 내 쌍은 rs·PAIR_D/2, 옆 쌍은 -1.5·rs·PAIR_D와 2.5·rs·PAIR_D. 다른 레인 볼러는 npcSlots 레인(옆 쌍의 안쪽 레인)에서 그 쌍의 리턴기를 써요
 const LANE_SIGN = { m: [], z: 0, y: 0 };
 function laneSignTex(n) {
-  return canvasTex(256, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#050505'; g.font = 'italic 900 136px system-ui, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, h / 2 + 6); });
+  return canvasTex(256, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.font = 'italic 900 136px system-ui, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, h / 2 + 6); });
 }
 function placeSigns(rs) {
   if (!LANE_SIGN.z) return;
