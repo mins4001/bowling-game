@@ -82,3 +82,8 @@
 ## 규칙
 - 맞드라이브 저장소·DB·배포와 섞지 않는다. (캐릭터 모양만 맞드라이브 디자인을 참고)
 - 배포·DB 권한은 대표님이 정해 주실 때까지 없다.
+- 다른 레인 진짜 물리·핀세터(2026-12-03 「다른 레인도 핀세터」「항상 치는 게 다르게, 핀 액션도」, bowler.js `npcSim`·`npcPlan`·`npcThrow`·`npcSimTick`·`npcPs*`): 볼러마다 `PHYS.create(RAP)` 물리 세계(오일 = 세션 패턴, 마름 없음). 공을 든 뒤(grab 끝) `npcPlan`이 `aiThrowFor(남은 핀, keep, null, Lv4/5, 1, spare)`로 투구를 정하고 서는 자리 `n.bx = aim.x`. 릴리스 때 `S.throw`, 매 프레임 1/240초씩(최대 30스텝) 돌리고 `rollEndCheck`로 끝 → 첫 공에 남으면 `n.rack`(다음 스페어), 핀세터 `npcPsStart`(내 psRake·psTable 복제, 소리 없음, 0.4~0.9초 뒤 시작). 끝나면 `rackFull` 또는 `setPinState(pinsAfter)`. 어드레스는 핀세터·물리가 끝날 때까지 기다림. 물리를 못 쓰면 예전 그림 방식. 시험 `tools/s_npc.js`(BOWLER.npcs·npcTick 시험 창구).
+- 볼 교체(2026-12-03 「들고 있던 공을 가져가서 내려놓도록」): `repick` → `B.pick.put` — come 동안 공을 든 채 걸음(carry 자세, 왼손 받침), `put` 단계 `PUT_T` 1.0초(0.55초에 숙여 손→칸으로 공 이동) → choose. 시험 `tools/s_check.js`.
+- 공 광택(2026-12-03, patch.py 20): `glossMat(TM)` 툰 재질에 하이라이트 두 점+가장자리 반사(`GLOSS_GLSL`), `setGloss(mat, id)` = `GLOSS`[커버] (우레탄 0). 게임 공·고스트·상점 그림·리턴기 받침 공·다른 레인 공. 시험 `tools/s_gloss.js`(`window.__gl` 필요).
+- 레인 번호(2026-12-03 「앞쪽에 스크린 없애고, 레퍼런스처럼 레인 번호」, patch.py 21): 마스킹 판·네온 숨김, 핀 위 밝은 벽(`signWall`, y 34~90) + 번호 판 7개(`LANE_SIGN`, `placeSigns(rs)` = N + k·rs). `drawMasking`은 남아 있지만 안 보임.
+

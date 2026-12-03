@@ -626,5 +626,53 @@ rep("        if (B.state === 'pit') { if (t.y < PIT_Y + BALL_R) {",
     "        if (B.state === 'pit' && v.z > 0) { B.body.setLinvel({ x: v.x * 0.3, y: v.y, z: 0 }, true); }   // 쿠션에 맞고 되튀지 않게\n"
     "        if (B.state === 'pit') { if (t.y < PIT_Y + BALL_R) {")
 
+# 20) 공 광택(2026-12-03 대표님 「우레탄 제외하고는 공에 광택 넣어줘」): 툰 재질에 또렷한 하이라이트 점 + 가장자리 반사를 더해요.
+#   세기 GLOSS(커버 종류): 플라스틱·펄 1, 하이브리드 0.85, 솔리드 0.7, 우레탄 0(무광). 재질마다 userData.gU 값만 바꿔요(다시 컴파일 없음)
+rep("const TM = (o = {}) => new THREE.MeshToonMaterial(Object.assign({ gradientMap: toonGrad }, o));\n",
+    "const TM = (o = {}) => new THREE.MeshToonMaterial(Object.assign({ gradientMap: toonGrad }, o));\n"
+    "const GLOSS = { plastic: 1, pearl: 1, hybrid: 0.85, solid: 0.7, urethane: 0 };\n"
+    "const GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gH = normalize(normalize(vec3(-0.35, 0.75, 0.55)) + gV), gH2 = normalize(normalize(vec3(0.6, 0.35, 0.7)) + gV);\\n"
+    "  float gs = smoothstep(0.8, 0.9, pow(max(dot(gN, gH), 0.0), 28.0)), gs2 = smoothstep(0.55, 0.75, pow(max(dot(gN, gH2), 0.0), 60.0)) * 0.45, gf = pow(1.0 - max(dot(gN, gV), 0.0), 3.0);\\n"
+    "  outgoingLight = mix(outgoingLight, vec3(1.0), uGloss * (gs * 0.85 + gs2)) + uGloss * gf * 0.22 * vec3(0.9, 0.95, 1.0); }`;\n"
+    "function glossMat(m) { const u = m.userData.gU = { value: 0 }; m.onBeforeCompile = sh => { sh.uniforms.uGloss = u; sh.fragmentShader = 'uniform float uGloss;\\n' + sh.fragmentShader.replace('#include <opaque_fragment>', GLOSS_GLSL + '\\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'ballGloss'; return m; }\n"
+    "function setGloss(m, id) { if (m && m.userData.gU) { const t = (BALLS[id] || {}).type; m.userData.gU.value = t in GLOSS ? GLOSS[t] : 0.7; } }\n")
+rep("  ballMat = TM({});\n  ghostMat = ballMat.clone(); ghostMat.transparent = true; ghostMat.opacity = 0.4;\n",
+    "  ballMat = glossMat(TM({}));\n  ghostMat = glossMat(TM({})); ghostMat.transparent = true; ghostMat.opacity = 0.4;\n")
+rep("  ghostMat.map = tex; ghostMat.needsUpdate = true;\n",
+    "  ghostMat.map = tex; ghostMat.needsUpdate = true;\n  setGloss(ballMat, id); setGloss(ghostMat, id);\n")
+rep("      const mat = TM({});\n      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), mat);\n",
+    "      const mat = glossMat(TM({}));\n      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), mat);\n")
+rep("    P.mat.map = ballTexOf(id); P.mat.needsUpdate = true;\n",
+    "    P.mat.map = ballTexOf(id); P.mat.needsUpdate = true; setGloss(P.mat, id);\n")
+
+# 21) 핀 위 스크린(PIN CRASH 마스킹 판·네온 줄)을 없애고, 참고 사진처럼 밝은 벽에 레인마다 큰 검은 기울임 레인 번호(2026-12-03 대표님 「앞쪽에 스크린 없애고, 레퍼런스 이미지처럼 레인 번호」)
+#   번호: 치는 레인(x=0) = 지금 레인 번호 N, 자리 k(x = k·rs·PAIR_D)의 레인 = N + k·rs(왼쪽→오른쪽으로 커져요). 레인 번호 없는 세션은 7·8번
+rep("  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; kit.add(maskMesh);\n",
+    "  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; maskMesh.visible = false; kit.add(maskMesh);\n")
+rep("neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; kit.add(neon);\n",
+    "neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; neon.visible = false; kit.add(neon);\n"
+    "  { const band = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 56), new THREE.MeshBasicMaterial({ color: 0xe4e1db, fog: false }));   // 핀 위 밝은 벽(레인 번호 칠할 곳)\n"
+    "    band.position.set(0, 34 + 28, -(YB + 3.2)); band.name = 'signWall'; stageGroup.add(band);\n"
+    "    const edge = new THREE.Mesh(new THREE.PlaneGeometry(PAIR_D * 9, 2.2), new THREE.MeshBasicMaterial({ color: 0x8e8a84 })); edge.position.set(0, 35, -(YB + 3.1)); stageGroup.add(edge);\n"
+    "    LANE_SIGN.z = -(YB + 3); LANE_SIGN.y = 34 + 28; }\n")
+rep("function placeLanes(rs) {\n  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;\n",
+    "const LANE_SIGN = { m: [], z: 0, y: 0 };\n"
+    "function laneSignTex(n) {\n"
+    "  return canvasTex(256, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#050505'; g.font = 'italic 900 136px system-ui, \"Arial Black\", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, h / 2 + 6); });\n"
+    "}\n"
+    "function placeSigns(rs) {\n"
+    "  if (!LANE_SIGN.z) return;\n"
+    "  const LN = laneNow(session), N = LN ? LN.no : rs > 0 ? 7 : 8;\n"
+    "  [0, 1, -1, 2, -2, 3, -3].forEach((k, i) => {\n"
+    "    let m = LANE_SIGN.m[i];\n"
+    "    if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(58, 36), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false })); m.renderOrder = 3; stageGroup.add(m); LANE_SIGN.m[i] = m; }\n"
+    "    const no = N + k * rs;\n"
+    "    m.visible = no >= 1;\n"
+    "    if (m.visible && m.userData.no !== no) { m.userData.no = no; if (m.material.map) m.material.map.dispose(); m.material.map = laneSignTex(no); m.material.needsUpdate = true; }\n"
+    "    m.position.set(k * rs * PAIR_D, LANE_SIGN.y, LANE_SIGN.z);\n"
+    "  });\n"
+    "}\n"
+    "function placeLanes(rs) {\n  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;\n  placeSigns(rs);\n")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
