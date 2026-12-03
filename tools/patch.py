@@ -99,7 +99,7 @@ rep('function addTrauma(a) { trauma = Math.min(1, trauma + a); }\n',
 
 # 6) 손에 든 공 = 캐릭터 손
 rep('function handPos() {\n',
-    'function handPos() {\n  const bb = BOWLER.ballPos(); if (bb) return { x: bb.x, y: bb.y, h: bb.h, q: handQ };\n')
+    'const _hq = new THREE.Quaternion();   // 리턴기 공 회전(BOWLER.ballPos().q)을 손 회전 앞에 곱해요\nfunction handPos() {\n  const bb = BOWLER.ballPos(); if (bb) return { x: bb.x, y: bb.y, h: bb.h, q: bb.q ? _hq.copy(bb.q).multiply(handQ) : handQ };\n')
 
 # 7) 매 프레임 캐릭터 갱신
 rep("  const hand = mode === 'aim' || (mode === 'spectate' && specAim) ? handPos() : null;",
@@ -224,6 +224,8 @@ rep("""    if (p.y <= s.y0) releaseSwing(p.t);
 }""", """    if (p.y <= s.y0) releaseSwing(p.t);
   } else if (s.phase === 'hook') {
     s.samples.push(p); drawTrail(s.samples);
+    { let j = s.samples.length - 1; while (j > 0 && p.t - s.samples[j - 1].t < 30) j--;   // 놓는 점을 지난 뒤의 가장 빠른 속도(엄지 빠짐 판정)
+      const q = s.samples[Math.max(0, j - 1)], dt = (p.t - q.t) / 1000; if (dt > 0.004) { const v = (q.y - p.y) / dt; if (!s.pk2 || v > s.pk2.v) s.pk2 = { v, t: p.t }; } }
     if (s.y0 - p.y > vh * 0.24) finishThrow();
   }
 }""")
@@ -520,6 +522,37 @@ rep("mode: S.mode, spareRandom: S.spareRandom,\n",
 rep("      Object.assign(session, S, { oil: Float32Array.from(S.oil) });\n",
     "      Object.assign(session, S, { oil: Float32Array.from(S.oil) });\n"
     "      if (S.lanes) { session.lanes = S.lanes.map(l => ({ no: l.no, c: l.c, oil: Float32Array.from(l.oil) })); session.oil = laneNow(session).oil; } else session.lanes = null;\n")
+
+
+# 17) 엄지 타이밍(2026-12-03 대표님 A안): 클래식·크랭커만. 놓는 점을 지나는 순간이 손가락이 가장 빠른 때에서 벗어나면
+#   늦음(가장 빠른 때가 지나고 느려지는 중에 놓음) = 엄지 걸림: 안쪽으로 당겨지고 RPM 줄어요
+#   이름(놓는 점을 지난 뒤에 더 빨라짐) = 엄지 빠짐: 공이 일찍 떨어져 속도·RPM 줄고 바깥으로 밀려요
+#   맞는 폭 = PERFECT 폭 × 스타일 thumb(클래식 1.6, 크랭커 1.15). 투핸드·덤리스는 엄지가 없어 판정 없음
+rep("    sp *= rand(0.97, 1.0);\n  }\n  lastDepth = s.depth;\n", r"""    sp *= rand(0.97, 1.0);
+  }
+  const TH = thumbJudge(s, crossT); let rpmK = 1;
+  if (TH && TH.k === 'hang') { err -= settings.hand * (0.4 + 1.1 * TH.sev) * Math.PI / 180; rpmK = 1 - (0.12 + 0.18 * TH.sev); }
+  else if (TH && TH.k === 'drop') { err += settings.hand * (0.3 + 0.9 * TH.sev) * Math.PI / 180; rpmK = 1 - (0.08 + 0.12 * TH.sev); sp *= 1 - (0.03 + 0.05 * TH.sev); }
+  lastDepth = s.depth;
+""")
+rep("  throwBall({ speed: sp, rpm: g.rpm, axis: g.axis, perfect, err });",
+    "  throwBall({ speed: sp, rpm: g.rpm * rpmK, axis: g.axis, perfect, err, thumb: TH && TH.k });")
+rep("function releaseSwing(crossT) {\n", r"""const THUMB_TXT = { clean: '엄지 클린', hang: '엄지 걸림', drop: '엄지 빠짐' };
+function thumbJudge(s, crossT) {
+  const TW = STYLES[curStyle()].thumb; if (!TW) return null;
+  const W = perfectWin() * TW, late = crossT - s.peak.t;
+  const early = s.pk2 && s.pk2.v > s.peak.v * 1.1 ? s.pk2.t - crossT : 0;   // 놓은 뒤에 10% 넘게 더 빨라졌으면 일찍 놓은 것
+  if (late > W && late >= early) return { k: 'hang', sev: clamp((late - W) / (1.5 * W), 0, 1) };
+  if (early > W) return { k: 'drop', sev: clamp((early - W) / (1.5 * W), 0, 1) };
+  return { k: 'clean', sev: 0 };
+}
+function releaseSwing(crossT) {
+""")
+rep("axis: Math.round(p.axis), ball: curBall,", "axis: Math.round(p.axis), thumb: p.thumb || null, ball: curBall,")
+rep("if (p.perfect) { const f = $('#flash');",
+    "if (p.thumb === 'hang' || p.thumb === 'drop') { spawnPop(p.thumb === 'hang' ? '엄지 걸림' : '엄지 빠짐', ballX, 10, 20, '#ff6a78', false); haptic([20, 30, 20]); }\n  if (p.perfect) { const f = $('#flash');")
+rep("${L.perfect ? ' · PERFECT' : ''}` : '';",
+    "${L.perfect ? ' · PERFECT' : ''}${L.thumb ? ' · ' + THUMB_TXT[L.thumb] : ''}` : '';")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
