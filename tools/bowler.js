@@ -122,9 +122,9 @@ const BOWLER = (() => {
     }, {
       address: { lean: 0.26, head: 0.1, shR: 0.25, abR: -0.04, elR: 1.35, twR: 0.9, wrR: 0.5, shL: 0.45, abL: -0.45, elL: 1.35 },
       push: { lean: 0.3, shR: 0.6, elR: 0.4, twR: 0.9, wrR: 0.5, shL: 0.6, abL: -0.3, elL: 0.6 },
-      down: { lean: 0.42, twist: -0.2, head: 0.12, shR: -0.45, elR: 0.5, twR: 0.9, wrR: 0.5, ...BAL.down },
-      top: { lean: 0.72, twist: -0.5, head: 0.3, shR: -1.9, abR: 0.1, elR: 0.85, twR: 1.1, wrR: 0.45, ...BAL.top },   // 백스윙은 허리~가슴 높이(공 밑 30인치, 클래식 35·크랭커 49), 팔꿈치를 굽혀 공을 몸 가까이
-      drive: { lean: 0.85, twist: -0.25, head: 0.42, shR: -0.95, elR: 0.8, twR: 0.8, wrR: 0.6, ...BAL.drive },
+      down: { lean: 0.42, twist: -0.2, head: 0.12, shR: -0.45, elR: 0.5, twR: 0.9, wrR: 0.5, shL: -1.0, abL: 0.8, elL: 0.25 },
+      top: { lean: 0.72, twist: -0.5, head: 0.3, shR: -1.9, abR: 0.1, elR: 0.85, twR: 1.1, wrR: 0.45, shL: -2.45, abL: 0.6, elL: 0.12 },   // 백스윙은 허리~가슴 높이(공 밑 30인치, 클래식 35·크랭커 49), 팔꿈치를 굽혀 공을 몸 가까이. 왼팔(2026-12-04 대표님 「반대손이 더 올라가야」, 참고 사진)은 뒤쪽 위로 머리보다 높이(전엔 BAL.top 옆으로 어깨 높이 아래)
+      drive: { lean: 0.85, twist: -0.25, head: 0.42, shR: -0.95, elR: 0.8, twR: 0.8, wrR: 0.6, shL: -1.8, abL: 0.8, elL: 0.15 },
       release: { lean: 1.0, twist: 0.1, head: 0.45, shR: -0.22, elR: 0.6, twR: -1.4, wrR: 0.55, ...BAL.release },
       follow: { lean: 0.72, twist: 0.4, head: 0.4, shR: 2.3, abR: -0.45, elR: 0.55, twR: -1.7, ...BAL.release, hipR: -1.2, kneeR: 1.25, toeR: 0.3 },
       finish: { lean: 0.78, twist: 0.35, head: 0.42, shR: 2.55, abR: -0.4, elR: 0.6, twR: -1.7, shL: -0.35, abL: 1.2, elL: 0.25, hipR: -1.35, kneeR: 1.45, toeR: 0.3 },
@@ -1133,7 +1133,7 @@ const BOWLER = (() => {
     if (tz < FOUL_GAP) { z += FOUL_GAP - tz; root.position.z = z; }
     B.toeZ = Math.max(tz, FOUL_GAP);
     root.updateMatrixWorld(true);
-    { let c = 0; if (B.phase === 'aim' && st === 'twohand') c = swing && swing.phase === 'fwd' ? clamp(swing.cur / (B.depthTop || 1) / 0.3, 0, 1) : 1;
+    { let c = 0; if (B.phase === 'aim' && (st === 'twohand' || st === 'thumbless')) c = swing && swing.phase === 'fwd' ? clamp(swing.cur / (B.depthTop || 1) / 0.3, 0, 1) : 1;
       anchor.position.lerpVectors(ANC0, ANC_CUP, ease(c)); anchor.updateMatrixWorld(true); }
     if (B.phase === 'aim' && B.pick && B.pick.st === 'take' && TWL.cap) towelTick(B.pick);
     else if (TWL.cap) TWL.on = false;
