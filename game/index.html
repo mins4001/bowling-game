@@ -2060,6 +2060,7 @@ const PHYS = (() => {
       const B = sim.ball;
       if (B) {
         const t = B.body.translation(), v = B.body.linvel(), w = B.body.angvel();
+        if (B.state === 'pit' && v.z > 0) { B.body.setLinvel({ x: v.x * 0.3, y: v.y, z: 0 }, true); }   // 쿠션에 맞고 되튀지 않게
         if (B.state === 'pit') { if (t.y < PIT_Y + BALL_R) { B.body.setTranslation({ x: t.x, y: PIT_Y + BALL_R, z: t.z }, true); B.body.setLinvel({ x: 0, y: 0, z: 0 }, true); B.body.setAngvel({ x: 0, y: 0, z: 0 }, true); } }
         if ((sim.path.length === 0 || sim.t - sim.path[sim.path.length - 1].t >= 1 / 60) && -t.z < DECK_END) {
           const sx = v.x + w.z * BALL_R, sz = v.z - w.x * BALL_R;
@@ -3152,7 +3153,7 @@ function hitPunch(E, heavy) {
 
 
 /* ================= 볼링장 ================= */
-let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {}, LANES3 = [];
+let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {}, LANEK = {}, npcSlots = [-1, 2];
 function buildAlley() {
   makeLaneTextures(41 / 60);
   if (stageGroup) scene.remove(stageGroup);
@@ -3194,14 +3195,14 @@ function buildAlley() {
   maskMesh = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: maskTex, toneMapped: false, color: 0xd0d0d0 }));
   maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; kit.add(maskMesh);
   const neon = new THREE.Mesh(new THREE.BoxGeometry(MW + 6, 1.2, 1.2), neonMat); neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; kit.add(neon);
-  // 짝 레인(리턴기 건너편)과 양옆 레인: 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로
+  // 다른 레인 5개(자리 번호 k: 레인 가운데 = k·rs·PAIR_D, 1 = 짝 레인, -1·-2 / 2·3 = 옆 쌍): 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로
   const pinsG = new THREE.Group();
   for (let i = 1; i <= 10; i++) { const [x, y] = PHYS.PIN_SPOTS[i], pm = new THREE.Mesh(pinGeo, pinMats.normal); pm.castShadow = true; addOutline(pm, outlineMat); pm.position.set(x, 0, -(LANE_LEN + y)); pinsG.add(pm); }
-  LANES3 = [0, 1, 2].map(i => {
-    const g = kit.clone(), sf = new THREE.Mesh(laneMesh.geometry, laneMat);
-    sf.rotation.x = -Math.PI / 2; sf.position.copy(laneMesh.position); sf.scale.x = lane.w; sf.receiveShadow = true; sf.renderOrder = 1; g.add(sf, pinsG.clone());
+  LANEK = {}; [1, -1, 2, -2, 3].forEach((k, i) => {
+    const g = kit.clone(), sf = new THREE.Mesh(laneMesh.geometry, laneMat), pins = pinsG.clone();
+    sf.rotation.x = -Math.PI / 2; sf.position.copy(laneMesh.position); sf.scale.x = lane.w; sf.receiveShadow = true; sf.renderOrder = 1; g.add(sf, pins);
     for (const o of g.children) if (o.name === 'mask' || o.name === 'neon') o.position.z -= 0.4 * (i + 1);
-    stageGroup.add(g); return g;
+    stageGroup.add(g); LANEK[k] = { g, pins };
   });
   placeLanes(BOWLER.retSide);
   for (const side of [-1, 1]) { const nb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 130, 1.2), backNeonMat); nb.position.set(side * ((lane.w + GUT * 2 + 70) / 2 + 30), 95, -(YB + 2)); stageGroup.add(nb); }
@@ -3927,14 +3928,15 @@ const BOWLER = (() => {
     // 리턴기가 오른쪽(side +1)이면 모두 거울: 만세는 반시계로 돌았고 같은 방향(각도가 커지는 쪽)으로 이어 돌아요
     const T2 = Math.PI * 2, YR = yawRet(), sg = -RET.side, dy = root.rotation.y - YR, yaw0 = YR + (B.react === 'cheer' ? sg * ((((sg * dy) % T2) + T2) % T2) : dy - T2 * Math.round(dy / T2));
     const k = B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0, from: B.last ? Object.assign({}, B.last) : null, id: null, T: COME };
-    // 리그에서 옆 레인으로 옮겨 오면: 리턴기 앞(파울 선 쪽)을 가로질러 돌아와요. 몸은 걷는 쪽을 보다가 마지막에 리턴기 쪽으로
+    // 리그에서 옆 레인으로 옮겨 오면: 리턴기 뒤로 돌아와요(2026-12-03 대표님 「리턴기 앞이 아니라 리턴기 뒤로」). 몸은 걷는 쪽을 보다가 마지막에 리턴기 쪽으로
     if (B.cross) {
       B.cross = false;
       const s = RET.side, px = RET.RX - s * 17, pz = pickZ();
-      k.way = [[k.x0, k.z0], [RET.RX + s * 18, 5], [RET.RX - s * 18, 5], [px, pz]];
+      const zb = RET.zS + 8 + 14;   // 리턴기 뒤끝(z 84)에서 몸 두께만큼 더 뒤
+      k.way = [[k.x0, k.z0], [RET.RX + s * 20, zb], [RET.RX - s * 20, zb], [px, pz]];
       k.segs = []; let L = 0;
       for (let i = 1; i < k.way.length; i++) { const a = k.way[i - 1], b = k.way[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); k.segs.push(l); L += l; }
-      k.L = L; k.T = Math.max(COME, L / 46); k.yc = root.rotation.y; k.lt = 0;
+      k.L = L; k.T = Math.max(COME, L / 52); k.yc = root.rotation.y; k.lt = 0;
     }
   }
   const pickZ = () => (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1;   // 받침 앞에 서는 자리(z)
@@ -3960,7 +3962,7 @@ const BOWLER = (() => {
     const k = B.pick, R = RET, px = R.RX - R.side * 17, YAW = yawRet();
     const carry = Object.assign({}, PS.address), t = k.t;
     let pose, x, z, yaw = YAW;
-    if (k.st === 'come' && k.way) {   // 옆 레인에서 리턴기 앞을 돌아와요
+    if (k.st === 'come' && k.way) {   // 옆 레인에서 리턴기 뒤를 돌아와요
       const e = ease(clamp(t / k.T, 0, 1)), d = k.L * e;
       wayAt(k, d, _wa); x = _wa[0]; z = _wa[1];
       const dt = Math.max(0, t - k.lt); k.lt = t;
@@ -4076,6 +4078,163 @@ const BOWLER = (() => {
     }
   }
 
+  /* ---- 다른 레인의 볼러(2026-12-03 대표님 「안쓰는 레인에도 리턴기 넣어주고, 거기서도 모르는 캐릭터가 볼링 치고 있도록」) ----
+     내 캐릭터 모델을 복제해 유니폼 색만 바꾸고, 같은 자세 계산(apply → 관절 j)을 빌려 복제 모델 뼈로 옮겨요(내 볼러는 그 뒤 update에서 다시 계산).
+     공·핀은 그림만(물리 없음). 자리는 레인 기준(lx)이라 리그에서 세상을 옮겨도 이어져요.
+     순서: 어드레스 → 백스윙·스텝 → 포워드·릴리스(공이 훅을 그리며 굴러가 핀을 쓰러뜨림) → 팔로스루·지켜보기 → 리턴기로 가서 공 집기 → 서는 곳 */
+  const NPC_KIT = [{ shirt: '#1d4f9c', sleeve: '#183f7c', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#a8322e', sleeve: '#8c2826', trim: '#f2f2f2', shorts: '#33302c' }];
+  const NPC_ST = ['cranker', 'classic', 'thumbless'];
+  const NPC_LEAVE = [[10], [7], [4], [6, 10], [8], [2, 4, 5]];
+  const NT = { back: 1.25, fwd: 0.42, after: 3.6, ret: 1.8, grab: 1.1, walk: 1.8 };
+  const NPCS = [], NRET = []; let npcSrc = null, bodyLook = null, npcLanes = [], npcRets = [];
+  function npcBodyMat(src, K) {
+    const { RU, recolor } = bodyLook.PM.mkRecolor(THREE);
+    for (const k in bodyLook.RU) { const a = bodyLook.RU[k] && bodyLook.RU[k].value; if (!RU[k]) continue; if (a && a.copy && RU[k].value && RU[k].value.copy) RU[k].value.copy(a); else RU[k].value = a; }
+    RU.uShirt.value.set(K.shirt); RU.uSleeve.value.set(K.sleeve); RU.uTrim.value.set(K.trim); RU.uShorts.value.set(K.shorts);
+    const m = new THREE.MeshToonMaterial({ map: src.map, gradientMap: ramp });
+    m.onBeforeCompile = mdLit(sh => { clothShade(sh); recolor(sh); inShade(sh); }); m.customProgramCacheKey = () => 'bwBody';
+    return m;
+  }
+  function mkNpc(i) {
+    const r = new THREE.Group(); r.name = 'npcBowler';
+    const box = new THREE.Group(); box.rotation.y = Math.PI / 2; box.scale.setScalar(GS);
+    const sc = SkeletonUtils.clone(npcSrc); box.add(sc); r.add(box);
+    const bones = {}, K = NPC_KIT[i % NPC_KIT.length];
+    sc.traverse(o => {
+      if (o.isBone) bones[o.name] = o;
+      if (o.isMesh) { o.frustumCulled = false; if (o.isSkinnedMesh && o.material && o.material.customProgramCacheKey && o.material.customProgramCacheKey() === 'bwBody') o.material = npcBodyMat(o.material, K); }
+    });
+    for (const m of glb.maps) if (bones[m.b.name]) bones[m.b.name].userData.m = m;
+    scene.add(r);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), TM({})); ball.scale.setScalar(BALL_R); ball.castShadow = true;
+    try { addOutline(ball, outlineBallMat); } catch (e) { }
+    try { const ids = Object.keys(BALLS); ball.material.map = ballTexOf(ids[(i * 7 + 3) % ids.length]); ball.material.needsUpdate = true; } catch (e) { }
+    scene.add(ball);
+    return { i, root: r, bones, sz: KS * (0.97 + 0.05 * i), ball, st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
+  }
+  function npcRetarget(n) {
+    for (const m of glb.maps) rlQuat(j[m.drv], m.D);
+    const H = n.bones.Hip;
+    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest;
+    H.position.copy(_w2.applyMatrix4(glb.hipInv));
+    solveBone(H, glb.topRL);
+  }
+  // 공을 놓으면: 훅을 그리며 포켓(1·3번 사이) 쪽으로 굴러가요. 스트라이크 60%, 아니면 몇 개 남겨요
+  function npcRelease(n, xs) {
+    n.roll = { t: 0, xs, xp: 2.4 + (Math.random() - 0.5) * 3, T: 2.2 + Math.random() * 0.5, hit: false, d: BALL_START_Y };
+    n.leave = Math.random() < 0.6 ? [] : NPC_LEAVE[Math.floor(Math.random() * NPC_LEAVE.length)];
+  }
+  function npcPinsHit(n, P, xp) {
+    if (!P) return;
+    P.children.forEach((pm, i) => {
+      if (!pm.userData.base) pm.userData.base = pm.position.clone();
+      if (n.leave.includes(i + 1)) { pm.userData.fall = null; return; }
+      const b = pm.userData.base, dx = b.x - xp + (Math.random() - 0.5) * 6, dz = Math.min(-2, b.z + LANE_LEN) * 0.6 - 4 - Math.random() * 4, l = Math.hypot(dx, dz) || 1;
+      pm.userData.fall = { dx: dx / l, dz: dz / l, dist: 8 + Math.random() * 26, t0: -(b.z + LANE_LEN) / 260 + Math.random() * 0.05, ax: new V3(dz / l, 0, -dx / l) };   // 쓰러지는 쪽(dx, dz)으로 넘어가는 축   // 뒤 줄일수록 조금 늦게
+    });
+    n.pins = P; n.pt = 0;
+  }
+  function npcPinsTick(n, rdt) {
+    if (!n.pins) return;
+    n.pt += rdt;
+    for (const pm of n.pins.children) {
+      const f = pm.userData.fall; if (!f) continue;
+      const k = easeOut(clamp((n.pt - f.t0) / 0.45, 0, 1)), b = pm.userData.base;
+      pm.position.set(b.x + f.dx * f.dist * k, b.y, b.z + f.dz * f.dist * k);
+      pm.quaternion.setFromAxisAngle(f.ax, 1.5 * k);
+    }
+  }
+  function npcPinsReset(n) {
+    if (!n.pins) return;
+    for (const pm of n.pins.children) if (pm.userData.base) { pm.position.copy(pm.userData.base); pm.quaternion.identity(); pm.userData.fall = null; }
+    n.pins = null;
+  }
+  const _np = new V3();
+  function npcStep(n, L, rdt) {
+    let t = n.t;
+    const go = ph => { n.ph = ph; n.t = 0; t = 0; };
+    if (n.ph === 'addr' && t >= n.wait) go('back');
+    if (n.ph === 'back' && t >= NT.back) go('fwd');
+    if (n.ph === 'fwd' && t >= NT.fwd) { npcRelease(n, n.bx); go('after'); }
+    if (n.ph === 'after' && t >= NT.after) { n.from = { x: n.x, z: n.z }; go('ret'); }
+    if (n.ph === 'ret' && t >= NT.ret) { npcPinsReset(n); go('grab'); }
+    if (n.ph === 'grab' && t >= NT.grab) { n.bx = 6 + Math.random() * 9; n.wait = 1.2 + Math.random() * 3.5; go('walk'); }
+    if (n.ph === 'walk' && t >= NT.walk) go('addr');
+    const PS = POSES[n.st], off = relOff(n.st, 1);
+    const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS, xA = n.bx - off.x;
+    const RXl = L.rx - L.lx, sN = Math.sign(RXl) || 1, px = RXl - sN * 17, pz = RET ? slotZ(0) - 4 : 72, faceRet = -sN * Math.PI / 2;
+    let pose, x = xA, z = zSt, yaw = 0, hold = true;
+    if (n.ph === 'addr') { pose = Object.assign({}, PS.address); const br = Math.sin(B.t * 2.2 + n.i * 1.7) * 0.02; pose.lean += br; pose.elR += br; }
+    else if (n.ph === 'back') { const r = backPose(PS, ease(t / NT.back)); pose = r.pose; z = zSt + (zRel - zSt) * r.pr; }
+    else if (n.ph === 'fwd') {
+      const u = clamp(t / NT.fwd, 0, 1);
+      if (u < 0.55) { const e = ease(u / 0.55); pose = mix(PS.top, PS.drive, e); z = zSt + (zRel - zSt) * (PR.top + (PR.drive - PR.top) * e); }
+      else { const e = ease((u - 0.55) / 0.45); pose = mix(PS.drive, PS.release, e); z = zSt + (zRel - zSt) * (PR.drive + (1 - PR.drive) * e); }
+    } else if (n.ph === 'after') {
+      hold = false; z = zRel - 2 * easeOut(clamp(t / 0.3, 0, 1));
+      if (t < 0.38) pose = mix(PS.release, PS.follow, easeOut(t / 0.38));
+      else if (t < 0.9) pose = mix(PS.follow, PS.finish, ease((t - 0.38) / 0.52));
+      else if (t < 1.9) pose = Object.assign({}, PS.finish);
+      else pose = mix(PS.finish, WATCH, ease(clamp((t - 1.9) / 0.7, 0, 1)));
+      n.x = x; n.z = z;
+    } else if (n.ph === 'ret') {   // 리턴기로 걸어가요(걷는 쪽을 보다가 리턴기 쪽으로)
+      hold = false;
+      const f = n.from || { x: xA, z: zRel }, e = ease(clamp(t / NT.ret, 0, 1)), d = Math.hypot(px - f.x, pz - f.z) * e;
+      x = f.x + (px - f.x) * e; z = f.z + (pz - f.z) * e;
+      const hd = Math.atan2(-(px - f.x), -(pz - f.z)), fr = angNear(faceRet, hd);
+      yaw = hd * ease(clamp(e / 0.25, 0, 1)); yaw += (fr - hd) * ease(clamp((e - 0.65) / 0.35, 0, 1)) * (e > 0.65 ? 1 : 0);
+      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+      pose = mix(WATCH, pose, ease(clamp(t / 0.4, 0, 1)));
+    } else if (n.ph === 'grab') {   // 숙여 두 손으로 들어 올려요
+      x = px; z = pz; yaw = faceRet;
+      hold = t >= 0.55;
+      pose = t < 0.55 ? mix(LOOKR, REACH, ease(t / 0.55)) : mix(REACH, PS.address, ease((t - 0.55) / 0.55));
+    } else {   // 서는 곳으로
+      const e = ease(clamp(t / NT.walk, 0, 1)), d = Math.hypot(xA - px, zSt - pz) * e;
+      x = px + (xA - px) * e; z = pz + (zSt - pz) * e;
+      yaw = faceRet * (1 - ease(clamp(e * 1.3, 0, 1)));
+      pose = walkLegs(Object.assign({}, PS.address), d, Math.sin(Math.PI * e), 0);
+    }
+    pose.yaw = yaw;
+    // 내 볼러의 관절·root를 잠깐 빌려 자세를 계산(이어서 내 볼러 update가 다시 덮어써요)
+    root.position.set(L.lx + x, 0, z); root.scale.setScalar(n.sz);
+    apply(pose); anchor.updateWorldMatrix(true, false);
+    if (hold) {
+      anchor.getWorldPosition(_np);
+      if (n.ph === 'grab' && t < 1.0 && RET) { const e = ease(clamp((t - 0.55) / 0.45, 0, 1)); _w.set(L.rx, RET.cy, slotZ(0)); _np.lerp(_w, 1 - e); }
+      n.ball.position.copy(_np); n.ball.visible = true;
+    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab')) { n.ball.position.set(L.rx, RET.cy, slotZ(0)); n.ball.visible = true; }   // 돌아온 공이 받침에
+    npcRetarget(n);
+    n.root.position.copy(root.position); n.root.rotation.y = yaw; n.root.scale.setScalar(n.sz);
+  }
+  function npcRollTick(n, L, rdt) {
+    const r = n.roll; if (!r) return;
+    r.t += rdt;
+    const u = clamp(r.t / r.T, 0, 1.6), head = LANE_LEN - 3;
+    const dPrev = r.d; r.d = BALL_START_Y + (head - BALL_START_Y) * u;
+    const xl = u <= 1 ? r.xs + (r.xp - r.xs) * Math.pow(u, 2.4) : r.xp - 1.5 * (u - 1);
+    n.ball.position.set(L.lx + xl, BALL_R, -r.d); n.ball.visible = r.d < lane.deckEnd + 6;
+    n.ball.rotateX(-(r.d - dPrev) / BALL_R);
+    if (!r.hit && u >= 1) { r.hit = true; npcPinsHit(n, L.pins, r.xp); }
+    if (r.d > lane.deckEnd + 14) n.roll = null;
+  }
+  function npcTick(rdt) {
+    if (!glb || !npcSrc || !bodyLook || !anchor) return;
+    if (RET) while (NRET.length < npcRets.length) { const g = RET.g.clone(); g.name = 'npcReturn'; scene.add(g); NRET.push(g); }
+    NRET.forEach((g, i) => { g.visible = i < npcRets.length; if (g.visible) g.position.x = npcRets[i]; });
+    const show = !!session && mode !== 'title' && mode !== 'menu' && mode !== 'boot';
+    const keepP = root.position.clone(), keepY = root.rotation.y, keepS = root.scale.clone();   // 내 볼러 자리(줍기 시작·건너뛰기가 읽어요)는 그대로 돌려놔요
+    while (show && NPCS.length < npcLanes.length) { try { NPCS.push(mkNpc(NPCS.length)); } catch (e) { console.warn('npc', e); npcSrc = null; return; } }
+    NPCS.forEach((n, i) => {
+      const L = npcLanes[i], on = show && !!L;
+      n.root.visible = on; if (!on) { n.ball.visible = false; return; }
+      n.t += rdt;
+      npcRollTick(n, L, rdt); npcPinsTick(n, rdt);
+      npcStep(n, L, rdt);
+    });
+    root.position.copy(keepP); root.rotation.y = keepY; root.scale.copy(keepS);
+  }
+
   /* ---- 트리포 모델 입히기: 뼈대 회전을 모델 뼈로 옮겨요(볼러 기준 좌표에서 계산해 왼손 반전에도 그대로) ---- */
   const MAP = [
     ['spine', 'Waist'], ['neck', 'NeckTwist01'],
@@ -4186,6 +4345,7 @@ const BOWLER = (() => {
       RU.uShoe.value.set(KIT.shoe); RU.uSkin.value.set(KIT.skin);
       RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
     }
+    bodyLook = { PM, RU };   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
     if (HM && bones.Head) {
       const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = m.userData.mdl = mdLit(clothShade); m.customProgramCacheKey = () => 'bwPart'; return m; };
       const HG = new THREE.Group(); HG.position.copy(HM.lc); HG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(HM.X, HM.Y, HM.Z)); HG.scale.setScalar(HM.rl);
@@ -4226,6 +4386,7 @@ const BOWLER = (() => {
     if (!bones.Hip || MAP.some(m => !bones[m[1]])) { root.remove(box); console.warn('bowler: 모델 뼈 이름이 달라요'); return; }
     if (PM) try { mdLook(sc, bones, PM); } catch (e) { console.warn('bowler look', String(e && e.stack || e)); }   // 부품 파일을 못 불러오면 트리포 원래 모습(보라 옷) 그대로
     try { const sk = []; sc.traverse(o => { if (o.isSkinnedMesh && o.name !== 'bwInk') sk.push(o); }); for (const o of sk) inkHull(o, OUT / (GS * KS)); } catch (e) { console.warn('bowler ink', e); }   // 몸 외곽선(공 외곽선과 같은 약 0.3인치)
+    try { npcSrc = SkeletonUtils.clone(sc); } catch (e) { npcSrc = null; console.warn('npc clone', e); }   // 다른 레인 볼러용 원본(뼈 대응 표 userData를 붙이기 전에 복제)
     // 기본 자세(A자)를 잴 때는 볼러를 원점·정면·오른손으로
     const keep = [root.position.clone(), root.rotation.y, root.scale.clone()];
     root.position.set(0, 0, 0); root.rotation.y = 0; root.scale.set(1, 1, 1);
@@ -4345,6 +4506,7 @@ const BOWLER = (() => {
   function update(rdt) {
     if (!ready) return;
     B.t += rdt;
+    try { npcTick(rdt); } catch (e) { console.warn('npc', e); npcSrc = null; }
     const spect = mode === 'spectate';
     if (spect && specAim) { if (specAim.st != null) B.oppSt = normSt(specAim.st); if (specAim.hd) B.oppHand = isHand(specAim.hd); }
     const aimLike = mode === 'aim' || spect;
@@ -4471,6 +4633,8 @@ const BOWLER = (() => {
     get pan() { const k = B.pick; if (!k) return 0; return k.st === 'come' ? ease(clamp(k.t / 0.7, 0, 1)) : k.st === 'choose' || k.t < TK.give ? 1 : 1 - ease(clamp((k.t - TK.give) / (TK.walk - TK.give), 0, 1)); },
     // 리턴기 쪽(-1 왼쪽, +1 오른쪽)과 레인 바꾸기(게임 placeLanes가 불러요)
     get retSide() { return RET ? RET.side : -1; },
+    // 다른 레인 볼러: lanes = [{ lx 레인 가운데, rx 그 레인 리턴기, pins 핀 그룹 }], rets = 다른 쌍의 리턴기 x
+    setNpcLanes(lanes, rets) { npcLanes = lanes || []; npcRets = rets || []; },
     setSide,
     // 옆 레인에서 걸어오는 동안 카메라가 볼러를 따라가게: 볼러가 서게 될 자리에서 아직 떨어진 거리(x)
     get camX() { const k = B.pick; return k && k.way && RET ? root.position.x - (RET.RX - RET.side * 17) : 0; },
@@ -4573,7 +4737,14 @@ function newSession(kind, opts = {}) {
   startRoll();
 }
 // 짝 레인·옆 레인 자리: rs = 리턴기 쪽(-1 왼쪽, +1 오른쪽). 짝 레인은 리턴기 건너편, 나머지 둘은 반대편·짝 레인 너머
-function placeLanes(rs) { LANES3.forEach((g, i) => { g.position.x = [rs, -rs, 2 * rs][i] * PAIR_D; }); }
+// 리턴기: 내 쌍은 rs·PAIR_D/2, 옆 쌍은 -1.5·rs·PAIR_D와 2.5·rs·PAIR_D. 다른 레인 볼러는 npcSlots 레인(옆 쌍의 안쪽 레인)에서 그 쌍의 리턴기를 써요
+function placeLanes(rs) {
+  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;
+  const retOf = k => (k < 0 ? k - 0.5 : k + 0.5) * rs * PAIR_D;
+  BOWLER.setNpcLanes(npcSlots.map(k => LANEK[k] && { lx: k * rs * PAIR_D, rx: retOf(k), pins: LANEK[k].pins }).filter(Boolean), [-1.5 * rs * PAIR_D, 2.5 * rs * PAIR_D]);
+}
+// 리그에서 레인을 옮기면 세상이 옆으로 PAIR_D만큼 가서, 자리 k에 있던 레인은 자리 1-k가 돼요(핀·다른 볼러가 끊기지 않게 그대로 따라가요)
+function remapLanes() { const o = LANEK; LANEK = { 1: o[1] }; for (const k of [-2, -1, 2, 3]) if (o[k]) LANEK[1 - k] = o[k]; npcSlots = npcSlots.map(k => 1 - k); }
 let laneSideSess = null, laneSideNo = null;
 function syncLaneSide() {
   const LN = laneNow(session), rs = LN ? (LN.no % 2 ? 1 : -1) : -1;   // 홀수 = 짝의 왼쪽 레인 → 리턴기가 오른쪽
@@ -4581,6 +4752,7 @@ function syncLaneSide() {
   const moved = laneSideSess === session && LN && laneSideNo != null && LN.no !== laneSideNo && rs !== BOWLER.retSide;
   const shift = moved ? -BOWLER.retSide * PAIR_D : 0;
   if (shift && rig.pos) { rig.pos.p.x += shift; rig.look.p.x += shift; }
+  if (shift) remapLanes();
   BOWLER.setSide(rs, shift, moved);
   placeLanes(rs);
   laneSideSess = session; laneSideNo = LN ? LN.no : null;

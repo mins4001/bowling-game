@@ -562,7 +562,7 @@ rep("const PIN_R = 2.39, PIN_H = 15, BALL_R = 4.25, GUT = 9.25, BASE_LW = 41.5, 
     "const PIN_R = 2.39, PIN_H = 15, BALL_R = 4.25, GUT = 9.25, BASE_LW = 41.5, SPACING = 12;\n"
     "const PAIR_D = BASE_LW + GUT * 2 + 10;   // 이웃 레인 가운데 사이 거리(덮개 10인치를 함께 써요). 리턴기는 그 한가운데\n")
 rep("let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {};\n",
-    "let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {}, LANES3 = [];\n")
+    "let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {}, LANEK = {}, npcSlots = [-1, 2];\n")
 rep("  deck.rotation.x = -Math.PI / 2; deck.position.set(0, 0.06, -(LANE_MAIN_END + deckLen / 2)); deck.receiveShadow = true; stageGroup.add(deck);\n",
     "  const kit = new THREE.Group(); kit.name = 'laneKit'; stageGroup.add(kit);   // 레인 한 개의 틀(어프로치·거터·덮개·킥백·데크·핏·마스킹): 짝 레인·옆 레인은 이걸 복제해요\n"
     "  deck.rotation.x = -Math.PI / 2; deck.position.set(0, 0.06, -(LANE_MAIN_END + deckLen / 2)); deck.receiveShadow = true; kit.add(deck);\n")
@@ -581,19 +581,26 @@ rep("  pit.position.set(0, 17, -(YB + 2)); stageGroup.add(pit);\n", "  pit.posit
 rep("  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); stageGroup.add(maskMesh);\n", "  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; kit.add(maskMesh);\n")
 rep("neon.position.set(0, 42 + MH + 3, -(YB + 2)); stageGroup.add(neon);\n",
     "neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; kit.add(neon);\n"
-    "  // 짝 레인(리턴기 건너편)과 양옆 레인: 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로\n"
+    "  // 다른 레인 5개(자리 번호 k: 레인 가운데 = k·rs·PAIR_D, 1 = 짝 레인, -1·-2 / 2·3 = 옆 쌍): 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로\n"
     "  const pinsG = new THREE.Group();\n"
     "  for (let i = 1; i <= 10; i++) { const [x, y] = PHYS.PIN_SPOTS[i], pm = new THREE.Mesh(pinGeo, pinMats.normal); pm.castShadow = true; addOutline(pm, outlineMat); pm.position.set(x, 0, -(LANE_LEN + y)); pinsG.add(pm); }\n"
-    "  LANES3 = [0, 1, 2].map(i => {\n"
-    "    const g = kit.clone(), sf = new THREE.Mesh(laneMesh.geometry, laneMat);\n"
-    "    sf.rotation.x = -Math.PI / 2; sf.position.copy(laneMesh.position); sf.scale.x = lane.w; sf.receiveShadow = true; sf.renderOrder = 1; g.add(sf, pinsG.clone());\n"
+    "  LANEK = {}; [1, -1, 2, -2, 3].forEach((k, i) => {\n"
+    "    const g = kit.clone(), sf = new THREE.Mesh(laneMesh.geometry, laneMat), pins = pinsG.clone();\n"
+    "    sf.rotation.x = -Math.PI / 2; sf.position.copy(laneMesh.position); sf.scale.x = lane.w; sf.receiveShadow = true; sf.renderOrder = 1; g.add(sf, pins);\n"
     "    for (const o of g.children) if (o.name === 'mask' || o.name === 'neon') o.position.z -= 0.4 * (i + 1);\n"
-    "    stageGroup.add(g); return g;\n"
+    "    stageGroup.add(g); LANEK[k] = { g, pins };\n"
     "  });\n"
     "  placeLanes(BOWLER.retSide);\n")
 rep("function startRoll() {\n  freshSim(session.rack, session.oil);\n",
     r"""// 짝 레인·옆 레인 자리: rs = 리턴기 쪽(-1 왼쪽, +1 오른쪽). 짝 레인은 리턴기 건너편, 나머지 둘은 반대편·짝 레인 너머
-function placeLanes(rs) { LANES3.forEach((g, i) => { g.position.x = [rs, -rs, 2 * rs][i] * PAIR_D; }); }
+// 리턴기: 내 쌍은 rs·PAIR_D/2, 옆 쌍은 -1.5·rs·PAIR_D와 2.5·rs·PAIR_D. 다른 레인 볼러는 npcSlots 레인(옆 쌍의 안쪽 레인)에서 그 쌍의 리턴기를 써요
+function placeLanes(rs) {
+  for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;
+  const retOf = k => (k < 0 ? k - 0.5 : k + 0.5) * rs * PAIR_D;
+  BOWLER.setNpcLanes(npcSlots.map(k => LANEK[k] && { lx: k * rs * PAIR_D, rx: retOf(k), pins: LANEK[k].pins }).filter(Boolean), [-1.5 * rs * PAIR_D, 2.5 * rs * PAIR_D]);
+}
+// 리그에서 레인을 옮기면 세상이 옆으로 PAIR_D만큼 가서, 자리 k에 있던 레인은 자리 1-k가 돼요(핀·다른 볼러가 끊기지 않게 그대로 따라가요)
+function remapLanes() { const o = LANEK; LANEK = { 1: o[1] }; for (const k of [-2, -1, 2, 3]) if (o[k]) LANEK[1 - k] = o[k]; npcSlots = npcSlots.map(k => 1 - k); }
 let laneSideSess = null, laneSideNo = null;
 function syncLaneSide() {
   const LN = laneNow(session), rs = LN ? (LN.no % 2 ? 1 : -1) : -1;   // 홀수 = 짝의 왼쪽 레인 → 리턴기가 오른쪽
@@ -601,6 +608,7 @@ function syncLaneSide() {
   const moved = laneSideSess === session && LN && laneSideNo != null && LN.no !== laneSideNo && rs !== BOWLER.retSide;
   const shift = moved ? -BOWLER.retSide * PAIR_D : 0;
   if (shift && rig.pos) { rig.pos.p.x += shift; rig.look.p.x += shift; }
+  if (shift) remapLanes();
   BOWLER.setSide(rs, shift, moved);
   placeLanes(rs);
   laneSideSess = session; laneSideNo = LN ? LN.no : null;
@@ -611,6 +619,12 @@ function startRoll() {
 """)
 rep("    if (pk > 0) { pos = T3(cx + side - 20 * pk, -CAM_BACK + 25 * pk, CAM_H); look.x -= 85 * pk; k = 6; }\n",
     "    if (pk > 0) { const rs = BOWLER.retSide, cw = BOWLER.camX; pos = T3(cx + side + (5 * rs - side) * pk + cw, -CAM_BACK + 25 * pk, CAM_H); look.x += rs * 85 * pk + cw; k = 6; }   // 리턴기 쪽으로(왼쪽·오른쪽 거울로 같은 구도, 옆 레인에서 걸어오면 볼러를 따라)\n")
+
+# 19) 공이 핏 쿠션에 맞고 튕겨 핀 데크 쪽으로 되돌아오던 것(2026-12-03 대표님 「가끔 공이 튕겨서 앞으로 나올 때가 있는데 고쳐줘」)
+#   무작위 투구 120번 중 절반 넘게 최대 42인치까지 되튐. 핏에 들어간 공은 앞(파울 선 쪽)으로 못 움직이게 해요
+rep("        if (B.state === 'pit') { if (t.y < PIT_Y + BALL_R) {",
+    "        if (B.state === 'pit' && v.z > 0) { B.body.setLinvel({ x: v.x * 0.3, y: v.y, z: 0 }, true); }   // 쿠션에 맞고 되튀지 않게\n"
+    "        if (B.state === 'pit') { if (t.y < PIT_Y + BALL_R) {")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
