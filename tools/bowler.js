@@ -312,13 +312,22 @@ const BOWLER = (() => {
       const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = m.userData.mdl = mdLit(clothShade); m.customProgramCacheKey = () => 'bwPart'; return m; };
       const HG = new THREE.Group(); HG.position.copy(HM.lc); HG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(HM.X, HM.Y, HM.Z)); HG.scale.setScalar(HM.rl);
       try {
-        const parts = PM.mkParts(THREE, pmat); HG.add(parts.root);
-        parts.set({ hairId: KIT.hairId, hairCol: KIT.hair, band: KIT.band, skin: KIT.skin, faceKey: 'std', drawFace: (g, x, y, hr) => drawFace(g, x, y, hr) });
-        HG.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-        // 머리카락 덩어리는 부품 파일이 재질 명암(INKSH)을 바꿔 끼워요 → 같은 맞드라이브 빛으로 한 번 더 감싸요(먹선 HULL은 그대로)
-        HG.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshToonMaterial || m.onBeforeCompile === m.userData.mdl) return; const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = mdLit(f); m.customProgramCacheKey = () => 'bwMd|' + k; m.needsUpdate = true; });
+        // 12-03 대표님 「맞드라이브 기본 머리스타일로」: 맞드라이브는 12-01부터 헤어를 블렌더 모델(assets/p3d/hair/std.glb)로 그려요 → 같은 모델을 받아 써요
+        //   부품 파일은 '/assets/p3d/...' 절대 주소로 받으니 게임 폴더 기준(./assets/p3d/...)으로 바꿔요. 모델이 오기 전·못 받으면 코드 헤어 그대로
+        let reset = null;
+        const load = u => { const p = new GLTFLoader().loadAsync(u.replace(/^\/assets\//, './assets/')); p.then(() => setTimeout(() => reset && reset(), 0), () => { }); return p; };
+        const parts = PM.mkParts(THREE, pmat, { load, clone: o => SkeletonUtils.clone(o) }); HG.add(parts.root);
+        const st = { hairId: KIT.hairId, hairCol: KIT.hair, band: KIT.band, skin: KIT.skin, faceKey: 'std', drawFace: (g, x, y, hr) => drawFace(g, x, y, hr) };
+        // 머리카락 덩어리는 부품 파일이 재질 명암(INKSH·GHS)을 바꿔 끼워요 → 같은 맞드라이브 빛으로 한 번 더 감싸요(먹선 HULL은 그대로). 감싼 재질은 mdl 표시로 다시 안 감싸요
+        const dress = () => {
+          parts.set(st);
+          HG.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+          HG.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshToonMaterial || m.onBeforeCompile === m.userData.mdl) return; const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = m.userData.mdl = mdLit(f); m.customProgramCacheKey = () => 'bwMd|' + k; m.needsUpdate = true; });
+        };
+        dress();
         inkHull(parts.head, 0.035);   // 머리(구) 외곽선. 머리카락은 부품 파일의 먹선이 있어요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
+        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
     }
   }
@@ -546,7 +555,7 @@ const BOWLER = (() => {
   return {
     init() {
       try { build(); } catch (e) { console.error('bowler', e); return; }
-      const pm = import('./p3d-parts.js?v=1130a').catch(e => { console.warn('bowler parts', e); return null; });
+      const pm = import('./p3d-parts.js?v=1203a').catch(e => { console.warn('bowler parts', e); return null; });
       try { new GLTFLoader().load(GLB_URL, g => { pm.then(PM => { try { attachGlb(g.scene, PM); } catch (e) { console.error('bowler glb', e); } }); }, undefined, e => console.warn('bowler glb', e)); } catch (e) { console.warn('bowler glb', e); }
     },
     update,

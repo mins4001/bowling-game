@@ -91,7 +91,7 @@ rep("""  for (const side of [-1, 1]) {
 
 # 4-1) 트리포 모델 로더
 rep("import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';\n",
-    "import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n")
+    "import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';\nimport { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\nimport * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';\n")
 
 # 5) 볼러 코드 삽입
 rep('function addTrauma(a) { trauma = Math.min(1, trauma + a); }\n',
