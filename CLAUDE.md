@@ -2,7 +2,8 @@
 
 - 만든 날: 2026-12-03
 - 소개: 「핀 크래시(Pin Crash)」 3D 볼링 게임에 맞드라이브 캐릭터를 넣은 버전. 투구 스타일 4종(클래식·크랭커·투핸드·덤리스). 아대볼러는 2026-12-03 대표님 지시로 제거.
-- 저장소: 아직 없음 (원본은 대표님이 준 zip: `/home/osea/osea/uploads/2026-12-03/1796225798284-pincrash-netlify.zip`, Netlify 정적 배포용)
+- 저장소: https://github.com/mins4001/bowling-game (공개, main). 플레이 주소(깃허브 페이지, main 루트): https://mins4001.github.io/bowling-game/ → `game/`으로 이동. 푸시하면 1~2분 뒤 반영.
+- 원본: (원본은 대표님이 준 zip: `/home/osea/osea/uploads/2026-12-03/1796225798284-pincrash-netlify.zip`, Netlify 정적 배포용)
 
 ## 지금 상태 (2026-12-03)
 - `game/` = 캐릭터 버전 결과물(정적 파일 그대로 배포 가능). 원본은 1인칭, 지금은 3인칭(볼러 오른쪽 어깨 너머, 왼손이면 반대편).
