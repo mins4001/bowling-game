@@ -1,0 +1,549 @@
+
+/* ================= 볼러 캐릭터(맞드라이브) · 투구 스타일 =================
+   캐릭터는 대표님이 트리포로 만든 맞드라이브 「선수」 모델(bowler.glb, 뼈대 포함)을 써요.
+   자세는 보이지 않는 관절 뼈대(j.*)로 계산하고, 그 회전을 모델 뼈에 그대로 옮겨 입혀요(모델을 못 불러오면 도형 캐릭터로 대신).
+   스타일 4종(클래식·크랭커·투핸드·덤리스)은 동작(4스텝 어프로치·백스윙·릴리스·팔로스루·피니시)과 공(RPM·축·속도·정확도)을 함께 바꿔요. 오른손 기준, 왼손은 좌우 반전. */
+const STYLES = {
+  classic:   { name: '클래식', d: '곧고 부드러운 스윙. 회전은 적지만 가장 덜 흔들려요.', rpm: 0.86, axis: -6, speed: 1.0, scatter: 0.75, stat: [3, 4, 2] },
+  cranker:   { name: '크랭커', d: '높은 백스윙과 손목 스냅. 빠르고 많이 돌지만 흔들림이 커요.', rpm: 1.25, axis: 4, speed: 1.05, scatter: 1.2, stat: [5, 2, 4] },
+  twohand:   { name: '투핸드', d: '두 손으로 들고 엄지 없이 던져요. 회전이 가장 많고 각도가 커요.', rpm: 1.4, axis: 10, speed: 1.02, scatter: 1.15, stat: [4, 2, 5] },
+  thumbless: { name: '덤리스', d: '한 손, 엄지를 빼고 던져요. 회전은 많지만 컨트롤이 가장 어려워요.', rpm: 1.32, axis: 8, speed: 0.96, scatter: 1.3, stat: [3, 1, 5] },
+};
+const STYLE_KEYS = Object.keys(STYLES);
+if (!STYLES[settings.style]) settings.style = 'classic';
+const curStyle = () => STYLES[settings.style] ? settings.style : 'classic';
+// 상대가 보낸 스타일: 값이 왔는데 지원하지 않으면(예: 없앤 아대볼러 adae) 클래식. 필드가 없을 때(구버전)는 호출하는 쪽이 마지막 값을 써요
+const normSt = v => STYLES[v] ? v : 'classic';
+function styleSpin(sp, st = curStyle()) {
+  const S = STYLES[st];
+  if (sp.R.fixed) return { rpm: sp.rpm, axis: sp.axis };   // 플라스틱 공은 누가 던져도 직구
+  return { rpm: Math.round(clamp(sp.rpm * S.rpm, 120, 560)), axis: Math.round(clamp(sp.axis + S.axis, 0, 88)) };
+}
+
+const BOWLER = (() => {
+  // 치수(인치)는 트리포 모델(키 1 → 66인치)의 관절 위치에서 잰 값. 모델 다리 길이가 좌우 조금 달라 따로 둬요
+  const GS = 66, GLB_URL = 'bowler.glb';
+  const LEG = { R: { x: 3.70, L1: 14.96, L2: 18.30, F: 0.69 }, L: { x: -3.70, L1: 16.16, L2: 16.14, F: 1.64 } };
+  const PELVIS_Y = 33.96, SH = { R: [6.25, 16.15, -0.23], L: [-6.26, 16.15, -0.23] }, NECK_Y = 15.35;
+  const ARM = { R: { UA: 11.28, FA: 7.70 }, L: { UA: 10.78, FA: 8.32 } };
+  const APPROACH = 66, TOE = 3.6, FOUL_GAP = 1.0;   // 어프로치 길이, 발목→발끝, 파울 선과 발끝 사이 최소 간격
+  const SHOE_TIP = 2.3;   // 트리포 모델 신발 앞끝은 뼈대 발끝(j.toe)보다 2.05인치 앞(스킨 메시 꼭짓점으로 잼) + 여유
+  const j = {};
+  let root = null, anchor = null, fallback = [], ready = false, glb = null;
+  const B = { phase: 'idle', t: 0, relT: 0, style: 'classic', rel: null, react: null, reactT: 0, prTop: 0, depthTop: 0, last: null, x: 0, z: 0, push: 0 };
+  const _w = new V3(), _w2 = new V3();
+  const relCache = {};
+  // lean 상체 숙임, twist 어깨 열기(-: 백스윙 쪽), sh 팔 앞(+)/뒤(-), ab 벌림, el 팔꿈치, tw 손목 돌림, wr 손목 컵,
+  // hip 다리 앞(+)/뒤(-), knee 무릎, ad 뒷다리를 몸 뒤로 가로지르기(스윕), toe 발끝 세우기
+  const P0 = { lean: 0, twist: 0, side: 0, head: 0, shR: 0, abR: 0, elR: 0, twR: 0, wrR: 0, shL: 0, abL: 0, elL: 0, hipR: 0, kneeR: 0, adR: 0, toeR: 0, hipL: 0, kneeL: 0, adL: 0, toeL: 0, lift: 0, yaw: 0 };
+  const P = o => Object.assign({}, P0, o);
+  const mix = (a, b, t) => { const o = {}; for (const k in P0) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
+  const ease = t => t * t * (3 - 2 * t), easeOut = t => 1 - (1 - t) * (1 - t);
+  const LEGK = ['hipR', 'kneeR', 'adR', 'toeR', 'hipL', 'kneeL', 'adL', 'toeL'];
+  const legsOf = (p, legs) => { const o = Object.assign({}, p); for (const k of LEGK) o[k] = legs[k]; return o; };
+
+  /* ---- 자세: 실제 선수 폼을 모티브로 한 4스텝 키프레임(오른손 기준, 라디안) ----
+     스텝: ① 오른발+푸시어웨이 ② 왼발+다운스윙 ③ 오른발(파워 스텝)+백스윙 탑 ④ 왼발 슬라이드+포워드 스윙 → 릴리스 → 팔로스루 → 피니시(자세 유지)
+     공통: 슬라이드 무릎을 깊게 굽히고, 뒷다리는 몸 뒤로 뻗어 왼쪽으로 쓸어(스윕) 균형, 왼팔은 옆으로 펴서 균형. */
+  const legSet = (o) => ({
+    address: { hipR: 0.08, kneeR: 0.18, hipL: 0.08, kneeL: 0.18, ...o.address },
+    push: { hipR: 0.42, kneeR: 0.32, hipL: -0.2, kneeL: 0.24, toeL: 0.25, ...o.push },               // ① 오른발 짧게
+    down: { hipR: -0.32, kneeR: 0.36, toeR: 0.35, hipL: 0.48, kneeL: 0.38, ...o.down },             // ② 왼발
+    top: { hipR: 0.58, kneeR: 0.6, hipL: -0.42, kneeL: 0.5, toeL: 0.5, ...o.top },                   // ③ 오른발 파워 스텝(낮게)
+    drive: { hipR: -0.5, kneeR: 0.42, toeR: 0.6, adR: 0.12, hipL: 0.72, kneeL: 1.05, ...o.drive },    // ④ 왼발 슬라이드 시작, 오른발로 밀기
+    release: { hipR: -0.86, kneeR: 0.06, toeR: 0.9, adR: 0.38, hipL: 1.2, kneeL: 1.6, ...o.release }, // 슬라이드 끝: 뒷다리 뻗어 스윕
+  });
+  // 팔 각도(sh)·벌림(ab)은 몸(골반) 기준 = 바닥 기준(0 = 바로 아래, + 앞, - 뒤)으로 적어요. 상체를 숙이거나 어깨를 열어도 스윙 면은 레인과 나란히 남아요(apply의 armQ)
+  const mkStyle = (legs, arms) => {
+    const L = legSet(legs), o = {};
+    const mk1 = (lg, a) => P(Object.assign({}, lg, a));
+    for (const k of ['address', 'push', 'down', 'top', 'drive', 'release']) o[k] = mk1(L[k], arms[k]);
+    o.follow = mk1(L.release, arms.follow);
+    o.finish = mk1(L.release, arms.finish || arms.follow);
+    return o;
+  };
+  // 왼팔(균형 팔): 다운스윙부터 옆으로 펴고, 릴리스 때 어깨 높이 아래에서 살짝 뒤로
+  const BAL = { down: { shL: 0.1, abL: 0.6, elL: 0.35 }, top: { shL: -0.1, abL: 1.0, elL: 0.3 }, drive: { shL: -0.2, abL: 1.2, elL: 0.25 }, release: { shL: -0.3, abL: 1.25, elL: 0.2 } };
+  const POSES = {
+    // 클래식(스트로커, Walter Ray Williams Jr.·Norm Duke형): 상체 30° 남짓, 어깨 높이 백스윙(팔 수평), 어깨는 조금만 열고, 곧은 팔, 목표 쪽으로 높이 뻗는 팔로스루
+    classic: mkStyle({}, {
+      address: { lean: 0.14, head: 0.05, shR: 0.3, abR: 0.08, elR: 1.55, twR: 0.1, shL: 0.5, abL: -0.45, elL: 1.4 },
+      push: { lean: 0.2, shR: 0.78, abR: 0.02, elR: 0.22, shL: 0.75, abL: -0.3, elL: 0.5 },
+      down: { lean: 0.3, twist: -0.1, head: 0.1, shR: -0.3, elR: 0.03, ...BAL.down },
+      top: { lean: 0.55, twist: -0.35, head: 0.22, shR: -1.6, abR: 0.04, elR: 0.03, ...BAL.top },
+      drive: { lean: 0.6, twist: -0.15, head: 0.3, shR: -0.75, elR: 0.02, ...BAL.drive },
+      release: { lean: 0.62, head: 0.36, shR: 0.12, twR: -0.25, ...BAL.release },
+      follow: { lean: 0.5, twist: 0.1, head: 0.3, shR: 2.3, abR: -0.04, elR: 0.1, twR: -0.3, ...BAL.release },
+      finish: { lean: 0.5, twist: 0.08, head: 0.32, shR: 2.2, abR: -0.06, elR: 0.2, twR: -0.3, shL: -0.35, abL: 1.15, elL: 0.25 },
+    }),
+    // 크랭커(Pete Weber·Robert Smith형): 낮은 자세, 머리보다 높은 백스윙, 어깨를 45° 가까이 열고 손목을 컵, 팔꿈치를 굽혀 '들어 올리는' 릴리스, 손이 귀 옆으로
+    cranker: mkStyle({
+      address: { hipR: 0.14, kneeR: 0.32, hipL: 0.14, kneeL: 0.32 },
+      top: { hipR: 0.62, kneeR: 0.72, kneeL: 0.6 },
+      release: { kneeL: 1.62, hipL: 1.22, hipR: -0.9, adR: 0.42 },
+    }, {
+      address: { lean: 0.3, head: 0.1, shR: 0.2, abR: 0.02, elR: 1.3, twR: 0.2, shL: 0.45, abL: -0.45, elL: 1.3 },
+      push: { lean: 0.34, shR: 0.55, elR: 0.45, twR: 0.2, wrR: 0.2, shL: 0.6, abL: -0.3, elL: 0.6 },
+      down: { lean: 0.45, twist: -0.3, head: 0.15, shR: -0.5, elR: 0.1, wrR: 0.3, ...BAL.down },
+      top: { lean: 0.75, twist: -0.75, head: 0.35, shR: -2.55, abR: 0.15, elR: 0.12, wrR: 0.3, shL: 0.0, abL: 1.15, elL: 0.2 },
+      drive: { lean: 0.8, twist: -0.35, head: 0.4, shR: -1.1, elR: 0.25, wrR: 0.5, ...BAL.drive },
+      release: { lean: 0.85, twist: 0.05, head: 0.45, shR: -0.2, elR: 0.45, twR: -1.1, wrR: 0.4, ...BAL.release, abL: 1.35 },
+      follow: { lean: 0.66, twist: 0.45, head: 0.38, shR: 1.7, abR: -0.4, elR: 1.9, twR: -1.6, ...BAL.release, abL: 1.35 },
+      finish: { lean: 0.68, twist: 0.4, head: 0.4, shR: 1.55, abR: -0.35, elR: 2.0, twR: -1.6, shL: -0.35, abL: 1.25, elL: 0.2 },
+    }),
+    // 투핸드(Jason Belmonte·Kyle Troup형): 깊게 앉은 어드레스에서 공을 무릎 앞에 낮게, 왼팔이 가슴 앞을 가로질러 공 위를 덮은 채 백스윙 탑까지,
+    // 탑에서 상체 60° 이상 숙이고 어깨를 크게 열어(오른어깨 뒤) 공은 오른쪽 등보다 높이, 오른팔꿈치 살짝 굽힘. 왼손은 포워드 스윙 중 떼고 뒤로
+    twohand: mkStyle({
+      address: { hipR: 0.24, kneeR: 0.46, hipL: 0.24, kneeL: 0.46 },
+      push: { kneeR: 0.48, kneeL: 0.4 },
+      down: { kneeR: 0.5, kneeL: 0.55 },
+      top: { hipR: 0.7, kneeR: 0.85, kneeL: 0.62 },
+      drive: { hipL: 0.85, kneeL: 1.3 },
+      release: { hipL: 1.3, kneeL: 1.75, hipR: -1.12, kneeR: 0.04, adR: 0.5, toeR: 1.0 },
+    }, {
+      address: { lean: 0.5, head: 0.25, shR: 0.12, abR: -0.12, elR: 1.0, twR: 0.4, shL: 0.3, abL: -0.5, elL: 1.0 },
+      push: { lean: 0.55, twist: -0.1, head: 0.3, shR: 0.35, abR: -0.1, elR: 0.6, twR: 0.4, shL: 0.4, abL: -0.4, elL: 0.6 },
+      down: { lean: 0.75, twist: -0.55, head: 0.45, shR: -0.55, abR: 0.0, elR: 0.45, twR: 0.4 },
+      top: { lean: 1.15, twist: -1.45, head: 0.7, shR: -2.2, abR: 0.2, elR: 1.4, twR: 0.3 },   // 어깨 약 80° 열기, 공은 오른어깨 바깥 뒤·위(어깨를 100° 넘게 열면 공이 몸 왼쪽으로 넘어가요). 왼팔은 가슴 앞을 지나 공을 덮어요(왼손목-공 중심 6.3인치)
+      drive: { lean: 1.15, twist: -0.5, head: 0.72, shR: -1.2, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
+      release: { lean: 1.05, twist: 0.05, head: 0.7, shR: -0.25, elR: 0.3, twR: -0.9, wrR: 0.35, shL: -1.3, abL: 1.0, elL: 0.15 },
+      follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.5, abR: -0.15, elR: 0.35, twR: -1.3, shL: -1.3, abL: 1.0, elL: 0.15 },
+      finish: { lean: 0.96, twist: 0.4, head: 0.68, shR: 1.35, abR: -0.12, elR: 0.45, twR: -1.3, shL: -1.1, abL: 0.95, elL: 0.2 },
+    }),
+    // 덤리스(한 손, 엄지 없이): 손을 공 밑에 컵 모양으로 받치고, 크랭커만큼 높은 백스윙, 클래식과 투핸드 사이 숙임, 손목을 크게 돌리며 팔꿈치 굽힌 팔로스루
+    thumbless: mkStyle({
+      address: { hipR: 0.12, kneeR: 0.28, hipL: 0.12, kneeL: 0.28 },
+      release: { kneeL: 1.62, hipL: 1.22, hipR: -0.92, adR: 0.42 },
+    }, {
+      address: { lean: 0.26, head: 0.1, shR: 0.25, abR: -0.04, elR: 1.35, twR: 0.9, wrR: 0.5, shL: 0.45, abL: -0.45, elL: 1.35 },
+      push: { lean: 0.3, shR: 0.6, elR: 0.4, twR: 0.9, wrR: 0.5, shL: 0.6, abL: -0.3, elL: 0.6 },
+      down: { lean: 0.42, twist: -0.25, head: 0.12, shR: -0.45, elR: 0.1, twR: 0.9, wrR: 0.5, ...BAL.down },
+      top: { lean: 0.85, twist: -0.8, head: 0.35, shR: -2.45, abR: 0.12, elR: 0.2, twR: 1.2, wrR: 0.4, ...BAL.top },
+      drive: { lean: 0.88, twist: -0.3, head: 0.42, shR: -1.1, elR: 0.2, twR: 0.8, wrR: 0.6, ...BAL.drive },
+      release: { lean: 0.88, twist: 0.1, head: 0.45, shR: -0.22, elR: 0.3, twR: -1.4, wrR: 0.55, ...BAL.release },
+      follow: { lean: 0.72, twist: 0.4, head: 0.4, shR: 1.5, abR: -0.45, elR: 1.3, twR: -1.7, ...BAL.release },
+      finish: { lean: 0.72, twist: 0.35, head: 0.42, shR: 1.35, abR: -0.4, elR: 1.45, twR: -1.7, shL: -0.35, abL: 1.2, elL: 0.25 },
+    }),
+  };
+  // 백스윙(손가락을 당기는 양)에 따른 키: 0 어드레스 → 0.3 푸시어웨이 → 0.62 다운스윙 → 1 탑. 몸 위치(pr)는 스텝 진행
+  const BACK_KEYS = [['address', 0], ['push', 0.3], ['down', 0.62], ['top', 1]];
+  const PR = { address: 0, push: 0.16, down: 0.4, top: 0.64, drive: 0.82, release: 1 };
+  function backPose(PS, w) {
+    w = clamp(w, 0, 1);
+    for (let i = 1; i < BACK_KEYS.length; i++) {
+      const [k1, t1] = BACK_KEYS[i], [k0, t0] = BACK_KEYS[i - 1];
+      if (w <= t1) { const u = ease((w - t0) / (t1 - t0)); return { pose: mix(PS[k0], PS[k1], u), pr: PR[k0] + (PR[k1] - PR[k0]) * u }; }
+    }
+    return { pose: Object.assign({}, PS.top), pr: PR.top };
+  }
+  const WATCH = P({ lean: 0.12, shR: 0.25, elR: 0.55, abR: 0.05, shL: 0.25, elL: 0.55, abL: 0.05, hipR: 0.04, kneeR: 0.08, hipL: 0.04, kneeL: 0.08 });
+  const IDLE = P({ lean: 0.04, shR: 0.05, abR: 0.12, elR: 0.25, shL: 0.05, abL: 0.12, elL: 0.25, hipR: 0.02, kneeR: 0.05, hipL: 0.02, kneeL: 0.05 });
+
+  function faceTex() {
+    return canvasTex(1024, 512, (g, w, h) => {
+      g.fillStyle = '#f7f4f0'; g.fillRect(0, 0, w, h);
+      const cx = w * 0.75, cy = h * 0.5;
+      g.fillStyle = '#17121d';
+      for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 38, cy - 16, 10, 18, 0, 0, Math.PI * 2); g.fill(); }
+      g.lineWidth = 7; g.lineCap = 'round'; g.strokeStyle = '#17121d';
+      g.beginPath(); g.arc(cx, cy + 6, 26, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
+    });
+  }
+  // 관절 뼈대(+ 모델을 불러오기 전·실패 시 보일 도형 캐릭터)
+  function build() {
+    const oMat = makeOutline(0.2);
+    const skin = TM({ color: 0xf4f1ec }), shirt = TM({ color: 0x7b2fc9 }), trim = TM({ color: 0xff9a1f }), shoe = TM({ color: 0xffffff });
+    const head = TM({ color: 0xffffff, map: faceTex() });
+    const mk = (geo, mat, parent, x = 0, y = 0, z = 0, ol = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; if (ol) addOutline(m, oMat); parent.add(m); fallback.push(m); return m; };
+    const grp = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+    const cyl = (r, l, s = 14) => new THREE.CylinderGeometry(r, r, l, s);
+    const ring = (r, t) => { const g = new THREE.TorusGeometry(r, t, 8, 28); g.rotateX(Math.PI / 2); return g; };
+    root = new THREE.Group(); root.name = 'bowler';
+    const shTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }, false);
+    j.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+    j.shadow.rotation.x = -Math.PI / 2; j.shadow.position.y = 0.1; j.shadow.scale.set(24, 34, 1); j.shadow.renderOrder = 2; root.add(j.shadow);
+    j.pelvis = grp(root, 0, PELVIS_Y, 0);
+    const shorts = mk(new THREE.CylinderGeometry(5.6, 6.2, 6, 22), shirt, j.pelvis, 0, -1.2, 0); shorts.scale.z = 0.8;
+    for (const k of ['R', 'L']) {
+      const G = LEG[k];
+      const hip = j['hip' + k] = grp(j.pelvis, G.x, 0, 0);
+      mk(cyl(1.1, G.L1), skin, hip, 0, -G.L1 / 2, 0);
+      const kn = j['kn' + k] = grp(hip, 0, -G.L1, 0);
+      mk(cyl(1.05, G.L2), skin, kn, 0, -G.L2 / 2, 0);
+      const ank = j['ank' + k] = grp(kn, 0, -G.L2, 0);
+      const sh = mk(new THREE.CapsuleGeometry(1.6, 3.2, 4, 12), shoe, ank, 0, -G.F * 0.5, -1.3); sh.rotation.x = Math.PI / 2;
+      j['toe' + k] = grp(ank, 0, -G.F, -TOE);
+    }
+    j.spine = grp(j.pelvis, 0, 0, 0);
+    const torso = mk(new THREE.CapsuleGeometry(6.4, 6.5, 6, 22), shirt, j.spine, 0, 8.6, 0); torso.scale.z = 0.62;
+    j.neck = grp(j.spine, 0, NECK_Y, 0);
+    const hd = mk(new THREE.SphereGeometry(9.5, 32, 20), head, j.neck, 0, 11, 0);
+    const band = mk(new THREE.TorusGeometry(8.6, 1.4, 10, 32), shirt, hd, 0, 4.2, 0.15); band.rotation.x = Math.PI / 2 - 0.12;
+    for (const k of ['R', 'L']) {
+      const A = ARM[k], sp = SH[k];
+      const sh = j['sh' + k] = grp(j.spine, sp[0], sp[1], sp[2]);
+      mk(new THREE.CylinderGeometry(2.1, 2.5, 4, 14), shirt, sh, 0, -1.4, 0);
+      mk(ring(2.5, 0.45), trim, sh, 0, -3.4, 0, false);
+      mk(cyl(0.95, A.UA), skin, sh, 0, -A.UA / 2, 0);
+      const el = j['el' + k] = grp(sh, 0, -A.UA, 0);
+      mk(cyl(0.95, A.FA), skin, el, 0, -A.FA / 2, 0);
+      const hdk = j['hd' + k] = grp(el, 0, -A.FA, 0);
+      mk(new THREE.SphereGeometry(1.7, 16, 12), skin, hdk, 0, -0.6, 0);
+      if (k === 'R') {
+        anchor = new THREE.Object3D(); anchor.position.set(0, -4.6, -0.8); hdk.add(anchor);
+      }
+    }
+    root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    scene.add(root);
+    ready = true;
+  }
+
+  /* ---- 트리포 모델 입히기: 뼈대 회전을 모델 뼈로 옮겨요(볼러 기준 좌표에서 계산해 왼손 반전에도 그대로) ---- */
+  const MAP = [
+    ['spine', 'Waist'], ['neck', 'NeckTwist01'],
+    ['shR', 'R_Upperarm', 'R_Forearm'], ['elR', 'R_Forearm', 'R_Hand'], ['hdR', 'R_Hand'],
+    ['shL', 'L_Upperarm', 'L_Forearm'], ['elL', 'L_Forearm', 'L_Hand'], ['hdL', 'L_Hand'],
+    ['hipR', 'R_Thigh', 'R_Calf'], ['knR', 'R_Calf', 'R_Foot'], ['ankR', 'R_Foot'],
+    ['hipL', 'L_Thigh', 'L_Calf'], ['knL', 'L_Calf', 'L_Foot'], ['ankL', 'L_Foot'],
+  ];
+  const Q = THREE.Quaternion, _qa = new Q(), _qb = new Q();
+  function rlQuat(o, out) { out.identity(); for (; o && o !== root; o = o.parent) out.premultiply(o.quaternion); return out; }
+  /* ---- 맞드라이브 3D 「선수」 모습 (2026-12-03 대표님 「선수 + 맞드라이브 3D 머리·헤어·색 칠하기」) ----
+     맞드라이브 테섭 p3d-stick.js 와 같은 방식: 툰 명암 + 옷 2단 명암 + 텍스처 보라·주황·흰 칸을 유니폼 색으로 다시 칠하기(p3d-parts.js mkRecolor)
+     + 모델 머리를 숨기고 그 자리에 3D 카툰 머리(얼굴)·헤어·헤어밴드(p3d-parts.js mkParts)를 Head 뼈에 붙여요. 부품 파일(p3d-parts.js)은 맞드라이브 것을 그대로 복사.
+     옷 색은 맞드라이브 기본 유니폼 t8(888TTC KOREA: 검정 상의, 흰 테두리, 반바지 #3a3f52 — 맞드라이브 partsSet 규칙 그대로) */
+  const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#f2f2f4', skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
+  const ramp = (() => { const d = new Uint8Array([205, 205, 205, 255, 232, 232, 232, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+  function clothShade(sh) {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
+  { vec3 c3 = diffuseColor.rgb; float mx = max(c3.r, max(c3.g, c3.b)), mn = min(c3.r, min(c3.g, c3.b));
+    float ck = mix(.6, 1., smoothstep(.3, .5, mx > .02 ? (mx - mn) / mx : 0.)), nl = dot(normalize(normal), directionalLights[0].direction);
+    outgoingLight *= mix(1., nl < -.05 ? .68 : (nl < .35 ? .85 : 1.), ck); }
+  #endif
+  #include <opaque_fragment>`);
+  }
+  const inShade = sh => {
+    sh.vertexShader = 'attribute float aIn;\nvarying float vIn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn = aIn;');
+    sh.fragmentShader = 'varying float vIn;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, vec3(.007, .006, .011), gl_FrontFacing ? smoothstep(.45, .55, vIn) : 1.);\n#include <opaque_fragment>');
+  };
+  // 반바지 가랑이 안쪽을 먹색으로 (맞드라이브 innerShade 그대로)
+  function innerShade(o, hem) {
+    const sk = o.skeleton, ga = o.geometry.attributes, pur = o.geometry.userData.pur, ys = ga.aY && ga.aY.array; if (!pur || !ys || !ga.normal) return;
+    const pi = sk.bones.findIndex(b => b.name === 'Pelvis'); if (pi < 0) return;
+    let bot = Infinity; for (let i = 0; i < ys.length; i++) if (pur[i] && ys[i] <= hem && ga.aPart.getX(i) === 3) bot = Math.min(bot, ys[i]); if (!isFinite(bot) || bot >= hem) return;
+    const lo = bot - .1 * (hem - bot), px = new V3().setFromMatrixPosition(sk.boneInverses[pi].clone().invert()).x, p = new V3(), n = new V3(), nm = new THREE.Matrix3().getNormalMatrix(o.bindMatrix);
+    let W = 0; for (let i = 0; i < ys.length; i++) if (ys[i] <= hem && ys[i] >= lo && ga.aPart.getX(i) === 3) W = Math.max(W, Math.abs(p.fromBufferAttribute(ga.position, i).applyMatrix4(o.bindMatrix).x - px)); if (W < 1e-6) return;
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, inn = new Float32Array(ys.length);
+    for (let i = 0; i < ys.length; i++) { if (ys[i] > hem || ys[i] < lo || ga.aPart.getX(i) !== 3) continue;
+      p.fromBufferAttribute(ga.position, i).applyMatrix4(o.bindMatrix); n.fromBufferAttribute(ga.normal, i).applyMatrix3(nm).normalize();
+      const dx = p.x - px, zone = ss(.55, .2, Math.abs(dx) / W) * ss(.15, .6, (hem - ys[i]) / (hem - bot)), face = Math.max(-Math.sign(dx) * n.x, -n.y);
+      inn[i] = Math.min(1, Math.max(0, face * 1.6)) * zone; }
+    o.geometry.setAttribute('aIn', new THREE.BufferAttribute(inn, 1)); o.material.side = THREE.DoubleSide;
+  }
+  // 기본 얼굴(맞드라이브 drawFace 의 face:std, 힘 안 줄 때): 세로 타원 눈 + 웃는 입
+  function drawFace(g, x, y, hr) {
+    g.save(); g.lineCap = 'round'; g.fillStyle = '#111'; g.strokeStyle = '#111';
+    for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x + sd * hr * .36, y - hr * .05, hr * .11, hr * .15, 0, 0, 7); g.fill(); }
+    const my = y + hr * .42, mw = hr * .26, cv = hr * .2; g.lineWidth = Math.max(1.5, hr * .07);
+    g.beginPath(); g.moveTo(x - mw, my - cv * .3); g.quadraticCurveTo(x, my + cv, x + mw, my - cv * .3); g.stroke(); g.restore();
+  }
+  // 몸: 부위 표시(aPart) · 셔츠/반바지 경계(hemSplit) · 신발선(shoeLine) · 모델 머리 정점 숨기고 머리 틀 계산 (맞드라이브 prepBody 그대로)
+  function mdBody(o, PM, RU) {
+    const sk = o.skeleton, ga = o.geometry.attributes, n = ga.position.count, nm = sk.bones.map(b => b.name);
+    const cls = nm.map(s => /Head/.test(s) ? 5 : /(Foot|Toe)/.test(s) ? 4 : /(Pelvis|Thigh|Calf)/.test(s) ? 3 : /Upperarm/.test(s) ? 2 : /(Waist|Spine|Clavicle)/.test(s) ? 1 : 0);
+    const part = new Float32Array(n), hi = nm.indexOf('Head'), hv = [];
+    for (let i = 0; i < n; i++) { let bw = -1, bb = 0, hw = 0; for (let c = 0; c < 4; c++) { const w = ga.skinWeight.getComponent(i, c), jj = ga.skinIndex.getComponent(i, c); if (w > bw) { bw = w; bb = jj; } if (jj === hi) hw += w; } part[i] = cls[bb] || 0; if (hw > .5) hv.push(i); }
+    o.geometry.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
+    try { const im = o.material.map && o.material.map.image; if (im) { const h = PM.hemSplit(THREE, o.geometry, o.bindMatrix, im); if (h != null) { RU.uHem.value = h; innerShade(o, h); } } } catch (e) { }
+    try { const sl = PM.shoeLine(THREE, o.geometry, o.bindMatrix); RU.uShoeY.value = sl == null ? -1e9 : sl; } catch (e) { RU.uShoeY.value = -1e9; }
+    if (hi < 0 || hv.length < 20) return null;
+    const HS_ = PM.headFit(THREE, hv.map(i => new V3().fromBufferAttribute(ga.position, i).applyMatrix4(o.bindMatrix))); if (!HS_) return null;
+    const { c, r } = HS_, ci = c.clone().applyMatrix4(o.bindMatrixInverse), p = new V3();
+    // 모델 머리 정점 숨기기는 새 머리를 다 붙인 뒤에만(hide) — 중간에 실패하면 원래 머리가 그대로 남게
+    const hide = () => {
+      for (const i of hv) if (p.fromBufferAttribute(ga.position, i).applyMatrix4(o.bindMatrix).distanceTo(c) < r * 1.2) ga.position.setXYZ(i, ci.x, ci.y, ci.z);
+      ga.position.needsUpdate = true; o.geometry.boundingBox = null; o.geometry.boundingSphere = null;
+    };
+    const ib = sk.boneInverses[hi], bi = nn => sk.bones.findIndex(b => b.name === nn), bp = nn => new V3().setFromMatrixPosition(sk.boneInverses[bi(nn)].clone().invert());
+    const rq = new Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(ib)), fw = bi('L_ToeBase') >= 0 && bi('L_Foot') >= 0 ? bp('L_ToeBase').sub(bp('L_Foot')) : new V3(0, 0, 1); fw.y = 0; fw.normalize();
+    const Y = new V3(0, 1, 0).applyQuaternion(rq).normalize(), Z = fw.applyQuaternion(rq); Z.addScaledVector(Y, -Z.dot(Y)).normalize();
+    return { hide, lc: c.clone().applyMatrix4(ib), rl: r * new V3().setFromMatrixScale(ib).x, Y, Z, X: new V3().crossVectors(Y, Z) };
+  }
+  function mdLook(sc, bones, PM) {
+    // 볼링 게임은 three 0.160 이라 맞드라이브 코드가 쓰는 getComponent 가 없어요 → getX~getW 로 같은 값(정규화 포함)
+    const gc = function (i, c) { return c === 0 ? this.getX(i) : c === 1 ? this.getY(i) : c === 2 ? this.getZ(i) : this.getW(i); };
+    for (const BA of [THREE.BufferAttribute.prototype, THREE.InterleavedBufferAttribute.prototype]) if (!BA.getComponent) BA.getComponent = gc;
+    const { RU, recolor } = PM.mkRecolor(THREE);
+    let HM = null, BASEC = null;
+    sc.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace;
+      o.material = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
+      o.material.onBeforeCompile = sh => { clothShade(sh); recolor(sh); inShade(sh); };
+      try { HM = mdBody(o, PM, RU); if (map && map.image) BASEC = PM.texStats(map.image); } catch (e) { HM = null; console.warn('bowler look', String(e && e.stack || e)); }
+    });
+    if (BASEC) {
+      RU.uShirt.value.set(KIT.shirt); RU.uSleeve.value.set(KIT.sleeve); RU.uTrim.value.set(KIT.trim); RU.uShorts.value.set(KIT.shorts);
+      RU.uShoe.value.set(KIT.shoe); RU.uSkin.value.set(KIT.skin);
+      RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
+    }
+    if (HM && bones.Head) {
+      const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = clothShade; return m; };
+      const HG = new THREE.Group(); HG.position.copy(HM.lc); HG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(HM.X, HM.Y, HM.Z)); HG.scale.setScalar(HM.rl);
+      try {
+        const parts = PM.mkParts(THREE, pmat); HG.add(parts.root);
+        parts.set({ hairId: KIT.hairId, hairCol: KIT.hair, band: KIT.band, skin: KIT.skin, faceKey: 'std', drawFace: (g, x, y, hr) => drawFace(g, x, y, hr) });
+        HG.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+        bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
+      } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
+    }
+  }
+  let glbParts = null;
+  function attachGlb(sc, PM) {
+    const box = new THREE.Group(); box.name = 'bowlerModel';
+    box.rotation.y = Math.PI / 2; box.scale.setScalar(GS);   // 모델 정면(+x) → 레인 쪽(-z)
+    sc.position.set(0.0006, 0, 0.0064); box.add(sc); root.add(box);
+    const bones = {};
+    sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = 0.75; o.material.metalness = 0; } } });
+    if (!bones.Hip || MAP.some(m => !bones[m[1]])) { root.remove(box); console.warn('bowler: 모델 뼈 이름이 달라요'); return; }
+    if (PM) try { mdLook(sc, bones, PM); } catch (e) { console.warn('bowler look', String(e && e.stack || e)); }   // 부품 파일을 못 불러오면 트리포 원래 모습(보라 옷) 그대로
+    // 기본 자세(A자)를 잴 때는 볼러를 원점·정면·오른손으로
+    const keep = [root.position.clone(), root.rotation.y, root.scale.x];
+    root.position.set(0, 0, 0); root.rotation.y = 0; root.scale.x = 1;
+    apply(P0); root.updateMatrixWorld(true);
+    const pos = n => bones[n].getWorldPosition(new V3());
+    const maps = [];
+    for (const [drv, bn, child] of MAP) {
+      const b = bones[bn], m = { drv, b, D: new Q(), A: new Q(), rest: b.getWorldQuaternion(new Q()) };
+      if (child) {
+        const dir = pos(child).sub(pos(bn)).normalize();
+        const want = new V3(0, -1, 0);   // 뼈대의 팔·다리는 기본이 아래로 곧게
+        m.A.setFromUnitVectors(dir, want);
+      } else if (drv !== 'spine' && drv !== 'neck') m.A.copy(maps[maps.length - 1].A);   // 손·발은 바로 위 뼈와 같은 보정
+      b.userData.m = m; maps.push(m);
+    }
+    const hipParent = bones.Hip.parent;
+    glb = { box, bones, maps, top: hipParent, topRL: hipParent.getWorldQuaternion(new Q()), hipRest: pos('Hip'), hipInv: hipParent.matrixWorld.clone().invert(), pelvisRest: j.pelvis.position.y };
+    root.position.copy(keep[0]); root.rotation.y = keep[1]; root.scale.x = keep[2];
+    for (const m of fallback) m.visible = false;
+    window.__bwGlb = true;
+  }
+  function solveBone(o, pRL) {
+    const m = o.userData.m, rl = o.userData.rl || (o.userData.rl = new Q());
+    if (m) { rl.copy(m.D).multiply(m.A).multiply(m.rest); o.quaternion.copy(_qa.copy(pRL).invert()).multiply(rl); }
+    else rl.copy(pRL).multiply(o.quaternion);
+    for (const c of o.children) if (c.isBone) solveBone(c, rl);
+  }
+  function retarget() {
+    if (!glb) return;
+    for (const m of glb.maps) rlQuat(j[m.drv], m.D);
+    const H = glb.bones.Hip;
+    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest;
+    H.position.copy(_w2.applyMatrix4(glb.hipInv));
+    solveBone(H, glb.topRL);
+  }
+
+  // 팔 방향을 몸(골반) 기준으로 정하고 상체 회전만큼 되돌려 어깨에 넣어요: 어깨를 열어도 공은 레인과 나란한 면에서 오르내려요(실제 스윙)
+  const DOWN = new V3(0, -1, 0), _ad = new V3(), _aq = new Q(), _ab = new THREE.Matrix4(), _bx = new V3(), _by = new V3(), _bz = new V3();
+  function armQ(J, a, b, side) {
+    const cb = Math.cos(b);
+    _ad.set(side * Math.sin(b), -Math.cos(a) * cb, -Math.sin(a) * cb);
+    _aq.setFromUnitVectors(DOWN, _ad);
+    J.quaternion.copy(j.spine.quaternion).invert().multiply(_aq);
+  }
+  function reach(G, h, k) { return G.L1 * Math.cos(h) + G.L2 * Math.cos(h - k); }
+  function apply(p) {
+    j.spine.rotation.set(-p.lean, p.twist, p.side);
+    j.neck.rotation.set(p.head * 0.5 + p.lean * 0.35, -p.twist * 0.5, 0);
+    armQ(j.shR, p.shR, p.abR, 1); j.elR.rotation.set(p.elR, 0, 0); j.hdR.rotation.set(p.wrR, p.twR, 0);
+    armQ(j.shL, p.shL, p.abL, -1); j.elL.rotation.set(p.elL, 0, 0); j.hdL.rotation.set(0, 0, 0);
+    j.hipR.rotation.set(p.hipR, 0, 0.03 - p.adR); j.knR.rotation.set(-p.kneeR, 0, 0); j.ankR.rotation.set(-(p.hipR - p.kneeR) * 0.85 - p.toeR, 0, 0);
+    j.hipL.rotation.set(p.hipL, 0, -0.03 + p.adL); j.knL.rotation.set(-p.kneeL, 0, 0); j.ankL.rotation.set(-(p.hipL - p.kneeL) * 0.85 - p.toeL, 0, 0);
+    // 골반 높이: 더 긴(덜 굽힌) 다리가 바닥에 닿게
+    const yR = reach(LEG.R, p.hipR, p.kneeR) * Math.cos(p.adR) + LEG.R.F * Math.cos(p.toeR * 0.6), yL = reach(LEG.L, p.hipL, p.kneeL) * Math.cos(p.adL) + LEG.L.F;
+    j.pelvis.position.y = Math.max(yR, yL) + p.lift;
+    root.rotation.y = p.yaw;
+  }
+  // 릴리스 자세에서 손(공 중심)이 몸 기준점에서 얼마나 떨어져 있는지: 공이 파울 라인에서 나가도록 몸 위치를 맞춰요
+  function relOff(st, hand) {
+    const key = st + hand; if (relCache[key]) return relCache[key];
+    const px = root.position.clone(), sx = root.scale.x, ry = root.rotation.y;
+    root.position.set(0, 0, 0); root.scale.x = hand;
+    apply(POSES[st].release); root.updateMatrixWorld(true); anchor.getWorldPosition(_w);
+    root.position.copy(px); root.scale.x = sx; root.rotation.y = ry;
+    return (relCache[key] = { x: _w.x, z: _w.z });
+  }
+  // 파울 선: 두 발끝 중 앞선 쪽이 선(z=0) 뒤 FOUL_GAP 안으로 들어오면 몸을 뒤로 물려요. 볼러 원점에서 발끝까지 거리를 돌려줘요
+  function toeFront() {
+    root.updateMatrixWorld(true);
+    j.toeR.getWorldPosition(_w); let z = _w.z; j.toeL.getWorldPosition(_w); z = Math.min(z, _w.z);
+    return z - root.position.z;
+  }
+  // 왼손을 공에 붙이는 간단한 2관절 IK(어드레스는 모두, 투핸드는 릴리스 직전까지)
+  const _t = new V3(), _sp = new V3(), _t2 = new V3();
+  // 팔꿈치는 아래·바깥·앞쪽을 향하게 정해(hint) 팔이 몸통을 뚫지 않고 가슴 앞으로 지나가요(투핸드: 앞으로 왔다가 공과 함께 뒤로)
+  const ELH = new V3(-0.45, -1, -0.75).normalize(), _u = new V3(), _f = new V3(), _h = new V3(), _ql = new Q();
+  function leftHandTo(target, w) {
+    if (w <= 0.001) return;
+    const UA = ARM.L.UA, FA = ARM.L.FA;
+    j.spine.updateMatrixWorld(true);
+    _t.copy(target); j.spine.worldToLocal(_t); _t.sub(j.shL.position);
+    const L = Math.min(_t.length(), UA + FA - 0.05), tn = _t.clone().normalize();
+    const el = Math.PI - Math.acos(clamp((UA * UA + FA * FA - L * L) / (2 * UA * FA), -1, 1));
+    const al = Math.acos(clamp((UA * UA + L * L - FA * FA) / (2 * UA * L), -1, 1));
+    // 팔꿈치 힌트는 몸(골반) 기준 → 상체 좌표로
+    _h.copy(ELH).applyQuaternion(_ql.copy(j.spine.quaternion).invert());
+    _h.addScaledVector(tn, -_h.dot(tn)); if (_h.lengthSq() < 1e-6) _h.set(0, -1, 0); _h.normalize();
+    _u.copy(tn).multiplyScalar(Math.cos(al)).addScaledVector(_h, Math.sin(al));
+    _f.copy(tn).multiplyScalar(L).addScaledVector(_u, -UA); _f.addScaledVector(_u, -_f.dot(_u)); if (_f.lengthSq() < 1e-6) _f.copy(_h); _f.normalize();
+    _by.copy(_u).negate(); _bz.copy(_f).negate(); _bx.crossVectors(_by, _bz);
+    _ab.makeBasis(_bx, _by, _bz); _ql.setFromRotationMatrix(_ab);
+    j.shL.quaternion.slerp(_ql, w);
+    j.elL.rotation.x += (el - j.elL.rotation.x) * w;
+  }
+  function reactPose(kind, t) {
+    if (kind === 'cheer') {
+      const hop = Math.max(0, Math.sin(t * 9)) * (t < 2.2 ? 1 : 0);
+      return P({ yaw: Math.PI, lean: -0.08, shR: 2.85, abR: 0.45 + 0.15 * Math.sin(t * 9), elR: 0.15, shL: 2.85, abL: 0.45 + 0.15 * Math.sin(t * 9), elL: 0.15, head: 0.15, lift: hop * 7, kneeR: 0.12 + hop * 0.3, kneeL: 0.12 + hop * 0.3, hipR: 0.05, hipL: 0.05 });
+    }
+    if (kind === 'good') return P({ lean: 0.05, shR: 1.0, abR: 0.1, elR: 2.2 + 0.25 * Math.sin(t * 10) * (t < 1 ? 1 : 0), shL: 0.15, abL: 0.15, elL: 0.4, hipR: 0.05, kneeR: 0.1, hipL: 0.05, kneeL: 0.1 });
+    return P({ lean: 0.3, head: -0.45, shR: 2.5, abR: 0.75, elR: 2.35, shL: 2.5, abL: 0.75, elL: 2.35, hipR: 0.05, kneeR: 0.12, hipL: 0.05, kneeL: 0.12 });
+  }
+  // 관전: 상대가 330ms마다 보내는 조준(st 스타일, hd 손잡이, sw 당김, ph 단계)을 부드럽게 이어 붙여요
+  const SS = { cur: 0, depth: 0, phase: '' };
+  function specSwing(rdt) {
+    const d = specAim, ph = d && (d.ph || (d.sw > 0 ? 'back' : ''));   // 구버전·AI 상대는 ph 없이 sw만 보내요
+    if (!d || !(d.sw > 0) || !ph || ph === 'grab') { SS.cur = 0; SS.depth = 0; SS.phase = ''; return ph === 'grab' ? { phase: 'grab', cur: 0, depth: 0 } : null; }
+    SS.cur += (d.sw - SS.cur) * Math.min(1, rdt * 9);
+    if (ph === 'back') SS.depth = Math.max(SS.depth, SS.cur);
+    else if (!SS.depth) SS.depth = Math.max(0.08, d.sw);
+    SS.phase = ph;
+    return { phase: SS.phase, cur: SS.cur, depth: Math.max(0.08, SS.depth) };
+  }
+  const isHand = v => v === -1 ? -1 : 1;
+  function update(rdt) {
+    if (!ready) return;
+    B.t += rdt;
+    const spect = mode === 'spectate';
+    if (spect && specAim) { if (specAim.st != null) B.oppSt = normSt(specAim.st); if (specAim.hd) B.oppHand = isHand(specAim.hd); }
+    const aimLike = mode === 'aim' || spect;
+    if (aimLike && B.phase !== 'aim' && !(B.dbg && B.dbg.thrown != null)) { B.phase = 'aim'; B.react = null; B.depthTop = 0; B.prTop = 0; }
+    else if (!aimLike && (mode === 'title' || mode === 'menu' || mode === 'boot') && B.phase !== 'idle') { B.phase = 'idle'; B.react = null; }
+    const hand = B.phase === 'thrown' ? B.hand : B.dbg && B.dbg.hand ? isHand(B.dbg.hand) : spect ? (B.oppHand || 1) : isHand(settings.hand);   // 점검용 debug({hand})는 조준 단계에도 적용
+    B.handNow = hand;
+    root.scale.x = hand;
+    const swing = B.dbg ? B.dbg.swing : spect ? specSwing(rdt) : window.__pcSwing ? window.__pcSwing() : null;   // 이 함수 안에서는 '지금 보이는 볼러'의 스윙
+    const st = B.phase === 'aim' ? (B.dbg ? B.dbg.st : spect ? B.oppSt || 'classic' : curStyle()) : B.style;
+    const PS = POSES[st];
+    let pose, x, z;
+    if (B.phase === 'aim' || B.phase === 'idle') {
+      B.style = st;
+      const bx = B.phase === 'aim' ? ballX : 0;
+      const off = relOff(st, hand);
+      x = bx - off.x; const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH;
+      const breathe = Math.sin(B.t * 2.2) * 0.02;
+      if (B.phase === 'idle') { pose = mix(IDLE, P({ lean: breathe }), 0.5); pose.lean += breathe; z = zSt; }
+      else if (swing && swing.phase !== 'grab') {
+        const s = swing;
+        if (s.phase === 'back') {
+          // 팔·상체는 지금 당긴 만큼, 발은 가장 많이 당긴 만큼(뒤로 걷지 않게)
+          const arm = backPose(PS, s.cur + Math.max(0, s.cur - 1) * 0.3), legs = backPose(PS, s.depth);
+          pose = legsOf(arm.pose, legs.pose);
+          B.prTop = legs.pr; B.depthTop = Math.max(0.08, s.depth);
+          z = zSt + (zRel - zSt) * legs.pr;
+        } else {
+          // 포워드 스윙: (당긴 곳) → 드라이브(슬라이드 시작) → 릴리스
+          const dTop = B.depthTop || Math.max(0.08, s.depth);
+          const u = clamp(1 - s.cur / dTop, 0, 1);
+          const start = backPose(PS, dTop), from = start.pose, prFrom = B.prTop || start.pr;
+          if (u < 0.55) { const e = ease(u / 0.55); pose = mix(from, PS.drive, e); z = zSt + (zRel - zSt) * (prFrom + (PR.drive - prFrom) * e); }
+          else { const e = ease((u - 0.55) / 0.45); pose = mix(PS.drive, PS.release, e); z = zSt + (zRel - zSt) * (PR.drive + (1 - PR.drive) * e); }
+        }
+      } else {
+        pose = Object.assign({}, PS.address); pose.lean += breathe; pose.elR += breathe; z = zSt;
+        if (swing && swing.phase === 'grab') { pose.shR += 0.12; pose.elR -= 0.15; }
+      }
+      B.x = x; B.z = z; B.rel = { x, z: zRel };
+      B.last = pose;
+    } else {
+      // 던진 뒤: 팔로스루 → 피니시(자세 유지) → 지켜보기 → (결과) 반응. 슬라이드는 2인치만 더 미끄러지고 파울 선 앞에서 멈춰요
+      B.relT = B.dbg && B.dbg.thrown != null ? B.dbg.thrown : B.relT + rdt;
+      const t = B.relT, R = B.rel || { x: B.x, z: B.z };
+      if (t < 0.38) pose = mix(PS.release, PS.follow, easeOut(t / 0.38));
+      else if (t < 0.9) pose = mix(PS.follow, PS.finish, ease((t - 0.38) / 0.52));
+      else if (t < 1.9) pose = Object.assign({}, PS.finish);
+      else pose = mix(PS.finish, WATCH, ease(clamp((t - 1.9) / 0.7, 0, 1)));
+      x = R.x; z = R.z - 2 * easeOut(clamp(t / 0.3, 0, 1));
+      if (B.react) {
+        B.reactT += rdt;
+        const rp = reactPose(B.react, B.reactT), k = ease(clamp(B.reactT / 0.35, 0, 1));
+        pose = mix(pose, rp, k);
+        if (B.react === 'cheer') pose.yaw = Math.PI * k * hand;
+      }
+      B.last = pose;
+    }
+    root.position.set(x, 0, z);
+    apply(pose);
+    // 파울 선을 넘지 않게(발끝이 선 뒤 FOUL_GAP 안으로 오면 몸째 뒤로)
+    const tz = z + toeFront() - (glb ? SHOE_TIP : 0);   // 모델이 있으면 실제 신발 앞끝 기준
+    if (tz < FOUL_GAP) { z += FOUL_GAP - tz; root.position.z = z; }
+    B.toeZ = Math.max(tz, FOUL_GAP);
+    root.updateMatrixWorld(true);
+    if (B.phase === 'aim') {
+      let w = 1;
+      if (swing && swing.phase !== 'grab') {
+        if (st === 'twohand') w = swing.phase === 'back' ? 1 : clamp((1 - clamp(1 - swing.cur / (B.depthTop || 1), 0, 1)) / 0.3, 0, 1);
+        else w = swing.phase === 'back' ? clamp(1 - swing.cur * 3.5, 0, 1) : 0;
+      }
+      if (w > 0) {
+        anchor.getWorldPosition(_w);
+        if (st === 'twohand') {
+          // 투핸드: 반대손(왼손)이 공 표면을 덮고 백스윙 탑까지 따라가요(손목은 공 중심에서 왼어깨 쪽·위로 BALL_R+2인치)
+          j.shL.getWorldPosition(_sp); _sp.sub(_w); _sp.y = Math.max(_sp.y, 0) + 3; _sp.setLength(BALL_R + 2).add(_w);
+          // 팔 계산이 근사식이라, 손목이 실제로 간 곳과의 차이만큼 목표를 옮겨 몇 번 다시 맞춰요
+          const r0 = j.shL.quaternion.clone(), e0 = j.elL.rotation.x;
+          _t2.copy(_sp);
+          for (let it = 0; it < 4; it++) {
+            j.shL.quaternion.copy(r0); j.elL.rotation.x = e0; leftHandTo(_t2, 1);
+            j.hdL.updateMatrixWorld(true); j.hdL.getWorldPosition(_w2);
+            _t2.add(_w2.sub(_sp).negate());
+          }
+          j.shL.quaternion.copy(r0); j.elL.rotation.x = e0; _sp.copy(_t2);
+        } else _sp.set(_w.x - 2.8 * hand, _w.y - 1.8, _w.z + 0.4);
+        leftHandTo(_sp, w);
+        root.updateMatrixWorld(true);
+      }
+    }
+    retarget();
+    if (glb) glb.box.updateMatrixWorld(true);
+    if (glbParts) try { glbParts.tick(performance.now()); } catch (e) { }
+  }
+  return {
+    init() {
+      try { build(); } catch (e) { console.error('bowler', e); return; }
+      const pm = import('./p3d-parts.js?v=1130a').catch(e => { console.warn('bowler parts', e); return null; });
+      try { new GLTFLoader().load(GLB_URL, g => { pm.then(PM => { try { attachGlb(g.scene, PM); } catch (e) { console.error('bowler glb', e); } }); }, undefined, e => console.warn('bowler glb', e)); } catch (e) { console.warn('bowler glb', e); }
+    },
+    update,
+    // 손에 든 공의 위치(인치, 레인 좌표): handPos가 써요
+    ballPos() { if (!ready) return null; anchor.getWorldPosition(_w); return { x: _w.x, y: -_w.z, h: _w.y - BALL_R }; },
+    // st: 던진 사람의 스타일(모르면 관전 중엔 상대 마지막 값, 아니면 내 것), hd: 던진 사람의 손잡이(params.hand)
+    released(st, bx, hd) {
+      if (!ready) return;
+      const spect = mode === 'spectate' || !!(replay && (replay.spect || replay.tourOpp));
+      B.style = st != null ? normSt(st) : spect ? B.oppSt || 'classic' : curStyle(); B.phase = 'thrown'; B.relT = 0; B.react = null; B.reactT = 0;
+      B.hand = hd != null ? isHand(hd) : spect ? B.oppHand || 1 : isHand(settings.hand);
+      if (spect && st != null) B.oppSt = B.style;
+      if (bx != null) { const off = relOff(B.style, B.hand); B.rel = { x: bx - off.x, z: -BALL_START_Y - off.z }; }
+    },
+    // 새 상대·새 경기: 지난 상대의 스타일·손잡이·관전 스윙을 비워요
+    resetOpp() { B.oppSt = null; B.oppHand = null; SS.cur = 0; SS.depth = 0; SS.phase = ''; },
+    get hand() { return B.handNow || isHand(settings.hand); },
+    react(kind) { if (ready && B.phase === 'thrown') { B.react = kind; B.reactT = 0; } },
+    get root() { return root; },
+    // 화면 점검용: 스타일·스윙을 직접 넣어 자세를 고정해 봐요(null이면 해제)
+    debug(d) { B.dbg = d; if (d && d.thrown != null) { B.phase = 'thrown'; B.style = d.st; B.hand = d.hand || 1; B.relT = d.thrown; B.rel = B.rel || { x: B.x, z: B.z }; } },
+    get state() { return { phase: B.phase, style: B.style, z: root && root.position.z, toeZ: B.toeZ, glb: !!glb }; },
+    get poses() { return POSES; },   // 점검용: 자세 값 확인·시험 조정
+  };
+})();
