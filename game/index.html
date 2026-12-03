@@ -844,10 +844,25 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 #retBtn[hidden]{display:none}
 #ret{position:absolute;inset:0;z-index:35;display:grid;place-items:end center;background:rgba(10,6,18,.55);backdrop-filter:blur(2px);animation:dlgFade .15s}
 #ret[hidden]{display:none}
+#rackPick{position:absolute;left:50%;top:calc(76px*var(--u));transform:translateX(-50%);z-index:30;box-sizing:border-box;width:calc(100% - 20px*var(--u));max-width:calc(420px*var(--u));padding:calc(9px*var(--u)) calc(10px*var(--u)) calc(10px*var(--u));background:rgba(22,15,36,.9);border:1px solid rgba(255,154,31,.55);border-radius:calc(18px*var(--u));box-shadow:0 calc(6px*var(--u)) calc(18px*var(--u)) rgba(0,0,0,.45);animation:rpkIn .22s ease-out}
+#rackPick[hidden]{display:none}
+@keyframes rpkIn{from{opacity:0;transform:translate(-50%,calc(14px*var(--u)))}to{opacity:1;transform:translate(-50%,0)}}
+.rpkhead{display:flex;align-items:baseline;gap:calc(8px*var(--u));margin:0 calc(2px*var(--u)) calc(7px*var(--u))}
+.rpkhead b{font-family:var(--font-display);font-weight:400;font-size:calc(17px*var(--u));color:var(--ink)}
+.rpkhead span{font-size:calc(11px*var(--u));font-weight:700;color:var(--muted)}
+.rpklist{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(6px*var(--u))}
+.rpkcard{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:calc(2px*var(--u));padding:calc(7px*var(--u)) calc(4px*var(--u)) calc(6px*var(--u));border:1px solid var(--line,rgba(255,255,255,.14));border-radius:calc(13px*var(--u));background:rgba(255,255,255,.04);cursor:pointer;text-align:center;transition:transform .15s,background .15s}
+.rpkcard:active{transform:scale(.95)}
+.rpkcard:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+.rpkcard.on{border-color:#ff9a1f;background:#2b1446;box-shadow:inset 0 0 0 1px #ff9a1f}
+.rpkcard .bimg,.rpkcard > i{width:calc(42px*var(--u));height:calc(42px*var(--u));border-radius:50%}
+.rpkcard b{font-size:calc(12px*var(--u));font-weight:800;color:var(--ink);line-height:1.15}
+.rpkcard em{font-style:normal;font-size:calc(9.5px*var(--u));font-weight:700;color:var(--muted);line-height:1.2}
+.rpkcard u{text-decoration:none;font-size:calc(9px*var(--u));font-weight:800;color:#ff9a1f}
 #hookTrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity .55s}
 #hookTrail.fade{opacity:0}
 #hookTrail path{fill:none;stroke:#ffd25a;stroke-width:calc(5px*var(--u));stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 calc(4px*var(--u)) rgba(255,154,31,.85))}
-#spinPanel{pointer-events:none}
+#spinPanel{display:none!important}
 
 /* 투구 스타일 */
 .stylechip{cursor:pointer;font:inherit;font-size:calc(11px*var(--u));font-weight:700;border-color:#7b2fc9;background:rgba(43,20,70,.78)}
@@ -1521,6 +1536,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
 </head><body><div id="app">
   <div id="stage">
     <canvas id="cv" aria-label="볼링 레인 화면"></canvas>
+    <div id="rackPick" hidden role="group" aria-label="리턴기에서 공 고르기"><div class="rpkhead"><b>공 고르기</b><span>리턴기에 올라온 공을 눌러 집어요</span></div><div class="rpklist" id="rkList"></div></div>
     <svg id="hookTrail" aria-hidden="true"><path/></svg>
     <div id="vignette"></div>
     <div id="flash"></div>
@@ -3730,56 +3746,103 @@ const BOWLER = (() => {
     scene.add(g);
     RET = { RX, zH, zS, cy };
   }
-  // 공 중심(월드): t초 — 후드 속에서 올라와(0~0.45) 레일을 타고 받침까지 굴러와(~1.3) 살짝 튕겨요
-  function retBall(t, out) {
+  // 받침 칸: 0 = 볼러 쪽 끝, 하나에 공 지름만큼 후드 쪽으로
+  const slotZ = i => RET.zS - i * (BALL_R * 2 + 0.3);
+  // 공 중심(월드): 후드 속에서 올라와(0~0.45초) 레일을 타고 칸(zEnd)까지 굴러와(~1.3초) 살짝 튕겨요
+  function retBall(t, zEnd, out) {
     const R = RET;
     if (t < 0.45) { const k = ease(t / 0.45); return out.set(R.RX, 21 + (R.cy - 21) * k, R.zH + 14 * k); }
     const k = easeOut(clamp((t - 0.45) / 0.85, 0, 1)), b = Math.sin(clamp((t - 1.3) / 0.25, 0, 1) * Math.PI) * 1.2;
-    return out.set(R.RX, R.cy, R.zH + 14 + (R.zS - R.zH - 14) * k - b);
+    return out.set(R.RX, R.cy, R.zH + 14 + (zEnd - R.zH - 14) * k - b);
   }
-  // 줍기 순서(초): 리턴기 앞으로 걷기 → 숙여 손 뻗기 → 잡기 → 일어서기 → 서는 곳으로 걷기 → 어드레스
-  const PK = { walk1: 1.2, reach: 1.45, grab: 1.95, got: 2.2, up: 2.55, walk2: 3.55, end: 3.9 };
+  /* 줍기 단계(2026-12-03 2차 「공 올라오고 고를 때 공 고르는 UI · 리턴기에 보유 공 모두 · 고른 공을 들고 · 부드럽게」)
+     come  : 던진 공이 올라와 굴러오는 동안 리턴기 앞으로 걸어가요(1.5초). 다시 고르기(repick)면 공은 이미 받침에
+     choose: 가방에 공이 둘 이상이면 고르기 UI(게임 쪽 #rackPick)를 띄우고 고를 때까지 기다려요(숨쉬기·공 보기)
+     take  : 고른 공 칸 앞으로 옮겨 서며 숙여 잡고 → 일어서기 → 서는 곳으로 걷기 → 어드레스 */
+  const TK = { reach: 0.6, grab: 0.85, up: 1.35, walk: 2.45, end: 2.85 }, COME = 1.5, BLEND = 0.45;
   const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
-  const LOOKR = P({ lean: 0.1, head: -0.1, shR: 0.12, abR: 0.1, elR: 0.35, shL: 0.12, abL: 0.1, elL: 0.35, hipR: 0.03, kneeR: 0.06, hipL: 0.03, kneeL: 0.06 });
-  // 걷는 다리: 지나온 거리만큼 번갈아 앞뒤로(무릎은 뒤로 갈 때 굽혀요)
-  function walkLegs(p, d, amp) {
+  const LOOKR = P({ lean: 0.12, head: -0.12, shR: 0.1, abR: 0.1, elR: 0.35, shL: 0.1, abL: 0.1, elL: 0.35, hipR: 0.03, kneeR: 0.07, hipL: 0.03, kneeL: 0.07 });
+  // 걷는 다리·팔: 지나온 거리만큼 번갈아(무릎은 뒤로 갈 때 굽혀요). arms=0이면 공을 들고 있어 팔은 그대로
+  function walkLegs(p, d, amp, arms = 1) {
     const ph = d * 0.36, s = Math.sin(ph) * amp;
-    p.hipR += 0.36 * s; p.hipL -= 0.36 * s;
-    p.kneeR += 0.42 * Math.max(0, -Math.cos(ph)) * amp; p.kneeL += 0.42 * Math.max(0, Math.cos(ph)) * amp;
+    p.hipR += 0.34 * s; p.hipL -= 0.34 * s;
+    p.kneeR += 0.4 * Math.max(0, -Math.cos(ph)) * amp; p.kneeL += 0.4 * Math.max(0, Math.cos(ph)) * amp;
+    p.shR -= 0.16 * s * arms; p.shL += 0.16 * s * arms;
+    p.lift += 0.5 * Math.abs(Math.sin(ph)) * amp;
     return p;
   }
   const _pb = new V3(), _pa = new V3();
-  // 줍는 동안의 자세·위치. 돌려주는 값: { pose, x, z }
+  const RACK = { ids: [], meshes: [] };
+  // 리턴기 받침의 공: 던진 공(roll)은 맨 끝(후드 쪽) 칸으로 굴러오고, 나머지는 그대로 받침에
+  function rackFill(rollId) {
+    let ids = []; try { ids = rackBag(); } catch (e) { }
+    if (!ids.includes(curBall)) ids.push(curBall);
+    if (rollId) { ids = ids.filter(i => i !== rollId); ids.push(rollId); }
+    RACK.ids = ids.slice(0, 6);
+  }
+  // 받침 공 그리기: 볼러가 들고 있거나 굴러오는 공(= 게임 공, curBall)은 빼고
+  function rackDraw(on) {
+    if (!RET) return;
+    const R = RET;
+    RACK.ids.forEach((id, i) => {
+      let m = RACK.meshes[i];
+      if (!m) { m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 22), TM({})); m.scale.setScalar(BALL_R); m.castShadow = true; try { addOutline(m, outlineBallMat); } catch (e) { } scene.add(m); RACK.meshes[i] = m; }
+      if (m.userData.id !== id) { m.userData.id = id; try { m.material.map = ballTexOf(id); m.material.needsUpdate = true; } catch (e) { } }
+      m.visible = on && id !== curBall; m.position.set(R.RX, R.cy, slotZ(i));
+    });
+    for (let i = RACK.ids.length; i < RACK.meshes.length; i++) RACK.meshes[i].visible = false;
+  }
+  const slotOf = id => Math.max(0, RACK.ids.indexOf(id));
+  function startPick(roll) {
+    if (!roll && B.pick) return;
+    rackFill(roll ? curBall : null);
+    const yaw = root.rotation.y % (Math.PI * 2);
+    B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0: Math.abs(yaw) > Math.PI ? yaw - Math.sign(yaw) * Math.PI * 2 : yaw, from: B.last ? Object.assign({}, B.last) : null, id: null };
+  }
+  function pickNext() {
+    const k = B.pick;
+    if (k.st === 'come') { k.st = RACK.ids.length > 1 ? 'choose' : 'take'; if (k.st === 'take') k.id = curBall; }
+    else if (k.st === 'choose') k.st = 'take';
+    k.t = 0; k.xs = root.position.x; k.zs = root.position.z;
+  }
+  // 줍는 동안의 자세·위치 → { pose, x, z }
   function pickPose(PS, xA, zA) {
-    const k = B.pick, t = k.t, R = RET, px = R.RX + 17, pz = R.zS + 1, YAW = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 봐요
-    const carry = Object.assign({}, PS.address);
-    let pose, x, z;
-    if (t < PK.walk1) {
-      const e = ease(t / PK.walk1), d = Math.hypot(px - k.x0, pz - k.z0) * e;
+    const k = B.pick, R = RET, px = R.RX + 17, YAW = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 봐요
+    const carry = Object.assign({}, PS.address), t = k.t;
+    let pose, x, z, yaw = YAW;
+    if (k.st === 'come') {
+      const pz = (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1, e = ease(clamp(t / COME, 0, 1)), d = Math.hypot(px - k.x0, pz - k.z0) * e;
       x = k.x0 + (px - k.x0) * e; z = k.z0 + (pz - k.z0) * e;
-      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.15)));
-      pose.yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp((e - 0.3) / 0.7, 0, 1));
+      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.1)) * clamp(d / 6, 0, 1));
+      yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp((e - 0.2) / 0.8, 0, 1));
+      if (k.from) pose = mix(k.from, pose, ease(clamp(t / BLEND, 0, 1)));   // 던진 뒤 자세에서 부드럽게 이어서
+    } else if (k.st === 'choose') {
+      x = k.xs; z = k.zs; pose = Object.assign({}, LOOKR); pose.lean += Math.sin(B.t * 2.2) * 0.02; pose.head -= 0.08;
     } else {
-      x = px; z = pz;
-      if (t < PK.reach) pose = Object.assign({}, LOOKR);
-      else if (t < PK.grab) pose = mix(LOOKR, REACH, ease((t - PK.reach) / (PK.grab - PK.reach)));
-      else if (t < PK.got) pose = Object.assign({}, REACH);
-      else if (t < PK.up) pose = mix(REACH, carry, ease((t - PK.got) / (PK.up - PK.got)));
-      else if (t < PK.walk2) {
-        const e = ease((t - PK.up) / (PK.walk2 - PK.up)), d = Math.hypot(xA - px, zA - pz) * e;
-        x = px + (xA - px) * e; z = pz + (zA - pz) * e;
-        pose = walkLegs(Object.assign({}, carry), d, Math.sin(Math.PI * e));
-      } else { x = xA; z = zA; pose = carry; }
-      pose.yaw = t < PK.up ? YAW : YAW * (1 - ease(clamp((t - PK.up) / (PK.walk2 - PK.up) * 1.25, 0, 1)));
+      const sz = slotZ(slotOf(k.id)) + 1, e0 = ease(clamp(t / TK.reach, 0, 1));
+      x = k.xs + (px - k.xs) * e0; z = k.zs + (sz - k.zs) * e0;   // 고른 공 칸 앞으로 옮겨 서면서 숙여요
+      if (t < TK.reach) pose = walkLegs(mix(LOOKR, REACH, ease(t / TK.reach)), Math.abs(sz - k.zs) * e0, 0.5 * (1 - e0) * clamp(Math.abs(sz - k.zs) / 6, 0, 1), 0);
+      else if (t < TK.grab) pose = Object.assign({}, REACH);
+      else if (t < TK.up) pose = mix(REACH, carry, ease((t - TK.grab) / (TK.up - TK.grab)));
+      else if (t < TK.walk) {
+        const e = ease((t - TK.up) / (TK.walk - TK.up)), d = Math.hypot(xA - px, zA - sz) * e;
+        x = px + (xA - px) * e; z = sz + (zA - sz) * e;
+        pose = walkLegs(Object.assign({}, carry), d, Math.sin(Math.PI * e), 0);
+        yaw = YAW * (1 - ease(clamp((t - TK.up) / (TK.walk - TK.up) * 1.2, 0, 1)));
+      } else { x = xA; z = zA; pose = carry; yaw = 0; }
+      if (t >= TK.up && t < TK.walk) { } else if (t >= TK.walk) yaw = 0;
     }
+    pose.yaw = yaw;
     return { pose, x, z };
   }
-  // 줍는 동안 공 위치(월드): 굴러오는 공 → 잡는 순간부터 손으로 옮겨 붙어요
+  // 줍는 동안 게임 공(curBall) 위치(월드): 굴러오는 공 → 받침 칸 → 잡는 순간부터 손으로
   function pickBall() {
-    const t = B.pick.t;
-    if (t >= PK.got) return null;
-    retBall(Math.min(t, PK.grab), _pb);
-    if (t > PK.grab) { anchor.getWorldPosition(_pa); _pb.lerp(_pa, ease((t - PK.grab) / (PK.got - PK.grab))); }
+    const k = B.pick, zc = slotZ(slotOf(curBall));
+    if (k.st === 'come') return k.roll ? retBall(k.t, zc, _pb) : _pb.set(RET.RX, RET.cy, zc);
+    if (k.st === 'choose') return _pb.set(RET.RX, RET.cy, zc);
+    if (k.t >= TK.up - 0.2) return null;
+    _pb.set(RET.RX, RET.cy, zc);
+    if (k.t > TK.reach) { anchor.getWorldPosition(_pa); _pb.lerp(_pa, ease(clamp((k.t - TK.reach) / (TK.grab - TK.reach + 0.1), 0, 1))); }
     return _pb;
   }
 
@@ -3817,6 +3880,8 @@ const BOWLER = (() => {
   };
   // 외곽선(2026-12-03 대표님 「캐릭터 외곽선 추가」): 법선 쪽으로 부풀린 먹색 뒷면. 맞드라이브는 모델 머리의 오목한 눈·입에 선이 비쳐 껐지만, 여기선 모델 머리를 숨기고 매끈한 구 머리를 써서 그 문제가 없어요
   const INK = 0x15141c;
+  // 외곽선 두께(인치, 실제 크기): 공 외곽선과 같게 — 게임 공은 반지름 1 구에 0.07을 BALL_R배로 키워요(2026-12-03 대표님 「캐릭터 외곽선 두께를 공 외곽선 두께랑 통일」)
+  const OUT = 0.07 * BALL_R;
   function inkHull(o, th) {
     const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
     if (o.isSkinnedMesh) {
@@ -3902,13 +3967,20 @@ const BOWLER = (() => {
         const parts = PM.mkParts(THREE, pmat, { load, clone: o => SkeletonUtils.clone(o) }); HG.add(parts.root);
         const st = { hairId: KIT.hairId, hairCol: KIT.hair, band: KIT.band, skin: KIT.skin, faceKey: 'std', drawFace: (g, x, y, hr) => drawFace(g, x, y, hr) };
         // 머리카락 덩어리는 부품 파일이 재질 명암(INKSH·GHS)을 바꿔 끼워요 → 같은 맞드라이브 빛으로 한 번 더 감싸요(먹선 HULL은 그대로). 감싼 재질은 mdl 표시로 다시 안 감싸요
+        // 머리 반지름(월드 인치) = 머리 틀 반지름 × Head 뼈 배율 ÷ 볼러 배율 × KS → 머리 공간(반지름 1)에서 외곽선 두께는 OUT / headW
+        bones.Head.updateWorldMatrix(true, false); root.updateWorldMatrix(false, false);
+        const headW = HM.rl * bones.Head.getWorldScale(new V3()).x / Math.abs(root.getWorldScale(new V3()).y) * KS, hairTh = (OUT / headW).toFixed(4);
         const dress = () => {
           parts.set(st);
+          // 머리 모델 먹선(부품 파일 HULLM, 머리 공간 .028)을 공 외곽선 두께로
+          HG.traverse(o => { const m = o.isMesh && o.material; if (!m || m.userData.bwOut || !m.customProgramCacheKey || m.customProgramCacheKey() !== 'hairHull3') return;
+            const f = m.onBeforeCompile; m.onBeforeCompile = sh => { f(sh); sh.vertexShader = sh.vertexShader.replace('normalize(normal) * .028', 'normalize(normal) * ' + hairTh); };
+            m.customProgramCacheKey = () => 'bwHairHull' + hairTh; m.userData.bwOut = 1; m.needsUpdate = true; });
           HG.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
           HG.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshToonMaterial || m.onBeforeCompile === m.userData.mdl) return; const f = m.onBeforeCompile, k = m.customProgramCacheKey(); m.onBeforeCompile = m.userData.mdl = mdLit(f); m.customProgramCacheKey = () => 'bwMd|' + k; m.needsUpdate = true; });
         };
         dress();
-        inkHull(parts.head, 0.035);   // 머리(구) 외곽선. 머리카락은 부품 파일의 먹선이 있어요
+        inkHull(parts.head, OUT / headW);   // 머리(구) 외곽선. 머리카락 먹선은 dress()가 같은 두께로 바꿔요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
         reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
@@ -3923,7 +3995,7 @@ const BOWLER = (() => {
     sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (o.material) { o.material.roughness = 0.75; o.material.metalness = 0; } } });
     if (!bones.Hip || MAP.some(m => !bones[m[1]])) { root.remove(box); console.warn('bowler: 모델 뼈 이름이 달라요'); return; }
     if (PM) try { mdLook(sc, bones, PM); } catch (e) { console.warn('bowler look', String(e && e.stack || e)); }   // 부품 파일을 못 불러오면 트리포 원래 모습(보라 옷) 그대로
-    try { const sk = []; sc.traverse(o => { if (o.isSkinnedMesh && o.name !== 'bwInk') sk.push(o); }); for (const o of sk) inkHull(o, 0.011); } catch (e) { console.warn('bowler ink', e); }   // 몸 외곽선(약 0.6인치)
+    try { const sk = []; sc.traverse(o => { if (o.isSkinnedMesh && o.name !== 'bwInk') sk.push(o); }); for (const o of sk) inkHull(o, OUT / (GS * KS)); } catch (e) { console.warn('bowler ink', e); }   // 몸 외곽선(공 외곽선과 같은 약 0.3인치)
     // 기본 자세(A자)를 잴 때는 볼러를 원점·정면·오른손으로
     const keep = [root.position.clone(), root.rotation.y, root.scale.clone()];
     root.position.set(0, 0, 0); root.rotation.y = 0; root.scale.set(1, 1, 1);
@@ -4046,12 +4118,12 @@ const BOWLER = (() => {
     const aimLike = mode === 'aim' || spect;
     if (aimLike && B.phase !== 'aim' && !(B.dbg && B.dbg.thrown != null)) {
       // 내 차례가 시작되면 리턴기에서 공을 집어 들고 시작해요(관전·점검 중엔 바로 어드레스)
-      B.pick = mode === 'aim' && RET && !B.dbg ? { t: 0, x0: root.position.x, z0: root.position.z, yaw0: B.phase === 'idle' ? 0 : root.rotation.y % (Math.PI * 2) } : null;
-      if (B.pick && Math.abs(B.pick.yaw0) > Math.PI) B.pick.yaw0 -= Math.sign(B.pick.yaw0) * Math.PI * 2;
+      B.pick = null;
+      if (mode === 'aim' && RET && !B.dbg) startPick(true);
       B.phase = 'aim'; B.react = null; B.depthTop = 0; B.prTop = 0;
     }
-    if (B.pick && (B.phase !== 'aim' || mode !== 'aim' || B.dbg)) B.pick = null;
     else if (!aimLike && (mode === 'title' || mode === 'menu' || mode === 'boot') && B.phase !== 'idle') { B.phase = 'idle'; B.react = null; }
+    if (B.pick && (B.phase !== 'aim' || mode !== 'aim' || B.dbg)) B.pick = null;
     const hand = B.phase === 'thrown' ? B.hand : B.dbg && B.dbg.hand ? isHand(B.dbg.hand) : spect ? (B.oppHand || 1) : isHand(settings.hand);   // 점검용 debug({hand})는 조준 단계에도 적용
     B.handNow = hand;
     root.scale.set(hand * KS, KS, KS);
@@ -4067,7 +4139,9 @@ const BOWLER = (() => {
       const breathe = Math.sin(B.t * 2.2) * 0.02;
       if (B.phase === 'idle') { pose = mix(IDLE, P({ lean: breathe }), 0.5); pose.lean += breathe; z = zSt; }
       else if (B.pick) {
-        B.pick.t += rdt;
+        const k = B.pick; k.t += rdt;
+        if (k.st === 'come' && k.t >= COME) pickNext();
+        else if (k.st === 'choose' && k.id) pickNext();
         const r = pickPose(PS, x, zSt); pose = r.pose; x = r.x; z = r.z;
       }
       else if (swing && swing.phase !== 'grab') {
@@ -4117,7 +4191,7 @@ const BOWLER = (() => {
     B.toeZ = Math.max(tz, FOUL_GAP);
     root.updateMatrixWorld(true);
     if (B.phase === 'aim') {
-      let w = B.pick && B.pick.t < PK.grab ? 0 : 1;   // 공을 잡기 전엔 왼손은 자유
+      let w = B.pick && !(B.pick.st === 'take' && B.pick.t >= TK.grab) ? 0 : 1;   // 공을 잡기 전엔 왼손은 자유
       if (swing && swing.phase !== 'grab') {
         if (st === 'twohand') w = swing.phase === 'back' ? 1 : clamp((1 - clamp(1 - swing.cur / (B.depthTop || 1), 0, 1)) / 0.3, 0, 1);
         else w = swing.phase === 'back' ? clamp(1 - swing.cur * 3.5, 0, 1) : 0;
@@ -4145,7 +4219,8 @@ const BOWLER = (() => {
     if (glb) glb.box.updateMatrixWorld(true);
     if (glbParts) try { glbParts.tick(performance.now()); } catch (e) { }
     B.pickBall = B.pick ? pickBall() : null;
-    if (B.pick && B.pick.t >= PK.end) { B.pick = null; B.pickBall = null; }
+    if (B.pick && B.pick.st === 'take' && B.pick.t >= TK.end) { B.pick = null; B.pickBall = null; }
+    rackDraw(!!session && mode !== 'title' && mode !== 'menu' && mode !== 'boot' && mode !== 'spectate');
   }
   return {
     init() {
@@ -4159,8 +4234,15 @@ const BOWLER = (() => {
     // 리턴기에서 공을 집는 중(이때 화면을 누르면 skip으로 바로 어드레스)
     get busy() { return !!B.pick; },
     // 줍는 동안 카메라를 리턴기 쪽으로 돌리는 정도(0~1): 들고 일어설 때까지 1, 서는 곳으로 걸어가며 0으로
-    get pan() { const k = B.pick; if (!k) return 0; return k.t < PK.up ? ease(clamp(k.t / 0.6, 0, 1)) : 1 - ease(clamp((k.t - PK.up) / (PK.walk2 - PK.up), 0, 1)); },
-    skip() { if (B.pick) B.pick.t = PK.end; },
+    get pan() { const k = B.pick; if (!k) return 0; return k.st === 'come' ? ease(clamp(k.t / 0.7, 0, 1)) : k.st === 'choose' || k.t < TK.up ? 1 : 1 - ease(clamp((k.t - TK.up) / (TK.walk - TK.up), 0, 1)); },
+    // 고르기 UI를 띄울 때: 받침 공 목록(게임 공 = curBall)
+    get choosing() { return B.pick && B.pick.st === 'choose' ? RACK.ids.slice() : null; },
+    // 고르기: 공 id(게임이 curBall을 이미 바꾼 뒤) → 그 칸으로 가서 집어요
+    choose(id) { const k = B.pick; if (k && k.st === 'choose') k.id = RACK.ids.includes(id) ? id : curBall; },
+    // 다시 고르기(볼 교체 버튼): 리턴기로 걸어가 고르기부터
+    repick() { if (!ready || !RET || B.phase !== 'aim' || mode !== 'aim') return false; if (B.pick) return true; startPick(false); return true; },
+    // 화면 누르기: 고르는 중이면 지금 공으로, 그 밖엔 바로 어드레스로
+    skip() { const k = B.pick; if (!k) return; if (k.st === 'choose') { k.id = curBall; return; } if (k.st === 'come') { k.id = curBall; k.st = 'take'; k.xs = root.position.x; k.zs = root.position.z; } k.t = TK.end; },
     // st: 던진 사람의 스타일(모르면 관전 중엔 상대 마지막 값, 아니면 내 것), hd: 던진 사람의 손잡이(params.hand)
     released(st, bx, hd) {
       if (!ready) return;
@@ -6322,6 +6404,17 @@ function openReturn() {
   $('#ret').hidden = false; audio.tick();
 }
 function closeReturn() { $('#ret').hidden = true; }
+// 리턴기에 올라오는 공 = 가방(이 경기에서 쓸 수 있는 공). 볼러 코드(BOWLER rackFill)가 불러요
+function rackBag() { if (!session) return [curBall]; fixBag(); const b = session.trial ? [session.trial] : session.lockBalls ? session.lockBalls.filter(ownsBall) : bagArr().filter(canUseBall); return b.length ? b : [curBall]; }
+function renderRackPick(ids) {
+  $('#rkList').innerHTML = ids.map(b => { const B = BALLS[b], sp = SPIN_RANGE[B.type]; return `<button class="rpkcard ${b === curBall ? 'on' : ''}" data-b="${b}" aria-label="${B.name} 집기">${ballIcon(b)}<b>${B.name}</b><em>${B.cover}<br>${sp.fixed ? '직구 고정' : `RPM ${sp.r[0]}~${sp.r[1]}`}</em>${b === curBall ? '<u>방금 던진 공</u>' : ''}</button>`; }).join('');
+}
+$('#rkList').addEventListener('click', e => {
+  const b = e.target.closest('[data-b]'); if (!b || mode !== 'aim' || !BOWLER.choosing) return;
+  const id = b.dataset.b; audio.grab(); haptic(15);
+  curBall = id; updateHud(); drawMasking(); BOWLER.choose(id); $('#rackPick').hidden = true;
+});
+function returnOrRepick() { if (mode === 'aim' && !swing && rackBag().length > 1 && BOWLER.repick()) { audio.tick(); return; } openReturn(); }
 $('#retView').addEventListener('click', e => {
   const b = e.target.closest('[data-b]'); if (!b || mode !== 'aim') return;
   const id = b.dataset.b;
@@ -6330,8 +6423,8 @@ $('#retView').addEventListener('click', e => {
 });
 $('#retClose').addEventListener('click', () => { audio.tick(); closeReturn(); });
 $('#ret').addEventListener('click', e => { if (e.target.id === 'ret') closeReturn(); });
-$('#retBtn').addEventListener('click', openReturn);
-$('#ballChip').addEventListener('click', openReturn);
+$('#retBtn').addEventListener('click', returnOrRepick);
+$('#ballChip').addEventListener('click', returnOrRepick);
 
 /* ================= 투구 스타일 고르기 ================= */
 function renderStylePick() {
@@ -8090,6 +8183,7 @@ function frame(now) {
   if (fab.hidden !== fabOff) fab.hidden = fabOff;
   const spOn = mode === 'aim' && !BOWLER.busy && !!session && OVERLAYS.every(o => $(o).hidden) && $('#ret').hidden, spEl = $('#spinPanel');   // 공을 집는 동안엔 리턴기를 가리지 않게 숨겨요
   if (spEl.hidden === spOn) { spEl.hidden = !spOn; if (spOn) syncSpinUI(); }
+  { const rc = mode === 'aim' ? BOWLER.choosing : null, rp = $('#rackPick'); if (!!rc === rp.hidden) { rp.hidden = !rc; if (rc) renderRackPick(rc); } }
   try { BOWLER.update(rdt); } catch (e) { if (!window.__bwErr) { window.__bwErr = 1; console.error('bowler', e); } }
   const hand = mode === 'aim' || (mode === 'spectate' && specAim) ? handPos() : null;
   syncBall(hand);

@@ -183,7 +183,7 @@ rep('#ret[hidden]{display:none}\n', '#ret[hidden]{display:none}\n'
     '#hookTrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity .55s}\n'
     '#hookTrail.fade{opacity:0}\n'
     '#hookTrail path{fill:none;stroke:#ffd25a;stroke-width:calc(5px*var(--u));stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 calc(4px*var(--u)) rgba(255,154,31,.85))}\n'
-    '#spinPanel{pointer-events:none}\n')
+    '#spinPanel{display:none!important}\n')   # 2026-12-03 2차 대표님 「슬라이더 표시 완전히 숨겨」
 rep("function gestureParams(s, preview) {\n", r"""/* 훅 그리기: 공을 당긴 맨 아래 → 놓는 점 → 놓은 뒤 잠깐(HOOK_MS) 더 그린 선까지 한 획
    · 안쪽(오른손이면 왼쪽)으로 꺾인 각도 = 훅(축 회전) · 바깥으로 부풀었다 끝에서 안쪽으로 채는 힘 = RPM
    · 곧게 그리거나 반대로 휘면 그 공의 가장 작은 회전(플라스틱은 늘 직구) */
@@ -269,5 +269,42 @@ rep("    rig.frozen = null;\n  } else if (mode === 'roll') {",
     "    const pk = mode === 'aim' ? BOWLER.pan : 0;   // 리턴기에서 공을 집는 동안 카메라를 왼쪽 리턴기 쪽으로\n    if (pk > 0) { pos = T3(cx + side - 20 * pk, -CAM_BACK + 25 * pk, CAM_H); look.x -= 85 * pk; k = 6; }\n    rig.frozen = null;\n  } else if (mode === 'roll') {")
 rep("  const spOn = mode === 'aim' && !!session && OVERLAYS.every(o => $(o).hidden) && $('#ret').hidden, spEl = $('#spinPanel');",
     "  const spOn = mode === 'aim' && !BOWLER.busy && !!session && OVERLAYS.every(o => $(o).hidden) && $('#ret').hidden, spEl = $('#spinPanel');   // 공을 집는 동안엔 리턴기를 가리지 않게 숨겨요")
+# 14) 리턴기 공 고르기(2026-12-03 2차 대표님 「공 올라오고 공 고를 때 공 고르는 UI · 리턴기에 보유 공 모두 · 고른 공을 들고 준비」)
+#   볼러가 리턴기 앞에 서면(BOWLER.choosing) 아래쪽에 받침 공 카드를 띄워요. 고르면 curBall을 바꾸고 볼러가 그 칸의 공을 집어요
+#   「볼 교체」 버튼·공 칩은 볼러가 리턴기로 다시 걸어가 고르기부터(가방에 공이 하나면 예전 리턴기 창)
+rep('<canvas id="cv" aria-label="볼링 레인 화면"></canvas>\n',
+    '<canvas id="cv" aria-label="볼링 레인 화면"></canvas>\n    <div id="rackPick" hidden role="group" aria-label="리턴기에서 공 고르기"><div class="rpkhead"><b>공 고르기</b><span>리턴기에 올라온 공을 눌러 집어요</span></div><div class="rpklist" id="rkList"></div></div>\n')
+rep('#ret[hidden]{display:none}\n', '#ret[hidden]{display:none}\n'
+    '#rackPick{position:absolute;left:50%;top:calc(76px*var(--u));transform:translateX(-50%);z-index:30;box-sizing:border-box;width:calc(100% - 20px*var(--u));max-width:calc(420px*var(--u));padding:calc(9px*var(--u)) calc(10px*var(--u)) calc(10px*var(--u));background:rgba(22,15,36,.9);border:1px solid rgba(255,154,31,.55);border-radius:calc(18px*var(--u));box-shadow:0 calc(6px*var(--u)) calc(18px*var(--u)) rgba(0,0,0,.45);animation:rpkIn .22s ease-out}\n'
+    '#rackPick[hidden]{display:none}\n'
+    '@keyframes rpkIn{from{opacity:0;transform:translate(-50%,calc(14px*var(--u)))}to{opacity:1;transform:translate(-50%,0)}}\n'
+    '.rpkhead{display:flex;align-items:baseline;gap:calc(8px*var(--u));margin:0 calc(2px*var(--u)) calc(7px*var(--u))}\n'
+    '.rpkhead b{font-family:var(--font-display);font-weight:400;font-size:calc(17px*var(--u));color:var(--ink)}\n'
+    '.rpkhead span{font-size:calc(11px*var(--u));font-weight:700;color:var(--muted)}\n'
+    '.rpklist{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(6px*var(--u))}\n'
+    '.rpkcard{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:calc(2px*var(--u));padding:calc(7px*var(--u)) calc(4px*var(--u)) calc(6px*var(--u));border:1px solid var(--line,rgba(255,255,255,.14));border-radius:calc(13px*var(--u));background:rgba(255,255,255,.04);cursor:pointer;text-align:center;transition:transform .15s,background .15s}\n'
+    '.rpkcard:active{transform:scale(.95)}\n'
+    '.rpkcard:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}\n'
+    '.rpkcard.on{border-color:#ff9a1f;background:#2b1446;box-shadow:inset 0 0 0 1px #ff9a1f}\n'
+    '.rpkcard .bimg,.rpkcard > i{width:calc(42px*var(--u));height:calc(42px*var(--u));border-radius:50%}\n'
+    '.rpkcard b{font-size:calc(12px*var(--u));font-weight:800;color:var(--ink);line-height:1.15}\n'
+    '.rpkcard em{font-style:normal;font-size:calc(9.5px*var(--u));font-weight:700;color:var(--muted);line-height:1.2}\n'
+    '.rpkcard u{text-decoration:none;font-size:calc(9px*var(--u));font-weight:800;color:#ff9a1f}\n')
+rep("function closeReturn() { $('#ret').hidden = true; }\n", r"""function closeReturn() { $('#ret').hidden = true; }
+// 리턴기에 올라오는 공 = 가방(이 경기에서 쓸 수 있는 공). 볼러 코드(BOWLER rackFill)가 불러요
+function rackBag() { if (!session) return [curBall]; fixBag(); const b = session.trial ? [session.trial] : session.lockBalls ? session.lockBalls.filter(ownsBall) : bagArr().filter(canUseBall); return b.length ? b : [curBall]; }
+function renderRackPick(ids) {
+  $('#rkList').innerHTML = ids.map(b => { const B = BALLS[b], sp = SPIN_RANGE[B.type]; return `<button class="rpkcard ${b === curBall ? 'on' : ''}" data-b="${b}" aria-label="${B.name} 집기">${ballIcon(b)}<b>${B.name}</b><em>${B.cover}<br>${sp.fixed ? '직구 고정' : `RPM ${sp.r[0]}~${sp.r[1]}`}</em>${b === curBall ? '<u>방금 던진 공</u>' : ''}</button>`; }).join('');
+}
+$('#rkList').addEventListener('click', e => {
+  const b = e.target.closest('[data-b]'); if (!b || mode !== 'aim' || !BOWLER.choosing) return;
+  const id = b.dataset.b; audio.grab(); haptic(15);
+  curBall = id; updateHud(); drawMasking(); BOWLER.choose(id); $('#rackPick').hidden = true;
+});
+function returnOrRepick() { if (mode === 'aim' && !swing && rackBag().length > 1 && BOWLER.repick()) { audio.tick(); return; } openReturn(); }
+""")
+rep("$('#retBtn').addEventListener('click', openReturn);\n$('#ballChip').addEventListener('click', openReturn);", "$('#retBtn').addEventListener('click', returnOrRepick);\n$('#ballChip').addEventListener('click', returnOrRepick);")
+rep("  if (spEl.hidden === spOn) { spEl.hidden = !spOn; if (spOn) syncSpinUI(); }\n",
+    "  if (spEl.hidden === spOn) { spEl.hidden = !spOn; if (spOn) syncSpinUI(); }\n  { const rc = mode === 'aim' ? BOWLER.choosing : null, rp = $('#rackPick'); if (!!rc === rp.hidden) { rp.hidden = !rc; if (rc) renderRackPick(rc); } }\n")
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
