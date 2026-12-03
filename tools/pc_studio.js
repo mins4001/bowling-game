@@ -8,9 +8,10 @@ module.exports = async (p, out) => {
   const styles = (process.env.STS || 'classic,cranker,twohand,thumbless').split(',');
   const keys = [['address', null], ['push', { phase: 'back', cur: 0.3, depth: 0.3 }], ['down', { phase: 'back', cur: 0.62, depth: 0.62 }], ['top', { phase: 'back', cur: 1, depth: 1 }],
     ['drive', { phase: 'fwd', cur: 0.45, depth: 1 }], ['release', { phase: 'fwd', cur: 0, depth: 1 }], ['follow', 0.38], ['finish', 1.3]];
+  if (process.env.KJ) keys.splice(0, keys.length, ...JSON.parse(process.env.KJ));   // 자세 목록 직접 지정: [[이름, swing 또는 던진 뒤 시간]]
   if (process.env.KEYS) { const ks = process.env.KEYS.split(','); for (let i = keys.length - 1; i >= 0; i--) if (!ks.includes(keys[i][0])) keys.splice(i, 1); }
   const W = +(process.env.CW || 240), H = +(process.env.CH || 300);
-  await p.evaluate((d, v, ov) => { window.__D = d; window.__V = v; window.__OV = ov; }, process.env.D || 260, process.env.V ? process.env.V.split(',') : null, process.env.OV ? JSON.parse(process.env.OV) : null);
+  await p.evaluate((d, v, ov, c) => { window.__D = d; window.__V = v; window.__OV = ov; [window.__CX, window.__CY, window.__CZ] = c; }, process.env.D || 260, process.env.V ? process.env.V.split(',') : null, process.env.OV ? JSON.parse(process.env.OV) : null, [process.env.CX, process.env.CY, process.env.CZ]);
   const res = await p.evaluate(async (styles, keys, W, H) => {
     const G = window.__g, T = G.THREE, Bw = window.__pcBowler, R = G.renderer, sc = G.scene;
     const raf = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -48,7 +49,7 @@ module.exports = async (p, out) => {
         ball.visible = thrown; ball.position.set(rt.x + 6, 4.25, rt.z - 40 - (thrown ? v : 0) * 60);
         LH.getWorldPosition(_lh); info.push(`${st}.${k} LH-ball=${bp ? _lh.distanceTo(new T.Vector3(bp.x, bp.h + 4.25, -bp.y)).toFixed(1) : '-'} ball h=${bp ? bp.h.toFixed(1) : '-'} rel z=${bp ? (-bp.y - rt.z).toFixed(1) : '-'} x=${bp ? (bp.x - rt.x).toFixed(1) : '-'} 어깨높이차(R-L)=${(() => { const a = new T.Vector3(), b = new T.Vector3(); Bw.root.getObjectByName('R_Upperarm').getWorldPosition(a); Bw.root.getObjectByName('L_Upperarm').getWorldPosition(b); return (a.y - b.y).toFixed(1) + ' 어깨x R=' + (a.x - rt.x).toFixed(1) + ' L=' + (b.x - rt.x).toFixed(1); })()}`);
         for (let vi = 0; vi < views.length; vi++) {
-          const cx = rt.x, cz = rt.z - 6, D = +(window.__D || 260), Y = 34;
+          const cx = rt.x + (+(window.__CX || 0)), cz = rt.z - 6 + (+(window.__CZ || 0)), D = +(window.__D || 260), Y = +(window.__CY || 34);   // CX·CY·CZ = 카메라가 볼 곳 옮기기(손 가까이 찍기)
           const vw = views[vi][1];
           if (vw === 'front') cam.position.set(cx, Y, cz - D);
           else if (vw === 'side') cam.position.set(cx + D, Y, cz);
