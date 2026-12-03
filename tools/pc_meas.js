@@ -18,7 +18,7 @@ module.exports = async (p) => {
       const R = W('R_Upperarm'), L = W('L_Upperarm'), Hd = W('R_Thigh').add(W('L_Thigh')).multiplyScalar(0.5), M = R.clone().add(L).multiplyScalar(0.5);
       // 몸통 선분(골반 가운데→어깨 가운데)과 공 중심 거리
       const seg = new T.Line3(Hd, M), c = new T.Vector3(); seg.closestPointToPoint(bc, true, c);
-      out.push(`${t.n}: 어깨차=${(R.y - L.y).toFixed(1)} 어깨x R=${(R.x - rt.x).toFixed(1)} L=${(L.x - rt.x).toFixed(1)} 어깨가운데x=${(M.x - rt.x).toFixed(1)} 공x=${(bc.x - rt.x).toFixed(1)} 공h=${bp.h.toFixed(1)} 몸통-공=${c.distanceTo(bc).toFixed(1)} 발x R=${(W('R_Foot').x - rt.x).toFixed(1)} L=${(W('L_Foot').x - rt.x).toFixed(1)} 골반x=${(Hd.x - rt.x).toFixed(1)}`);
+      out.push(`${t.n}: 어깨차=${(R.y - L.y).toFixed(1)} 어깨x R=${(R.x - rt.x).toFixed(1)} L=${(L.x - rt.x).toFixed(1)} 어깨가운데x=${(M.x - rt.x).toFixed(1)} 공x=${(bc.x - rt.x).toFixed(1)} 공h=${bp.h.toFixed(1)} 몸통-공=${c.distanceTo(bc).toFixed(1)} 발x R=${(W('R_Foot').x - rt.x).toFixed(1)} L=${(W('L_Foot').x - rt.x).toFixed(1)} 골반x=${(Hd.x - rt.x).toFixed(1)} 팔꿈치x=${(W('R_Forearm').x - rt.x).toFixed(1)} 손x=${(W('R_Hand').x - rt.x).toFixed(1)} 왼손-공=${W('L_Hand').distanceTo(bc).toFixed(1)}`);
     }
     return out;
   }, trials);
