@@ -3779,11 +3779,11 @@ const BOWLER = (() => {
   // 포워드 스윙 u 0.4~0.75에 손목을 뒤로 젖힘(wrR -, 공이 손 뒤로 처짐: -1.3이면 공이 6.8인치 뒤) → u 0.75~1에 점점 빠르게(1-t²) 앞으로 채며 릴리스 자세로.
   // u=1이면 덧입힌 값이 0이라 릴리스 자세·공 위치는 그대로. 놓은 뒤 0.22초는 손목이 앞으로 조금 더 따라 나감(시간 기준이라 손가락을 빨리 밀어도 보임).
   // (wrR + = 앞으로 감기(컵), - = 뒤로 젖힘. 전 버전은 반대로 컵 → 풀기라 「너무 약해서 티가 안 남」, 놓은 뒤 팔꿈치 튕김도 「아니」로 뺌)
-  const FLICK = { wr: -1.6, u0: 0.4, u1: 0.75, s0: 0.75, after: 0.22, wrA: 1.1 };
+  const FLICK = { wr: -1.6, el: 0.5, u0: 0.4, u1: 0.75, s0: 0.75, after: 0.22, wrA: 1.1 };   // el = 젖힐 때 팔꿈치도 살짝 굽혔다가 채면서 같이 폄(2026-12-04 「팔꿈치도 살짝 굽혔다 펴지게」)
   function flickFwd(p, u) {
     const s = clamp((u - FLICK.s0) / (1 - FLICK.s0), 0, 1);
     const h = ease(clamp((u - FLICK.u0) / (FLICK.u1 - FLICK.u0), 0, 1)) * (1 - s * s);
-    p.wrR += (FLICK.wr - p.wrR) * h;
+    p.wrR += (FLICK.wr - p.wrR) * h; p.elR += FLICK.el * h;
   }
   function flickAfter(p, t) { if (t < FLICK.after) p.wrR += FLICK.wrA * Math.sin(Math.PI * t / FLICK.after); }
   function backPose(PS, w) {
