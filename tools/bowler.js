@@ -210,10 +210,13 @@ const BOWLER = (() => {
   // 상자는 면 법선으로 부풀리면 모서리가 벌어져서, 뒷면 상자를 두께만큼 크게 겹쳐요. 둥근 것(후드·레일)은 공과 같은 makeOutline
   const INKB = new THREE.MeshBasicMaterial({ color: 0x1b1026, side: THREE.BackSide });
   function olBox(m, w, h, d) { const o = new THREE.Mesh(m.geometry, INKB); o.scale.set((w + 2 * OUT) / w, (h + 2 * OUT) / h, (d + 2 * OUT) / d); o.name = 'outline'; o.castShadow = false; m.add(o); return o; }
+  // 두 레인(2026-12-03 대표님 「실제로 레인 2개를 사용하도록, 리턴기를 중앙에 두고」): 리턴기는 짝 레인 사이 한가운데(PAIR_D/2).
+  // 지금 치는 레인은 늘 x=0이라, 짝수 레인(오른쪽)이면 리턴기가 왼쪽(side -1), 홀수 레인(왼쪽)이면 오른쪽(+1). 줍기 동작은 side로 좌우를 뒤집어요
+  const retX = s => s * PAIR_D / 2;
   function mkReturn() {
     const g = new THREE.Group(); g.name = 'ballReturn';
     const olR = makeOutline(OUT);
-    const RX = -(lane.half + GUT + 10), zH = 30, zS = 76, RAIL = 23, GAP = 3.2, cy = RAIL + Math.sqrt(BALL_R * BALL_R - GAP * GAP);
+    const RX = 0, zH = 30, zS = 76, RAIL = 23, GAP = 3.2, cy = RAIL + Math.sqrt(BALL_R * BALL_R - GAP * GAP);
     const add = (geo, col, x, y, z) => { const m = new THREE.Mesh(geo, TM({ color: col })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
     const z0 = zH - 8, z1 = zS + 8;
     olBox(add(new THREE.BoxGeometry(16, 20, z1 - z0), 0x2b2440, RX, 10, (z0 + z1) / 2), 16, 20, z1 - z0);                 // 몸통
@@ -223,8 +226,18 @@ const BOWLER = (() => {
     for (const s of [-1, 1]) { const r = add(new THREE.CylinderGeometry(0.7, 0.7, zS + 6 - (zH + 8), 10), 0xd8d8e2, RX + s * GAP, RAIL, (zH + 8 + zS + 6) / 2); r.rotation.x = Math.PI / 2; addOutline(r, olR); }   // 레일
     olBox(add(new THREE.BoxGeometry(9, 3, 1.6), 0x15141c, RX, RAIL + 1, zS + 6.5), 9, 3, 1.6);                      // 끝 받침
     scene.add(g);
-    RET = { RX, zH, zS, cy };
+    RET = { RX: retX(-1), side: -1, zH, zS, cy, g };
+    g.position.x = RET.RX;
     mkTowel();
+  }
+  // 리턴기 쪽 바꾸기(레인이 바뀔 때). shift: 세상을 옆으로 옮긴 만큼(리그에서 옆 레인으로 옮기면 볼러도 그만큼 옮겨 제자리에 보이게), cross: 다음 줍기에서 옆 레인에서 걸어와요
+  function setSide(s, shift, cross) {
+    if (!RET) return;
+    s = s > 0 ? 1 : -1;
+    RET.side = s; RET.RX = retX(s); RET.g.position.x = RET.RX;
+    if (TWL.rest) { TWL.rest.position.x = RET.RX; TWL.rest.scale.x = -s; }   // 수건은 볼러 쪽 가장자리에
+    if (shift) { root.position.x += shift; if (B.rel) B.rel.x += shift; B.x = (B.x || 0) + shift; }
+    B.cross = !!cross;
   }
   /* ---- 볼 타월(2026-12-03 대표님 「볼 집기 전에 볼 타올로 볼 닦는 모션」) ----
      리턴기 볼러 쪽 가장자리에 걸쳐 둔 수건(rest)을 오른손으로 집어, 고른 공을 문질러 닦고, 그 자리 가장자리에 내려놓아요.
@@ -243,7 +256,7 @@ const BOWLER = (() => {
     TWL.rest = g; TWL.cap = cap; TWL.z = slotZ(0) + 2;
     g.position.set(R.RX, 0, TWL.z);
   }
-  const towelGrip = (z, out) => out.set(RET.RX + 7.6, 22.4, z);   // 수건을 집고 내려놓는 손목 자리
+  const towelGrip = (z, out) => out.set(RET.RX - RET.side * 7.6, 22.4, z);   // 수건을 집고 내려놓는 손목 자리(볼러 쪽 가장자리)
   // 받침 칸: 0 = 볼러 쪽 끝, 하나에 공 지름만큼 후드 쪽으로
   const slotZ = i => RET.zS - i * (BALL_R * 2 + 0.3);
   // 공 중심(월드): 후드 속에서 올라와(0~0.45초) 레일을 타고 칸(zEnd)까지 굴러와(~1.3초) 살짝 튕겨요
@@ -261,7 +274,7 @@ const BOWLER = (() => {
   // 고수 방식(2026-12-03 대표님 「볼링공 닦는 모션을 고수 모션 참고해서」, 참고 영상 「볼링공 닦는 유형 -고수-」: 한 손으로 가볍게 공을 들고 공중에서 닦는다)
   // tw 수건 집기 → tgo 수건 쥔 채 고른 공 앞으로 → grab 두 손으로 공 양옆 감싸기 → up 가슴 앞으로 들어 올리기
   // → wipe 왼손으로 공을 공중에 받치고 돌려 가며 오른손 수건으로 닦기 끝 → drop 수건을 리턴기에 내려놓기 → give 공을 오른손으로 넘겨 들기 → walk 서는 곳 → end 어드레스
-  const YAW_RET = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 보는 방향
+  const yawRet = () => -RET.side * Math.PI / 2;   // 리턴기 옆에 서서 리턴기를 보는 방향(왼쪽 리턴기 = π/2, -x를 봐요)
   const TK = { tw: 0.55, tgo: 0.95, grab: 1.25, up: 1.85, wipe: 3.0, drop: 3.45, give: 3.8, walk: 4.9, end: 5.3 }, COME = 1.5, BLEND = 0.45, WIPE_T = 0.42;
   const TOWEL = P({ lean: 0.42, head: -0.2, shR: 0.7, abR: 0.1, elR: 0.5, shL: 0.15, abL: 0.12, elL: 0.45, hipR: 0.35, kneeR: 0.6, hipL: 0.35, kneeL: 0.6 });
   const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
@@ -306,22 +319,52 @@ const BOWLER = (() => {
     // 지금 방향을 리턴기 쪽(YAW_RET)에서 가장 가까운 같은 각도로 바꿔 짧은 쪽으로 돌아요. 만세는 리턴기 반대쪽(시계 방향)으로 돌아서
     // 리턴기로 갈 때 같은 방향으로 이어 돌아요(2026-12-03 「세레모니하고 리턴기로 돌아갈 때 반대로 돌아가지 않고 바로」)
     // 만세 중(덜 돌았어도)이면 시계 방향(각도가 줄어드는 쪽)으로만 이어 돌아요
-    const T2 = Math.PI * 2, dy = root.rotation.y - YAW_RET, yaw0 = YAW_RET + (B.react === 'cheer' ? ((dy % T2) + T2) % T2 : dy - T2 * Math.round(dy / T2));
-    B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0, from: B.last ? Object.assign({}, B.last) : null, id: null };
+    // 리턴기가 오른쪽(side +1)이면 모두 거울: 만세는 반시계로 돌았고 같은 방향(각도가 커지는 쪽)으로 이어 돌아요
+    const T2 = Math.PI * 2, YR = yawRet(), sg = -RET.side, dy = root.rotation.y - YR, yaw0 = YR + (B.react === 'cheer' ? sg * ((((sg * dy) % T2) + T2) % T2) : dy - T2 * Math.round(dy / T2));
+    const k = B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0, from: B.last ? Object.assign({}, B.last) : null, id: null, T: COME };
+    // 리그에서 옆 레인으로 옮겨 오면: 리턴기 앞(파울 선 쪽)을 가로질러 돌아와요. 몸은 걷는 쪽을 보다가 마지막에 리턴기 쪽으로
+    if (B.cross) {
+      B.cross = false;
+      const s = RET.side, px = RET.RX - s * 17, pz = pickZ();
+      k.way = [[k.x0, k.z0], [RET.RX + s * 18, 5], [RET.RX - s * 18, 5], [px, pz]];
+      k.segs = []; let L = 0;
+      for (let i = 1; i < k.way.length; i++) { const a = k.way[i - 1], b = k.way[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); k.segs.push(l); L += l; }
+      k.L = L; k.T = Math.max(COME, L / 46); k.yc = root.rotation.y; k.lt = 0;
+    }
   }
+  const pickZ = () => (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1;   // 받침 앞에 서는 자리(z)
+  const angNear = (a, ref) => a - Math.PI * 2 * Math.round((a - ref) / (Math.PI * 2));
+  // 꺾인 길(way) 위 거리 d의 자리 → out[x, z, 진행 방향 yaw]
+  function wayAt(k, d, out) {
+    for (let i = 0; i < k.segs.length; i++) {
+      const l = k.segs[i];
+      if (d <= l || i === k.segs.length - 1) { const a = k.way[i], b = k.way[i + 1], u = l > 0 ? clamp(d / l, 0, 1) : 1; out[0] = a[0] + (b[0] - a[0]) * u; out[1] = a[1] + (b[1] - a[1]) * u; out[2] = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])); return out; }
+      d -= l;
+    }
+    return out;
+  }
+  const _wa = [0, 0, 0];
   function pickNext() {
     const k = B.pick;
-    if (k.st === 'come') { k.st = RACK.ids.length > 1 ? 'choose' : 'take'; if (k.st === 'take') k.id = curBall; }
+    if (k.st === 'come') { k.st = RACK.ids.length > 1 ? 'choose' : 'take'; if (k.st === 'take') k.id = curBall; k.way = null; }
     else if (k.st === 'choose') k.st = 'take';
     k.t = 0; k.xs = root.position.x; k.zs = root.position.z;
   }
   // 줍는 동안의 자세·위치 → { pose, x, z }
   function pickPose(PS, xA, zA) {
-    const k = B.pick, R = RET, px = R.RX + 17, YAW = YAW_RET;
+    const k = B.pick, R = RET, px = R.RX - R.side * 17, YAW = yawRet();
     const carry = Object.assign({}, PS.address), t = k.t;
     let pose, x, z, yaw = YAW;
-    if (k.st === 'come') {
-      const pz = (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1, e = ease(clamp(t / COME, 0, 1)), d = Math.hypot(px - k.x0, pz - k.z0) * e;
+    if (k.st === 'come' && k.way) {   // 옆 레인에서 리턴기 앞을 돌아와요
+      const e = ease(clamp(t / k.T, 0, 1)), d = k.L * e;
+      wayAt(k, d, _wa); x = _wa[0]; z = _wa[1];
+      const dt = Math.max(0, t - k.lt); k.lt = t;
+      const hd = angNear(_wa[2], k.yc); k.yc += (hd - k.yc) * Math.min(1, dt * 7);   // 걷는 쪽으로 부드럽게 돌아요
+      yaw = k.yc + (angNear(YAW, k.yc) - k.yc) * ease(clamp((e - 0.72) / 0.28, 0, 1));   // 마지막에 리턴기 쪽으로
+      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.05)) * clamp(d / 6, 0, 1));
+      if (k.from) pose = mix(k.from, pose, ease(clamp(t / BLEND, 0, 1)));
+    } else if (k.st === 'come') {
+      const pz = pickZ(), e = ease(clamp(t / COME, 0, 1)), d = Math.hypot(px - k.x0, pz - k.z0) * e;
       x = k.x0 + (px - k.x0) * e; z = k.z0 + (pz - k.z0) * e;
       pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.1)) * clamp(d / 6, 0, 1));
       yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp(e / 0.75, 0, 1));   // 걷기 시작과 함께 바로 리턴기 쪽으로 돌아요
@@ -724,7 +767,7 @@ const BOWLER = (() => {
       if (B.phase === 'idle') { pose = mix(IDLE, P({ lean: breathe }), 0.5); pose.lean += breathe; z = zSt; }
       else if (B.pick) {
         const k = B.pick; k.t += rdt;
-        if (k.st === 'come' && k.t >= COME) pickNext();
+        if (k.st === 'come' && k.t >= (k.T || COME)) pickNext();
         else if (k.st === 'choose' && k.id) pickNext();
         const r = pickPose(PS, x, zSt); pose = r.pose; x = r.x; z = r.z;
       }
@@ -763,7 +806,7 @@ const BOWLER = (() => {
         B.reactT += rdt;
         const rp = reactPose(B.react, B.reactT), k = ease(clamp(B.reactT / 0.35, 0, 1));
         pose = mix(pose, rp, k);
-        if (B.react === 'cheer') pose.yaw = -Math.PI * k;   // 리턴기(왼쪽) 반대로 돌아 뒤를 봐요(왼손·오른손 같은 방향: 회전은 거울 뒤에 적용)
+        if (B.react === 'cheer') pose.yaw = (RET ? RET.side : -1) * Math.PI * k;   // 리턴기 반대로 돌아 뒤를 봐요(왼손·오른손 같은 방향: 회전은 거울 뒤에 적용)
       }
       B.last = pose;
     }
@@ -821,6 +864,11 @@ const BOWLER = (() => {
     get busy() { return !!B.pick; },
     // 줍는 동안 카메라를 리턴기 쪽으로 돌리는 정도(0~1): 들고 일어설 때까지 1, 서는 곳으로 걸어가며 0으로
     get pan() { const k = B.pick; if (!k) return 0; return k.st === 'come' ? ease(clamp(k.t / 0.7, 0, 1)) : k.st === 'choose' || k.t < TK.give ? 1 : 1 - ease(clamp((k.t - TK.give) / (TK.walk - TK.give), 0, 1)); },
+    // 리턴기 쪽(-1 왼쪽, +1 오른쪽)과 레인 바꾸기(게임 placeLanes가 불러요)
+    get retSide() { return RET ? RET.side : -1; },
+    setSide,
+    // 옆 레인에서 걸어오는 동안 카메라가 볼러를 따라가게: 볼러가 서게 될 자리에서 아직 떨어진 거리(x)
+    get camX() { const k = B.pick; return k && k.way && RET ? root.position.x - (RET.RX - RET.side * 17) : 0; },
     // 고르기 UI를 띄울 때: 받침 공 목록(게임 공 = curBall)
     get choosing() { return B.pick && B.pick.st === 'choose' ? RACK.ids.slice() : null; },
     // 고르기: 공 id(게임이 curBall을 이미 바꾼 뒤) → 그 칸으로 가서 집어요

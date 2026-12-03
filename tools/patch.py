@@ -554,5 +554,63 @@ rep("if (p.perfect) { const f = $('#flash');",
 rep("${L.perfect ? ' · PERFECT' : ''}` : '';",
     "${L.perfect ? ' · PERFECT' : ''}${L.thumb ? ' · ' + THUMB_TXT[L.thumb] : ''}` : '';")
 
+# 18) 두 레인(2026-12-03 대표님 「실제로 레인 2개를 사용하도록 해줘. 리턴기를 중앙에 두고」)
+#   치는 레인은 물리 계산 때문에 늘 x=0. 짝 레인은 리턴기 건너편 PAIR_D(70인치) 옆에 거터·덮개·킥백·데크·핀까지 갖춰 세워요.
+#   짝은 홀수(왼쪽)·짝수(오른쪽): 홀수 레인이면 리턴기·짝 레인이 오른쪽, 짝수(또는 번호 없는 온라인·토너먼트)면 왼쪽.
+#   리그에서 옆 레인으로 옮기면 세상을 PAIR_D만큼 옮기고(볼러·카메라도 같이 옮겨 화면이 튀지 않게) 볼러가 리턴기 앞을 돌아 걸어가요
+rep("const PIN_R = 2.39, PIN_H = 15, BALL_R = 4.25, GUT = 9.25, BASE_LW = 41.5, SPACING = 12;\n",
+    "const PIN_R = 2.39, PIN_H = 15, BALL_R = 4.25, GUT = 9.25, BASE_LW = 41.5, SPACING = 12;\n"
+    "const PAIR_D = BASE_LW + GUT * 2 + 10;   // 이웃 레인 가운데 사이 거리(덮개 10인치를 함께 써요). 리턴기는 그 한가운데\n")
+rep("let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {};\n",
+    "let oilMapMesh = null, oilMapTex = null, oilMapOn = false, pinMeshes = {}, LANES3 = [];\n")
+rep("  deck.rotation.x = -Math.PI / 2; deck.position.set(0, 0.06, -(LANE_MAIN_END + deckLen / 2)); deck.receiveShadow = true; stageGroup.add(deck);\n",
+    "  const kit = new THREE.Group(); kit.name = 'laneKit'; stageGroup.add(kit);   // 레인 한 개의 틀(어프로치·거터·덮개·킥백·데크·핏·마스킹): 짝 레인·옆 레인은 이걸 복제해요\n"
+    "  deck.rotation.x = -Math.PI / 2; deck.position.set(0, 0.06, -(LANE_MAIN_END + deckLen / 2)); deck.receiveShadow = true; kit.add(deck);\n")
+rep("  const apMat = TM({ color: 0xd9a46a }), apW = half + GUT * 2 + 10;   // 어프로치 바닥: 레인 옆 → 옆 레인 시작까지\n",
+    "  const apMat = TM({ color: 0xd9a46a }), apW = PAIR_D / 2;   // 어프로치 바닥: 레인 옆 → 옆 레인과의 한가운데(리턴기 자리)까지\n")
+rep("ap.receiveShadow = true; stageGroup.add(ap);\n", "ap.receiveShadow = true; kit.add(ap);\n")
+rep("gut.receiveShadow = true; stageGroup.add(gut);\n", "gut.receiveShadow = true; kit.add(gut);\n")
+rep("    cap.position.set(side * (half + GUT + 5), 1.5, -(lenG / 2)); stageGroup.add(cap);\n", "    cap.position.set(side * (half + GUT + 5), 1.5, -(lenG / 2)); kit.add(cap);\n")
+rep("kb.receiveShadow = true; stageGroup.add(kb);\n", "kb.receiveShadow = true; kit.add(kb);\n")
+rep("""    const nx = side * (half + GUT * 2 + 10 + BASE_LW / 2);
+    const nl = new THREE.Mesh(new THREE.PlaneGeometry(BASE_LW, len), sideMat);
+    nl.rotation.x = -Math.PI / 2; nl.position.set(nx, 0, -(LANE_Y0 + len / 2)); stageGroup.add(nl);
+    for (let r = 0; r < 4; r++) for (let c = 0; c <= r; c++) { const pm = new THREE.Mesh(pinGeo, pinMats.normal); addOutline(pm, outlineMat); pm.position.set(nx + (c - r / 2) * 12, 0, -(LANE_LEN + r * 10.4)); stageGroup.add(pm); }
+""", "")
+rep("  pit.position.set(0, 17, -(YB + 2)); stageGroup.add(pit);\n", "  pit.position.set(0, 17, -(YB + 2)); kit.add(pit);\n")
+rep("  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); stageGroup.add(maskMesh);\n", "  maskMesh.position.set(0, 42 + MH / 2, -(YB + 3)); maskMesh.name = 'mask'; kit.add(maskMesh);\n")
+rep("neon.position.set(0, 42 + MH + 3, -(YB + 2)); stageGroup.add(neon);\n",
+    "neon.position.set(0, 42 + MH + 3, -(YB + 2)); neon.name = 'neon'; kit.add(neon);\n"
+    "  // 짝 레인(리턴기 건너편)과 양옆 레인: 틀을 복제하고 레인 바닥·세워 둔 핀 10개를 얹어요. 마스킹·네온은 겹치는 곳이 깜빡이지 않게 조금씩 뒤로\n"
+    "  const pinsG = new THREE.Group();\n"
+    "  for (let i = 1; i <= 10; i++) { const [x, y] = PHYS.PIN_SPOTS[i], pm = new THREE.Mesh(pinGeo, pinMats.normal); pm.castShadow = true; addOutline(pm, outlineMat); pm.position.set(x, 0, -(LANE_LEN + y)); pinsG.add(pm); }\n"
+    "  LANES3 = [0, 1, 2].map(i => {\n"
+    "    const g = kit.clone(), sf = new THREE.Mesh(laneMesh.geometry, laneMat);\n"
+    "    sf.rotation.x = -Math.PI / 2; sf.position.copy(laneMesh.position); sf.scale.x = lane.w; sf.receiveShadow = true; sf.renderOrder = 1; g.add(sf, pinsG.clone());\n"
+    "    for (const o of g.children) if (o.name === 'mask' || o.name === 'neon') o.position.z -= 0.4 * (i + 1);\n"
+    "    stageGroup.add(g); return g;\n"
+    "  });\n"
+    "  placeLanes(BOWLER.retSide);\n")
+rep("function startRoll() {\n  freshSim(session.rack, session.oil);\n",
+    r"""// 짝 레인·옆 레인 자리: rs = 리턴기 쪽(-1 왼쪽, +1 오른쪽). 짝 레인은 리턴기 건너편, 나머지 둘은 반대편·짝 레인 너머
+function placeLanes(rs) { LANES3.forEach((g, i) => { g.position.x = [rs, -rs, 2 * rs][i] * PAIR_D; }); }
+let laneSideSess = null, laneSideNo = null;
+function syncLaneSide() {
+  const LN = laneNow(session), rs = LN ? (LN.no % 2 ? 1 : -1) : -1;   // 홀수 = 짝의 왼쪽 레인 → 리턴기가 오른쪽
+  // 같은 경기에서 레인이 바뀌면(리그): 옛 짝 레인이 새 치는 레인이 되도록 세상을 옮겨요. 볼러·카메라도 같은 만큼 옮겨 제자리에 보이고, 볼러는 리턴기 앞을 돌아 걸어와요
+  const moved = laneSideSess === session && LN && laneSideNo != null && LN.no !== laneSideNo && rs !== BOWLER.retSide;
+  const shift = moved ? -BOWLER.retSide * PAIR_D : 0;
+  if (shift && rig.pos) { rig.pos.p.x += shift; rig.look.p.x += shift; }
+  BOWLER.setSide(rs, shift, moved);
+  placeLanes(rs);
+  laneSideSess = session; laneSideNo = LN ? LN.no : null;
+}
+function startRoll() {
+  syncLaneSide();
+  freshSim(session.rack, session.oil);
+""")
+rep("    if (pk > 0) { pos = T3(cx + side - 20 * pk, -CAM_BACK + 25 * pk, CAM_H); look.x -= 85 * pk; k = 6; }\n",
+    "    if (pk > 0) { const rs = BOWLER.retSide, cw = BOWLER.camX; pos = T3(cx + side + (5 * rs - side) * pk + cw, -CAM_BACK + 25 * pk, CAM_H); look.x += rs * 85 * pk + cw; k = 6; }   // 리턴기 쪽으로(왼쪽·오른쪽 거울로 같은 구도, 옆 레인에서 걸어오면 볼러를 따라)\n")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
