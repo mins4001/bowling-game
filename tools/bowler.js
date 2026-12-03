@@ -197,7 +197,79 @@ const BOWLER = (() => {
     }
     root.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     scene.add(root);
+    try { mkReturn(); } catch (e) { RET = null; console.warn('bowler return', e); }   // 리턴기를 못 만들면 예전처럼 손에 든 채로 시작
     ready = true;
+  }
+
+  /* ---- 볼 리턴기 (2026-12-03 대표님 「볼 리턴기를 만들어 치기 전에 리턴기에 올라오는 공을 들고 자세를 잡도록」) ----
+     레인 왼쪽 덮개 뒤(어프로치 바닥 위)에 둬요. 후드(파울 선 쪽)에서 공이 올라와 레일을 타고 뒤쪽 받침까지 굴러오면
+     볼러가 걸어가 허리를 숙여 두 손으로 들고, 서는 곳으로 걸어가 어드레스 자세를 잡아요. 화면을 누르면 바로 어드레스로 건너뛰어요. */
+  let RET = null;
+  function mkReturn() {
+    const g = new THREE.Group(); g.name = 'ballReturn';
+    const RX = -(lane.half + GUT + 10), zH = 30, zS = 76, RAIL = 23, GAP = 3.2, cy = RAIL + Math.sqrt(BALL_R * BALL_R - GAP * GAP);
+    const add = (geo, col, x, y, z) => { const m = new THREE.Mesh(geo, TM({ color: col })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    const z0 = zH - 8, z1 = zS + 8;
+    add(new THREE.BoxGeometry(16, 20, z1 - z0), 0x2b2440, RX, 10, (z0 + z1) / 2);                 // 몸통
+    add(new THREE.BoxGeometry(16.6, 1.4, z1 - z0 + 0.6), 0xff9a1f, RX, 20.2, (z0 + z1) / 2);       // 윗단 띠
+    const hood = add(new THREE.SphereGeometry(12, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), 0x7b2fc9, RX, 20.9, zH); hood.scale.set(0.9, 1.25, 1.15);   // 후드
+    add(new THREE.CircleGeometry(5.6, 24), 0x0b0a10, RX, 26.4, zH + 12.7);                        // 공 나오는 구멍
+    for (const s of [-1, 1]) { const r = add(new THREE.CylinderGeometry(0.7, 0.7, zS + 6 - (zH + 8), 10), 0xd8d8e2, RX + s * GAP, RAIL, (zH + 8 + zS + 6) / 2); r.rotation.x = Math.PI / 2; }   // 레일
+    add(new THREE.BoxGeometry(9, 3, 1.6), 0x15141c, RX, RAIL + 1, zS + 6.5);                      // 끝 받침
+    scene.add(g);
+    RET = { RX, zH, zS, cy };
+  }
+  // 공 중심(월드): t초 — 후드 속에서 올라와(0~0.45) 레일을 타고 받침까지 굴러와(~1.3) 살짝 튕겨요
+  function retBall(t, out) {
+    const R = RET;
+    if (t < 0.45) { const k = ease(t / 0.45); return out.set(R.RX, 21 + (R.cy - 21) * k, R.zH + 14 * k); }
+    const k = easeOut(clamp((t - 0.45) / 0.85, 0, 1)), b = Math.sin(clamp((t - 1.3) / 0.25, 0, 1) * Math.PI) * 1.2;
+    return out.set(R.RX, R.cy, R.zH + 14 + (R.zS - R.zH - 14) * k - b);
+  }
+  // 줍기 순서(초): 리턴기 앞으로 걷기 → 숙여 손 뻗기 → 잡기 → 일어서기 → 서는 곳으로 걷기 → 어드레스
+  const PK = { walk1: 1.2, reach: 1.45, grab: 1.95, got: 2.2, up: 2.55, walk2: 3.55, end: 3.9 };
+  const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
+  const LOOKR = P({ lean: 0.1, head: -0.1, shR: 0.12, abR: 0.1, elR: 0.35, shL: 0.12, abL: 0.1, elL: 0.35, hipR: 0.03, kneeR: 0.06, hipL: 0.03, kneeL: 0.06 });
+  // 걷는 다리: 지나온 거리만큼 번갈아 앞뒤로(무릎은 뒤로 갈 때 굽혀요)
+  function walkLegs(p, d, amp) {
+    const ph = d * 0.36, s = Math.sin(ph) * amp;
+    p.hipR += 0.36 * s; p.hipL -= 0.36 * s;
+    p.kneeR += 0.42 * Math.max(0, -Math.cos(ph)) * amp; p.kneeL += 0.42 * Math.max(0, Math.cos(ph)) * amp;
+    return p;
+  }
+  const _pb = new V3(), _pa = new V3();
+  // 줍는 동안의 자세·위치. 돌려주는 값: { pose, x, z }
+  function pickPose(PS, xA, zA) {
+    const k = B.pick, t = k.t, R = RET, px = R.RX + 17, pz = R.zS + 1, YAW = Math.PI / 2;   // 리턴기 오른쪽에 서서 왼쪽(-x)을 봐요
+    const carry = Object.assign({}, PS.address);
+    let pose, x, z;
+    if (t < PK.walk1) {
+      const e = ease(t / PK.walk1), d = Math.hypot(px - k.x0, pz - k.z0) * e;
+      x = k.x0 + (px - k.x0) * e; z = k.z0 + (pz - k.z0) * e;
+      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * Math.min(1, e * 1.15)));
+      pose.yaw = k.yaw0 + (YAW - k.yaw0) * ease(clamp((e - 0.3) / 0.7, 0, 1));
+    } else {
+      x = px; z = pz;
+      if (t < PK.reach) pose = Object.assign({}, LOOKR);
+      else if (t < PK.grab) pose = mix(LOOKR, REACH, ease((t - PK.reach) / (PK.grab - PK.reach)));
+      else if (t < PK.got) pose = Object.assign({}, REACH);
+      else if (t < PK.up) pose = mix(REACH, carry, ease((t - PK.got) / (PK.up - PK.got)));
+      else if (t < PK.walk2) {
+        const e = ease((t - PK.up) / (PK.walk2 - PK.up)), d = Math.hypot(xA - px, zA - pz) * e;
+        x = px + (xA - px) * e; z = pz + (zA - pz) * e;
+        pose = walkLegs(Object.assign({}, carry), d, Math.sin(Math.PI * e));
+      } else { x = xA; z = zA; pose = carry; }
+      pose.yaw = t < PK.up ? YAW : YAW * (1 - ease(clamp((t - PK.up) / (PK.walk2 - PK.up) * 1.25, 0, 1)));
+    }
+    return { pose, x, z };
+  }
+  // 줍는 동안 공 위치(월드): 굴러오는 공 → 잡는 순간부터 손으로 옮겨 붙어요
+  function pickBall() {
+    const t = B.pick.t;
+    if (t >= PK.got) return null;
+    retBall(Math.min(t, PK.grab), _pb);
+    if (t > PK.grab) { anchor.getWorldPosition(_pa); _pb.lerp(_pa, ease((t - PK.grab) / (PK.got - PK.grab))); }
+    return _pb;
   }
 
   /* ---- 트리포 모델 입히기: 뼈대 회전을 모델 뼈로 옮겨요(볼러 기준 좌표에서 계산해 왼손 반전에도 그대로) ---- */
@@ -461,7 +533,13 @@ const BOWLER = (() => {
     const spect = mode === 'spectate';
     if (spect && specAim) { if (specAim.st != null) B.oppSt = normSt(specAim.st); if (specAim.hd) B.oppHand = isHand(specAim.hd); }
     const aimLike = mode === 'aim' || spect;
-    if (aimLike && B.phase !== 'aim' && !(B.dbg && B.dbg.thrown != null)) { B.phase = 'aim'; B.react = null; B.depthTop = 0; B.prTop = 0; }
+    if (aimLike && B.phase !== 'aim' && !(B.dbg && B.dbg.thrown != null)) {
+      // 내 차례가 시작되면 리턴기에서 공을 집어 들고 시작해요(관전·점검 중엔 바로 어드레스)
+      B.pick = mode === 'aim' && RET && !B.dbg ? { t: 0, x0: root.position.x, z0: root.position.z, yaw0: B.phase === 'idle' ? 0 : root.rotation.y % (Math.PI * 2) } : null;
+      if (B.pick && Math.abs(B.pick.yaw0) > Math.PI) B.pick.yaw0 -= Math.sign(B.pick.yaw0) * Math.PI * 2;
+      B.phase = 'aim'; B.react = null; B.depthTop = 0; B.prTop = 0;
+    }
+    if (B.pick && (B.phase !== 'aim' || mode !== 'aim' || B.dbg)) B.pick = null;
     else if (!aimLike && (mode === 'title' || mode === 'menu' || mode === 'boot') && B.phase !== 'idle') { B.phase = 'idle'; B.react = null; }
     const hand = B.phase === 'thrown' ? B.hand : B.dbg && B.dbg.hand ? isHand(B.dbg.hand) : spect ? (B.oppHand || 1) : isHand(settings.hand);   // 점검용 debug({hand})는 조준 단계에도 적용
     B.handNow = hand;
@@ -477,6 +555,10 @@ const BOWLER = (() => {
       x = bx - off.x; const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS;
       const breathe = Math.sin(B.t * 2.2) * 0.02;
       if (B.phase === 'idle') { pose = mix(IDLE, P({ lean: breathe }), 0.5); pose.lean += breathe; z = zSt; }
+      else if (B.pick) {
+        B.pick.t += rdt;
+        const r = pickPose(PS, x, zSt); pose = r.pose; x = r.x; z = r.z;
+      }
       else if (swing && swing.phase !== 'grab') {
         const s = swing;
         if (s.phase === 'back') {
@@ -524,7 +606,7 @@ const BOWLER = (() => {
     B.toeZ = Math.max(tz, FOUL_GAP);
     root.updateMatrixWorld(true);
     if (B.phase === 'aim') {
-      let w = 1;
+      let w = B.pick && B.pick.t < PK.grab ? 0 : 1;   // 공을 잡기 전엔 왼손은 자유
       if (swing && swing.phase !== 'grab') {
         if (st === 'twohand') w = swing.phase === 'back' ? 1 : clamp((1 - clamp(1 - swing.cur / (B.depthTop || 1), 0, 1)) / 0.3, 0, 1);
         else w = swing.phase === 'back' ? clamp(1 - swing.cur * 3.5, 0, 1) : 0;
@@ -551,6 +633,8 @@ const BOWLER = (() => {
     retarget();
     if (glb) glb.box.updateMatrixWorld(true);
     if (glbParts) try { glbParts.tick(performance.now()); } catch (e) { }
+    B.pickBall = B.pick ? pickBall() : null;
+    if (B.pick && B.pick.t >= PK.end) { B.pick = null; B.pickBall = null; }
   }
   return {
     init() {
@@ -560,7 +644,12 @@ const BOWLER = (() => {
     },
     update,
     // 손에 든 공의 위치(인치, 레인 좌표): handPos가 써요
-    ballPos() { if (!ready) return null; anchor.getWorldPosition(_w); return { x: _w.x, y: -_w.z, h: _w.y - BALL_R }; },
+    ballPos() { if (!ready) return null; const b = B.pickBall || anchor.getWorldPosition(_w); return { x: b.x, y: -b.z, h: b.y - BALL_R }; },
+    // 리턴기에서 공을 집는 중(이때 화면을 누르면 skip으로 바로 어드레스)
+    get busy() { return !!B.pick; },
+    // 줍는 동안 카메라를 리턴기 쪽으로 돌리는 정도(0~1): 들고 일어설 때까지 1, 서는 곳으로 걸어가며 0으로
+    get pan() { const k = B.pick; if (!k) return 0; return k.t < PK.up ? ease(clamp(k.t / 0.6, 0, 1)) : 1 - ease(clamp((k.t - PK.up) / (PK.walk2 - PK.up), 0, 1)); },
+    skip() { if (B.pick) B.pick.t = PK.end; },
     // st: 던진 사람의 스타일(모르면 관전 중엔 상대 마지막 값, 아니면 내 것), hd: 던진 사람의 손잡이(params.hand)
     released(st, bx, hd) {
       if (!ready) return;

@@ -132,7 +132,7 @@ rep("  const sp = spinOf(curBall);\n  for (const el of document.querySelectorAll
 rep("    el.querySelector('.sv').textContent = k === 'h' ? `${sp.axis}°` : sp.rpm;\n    el.querySelector('.strack').setAttribute('aria-valuetext', k === 'h' ? `축 ${sp.axis}도` : `${sp.rpm} RPM`);",
     "    el.querySelector('.sv').textContent = k === 'h' ? `${ss.axis}°` : ss.rpm;\n    el.querySelector('.strack').setAttribute('aria-valuetext', k === 'h' ? `축 ${ss.axis}도` : `${ss.rpm} RPM`);")
 rep("  $('#spinNote').textContent = lock ? `${BALLS[curBall].cover}\\n직구 고정` : `${BALLS[curBall].cover}\\nRPM ${sp.R.r[0]}~${sp.R.r[1]}`;",
-    "  $('#spinNote').textContent = lock ? `${BALLS[curBall].cover}\\n직구 고정` : `${BALLS[curBall].cover}\\n${STYLES[curStyle()].name} 적용`;")
+    "  $('#spinNote').textContent = lock ? `${BALLS[curBall].cover}\\n직구 고정` : `지난 훅 · ${STYLES[curStyle()].name}\\n올려 밀며 휘어 그리기`;")
 
 # 11) HUD 칩과 시트 동작
 rep("  $('#ballChip').hidden = oppShot;\n",
@@ -175,5 +175,99 @@ rep("async function joinMatch(o) {\n  let ch;\n", "async function joinMatch(o) {
 rep("function netLeaveMatch() { const M = NET.match; if (!M) return; ",
     "function netLeaveMatch() { BOWLER.resetOpp(); const M = NET.match; if (!M) return; ")
 rep("  specAim = null; S.tour = { round: T.round };", "  specAim = null; BOWLER.resetOpp(); S.tour = { round: T.round };")
+# 12) 훅 그리기(2026-12-03 대표님 「훅 RPM을 드래그해서 정하는 방식 말고 실제 볼링 손맛을 살리기 위해 화면 위에 훅을 그리는 방식」)
+#   공을 밀어 올리는 손가락 선이 곧 훅: 휘어 그린 만큼 축 회전, 끝에서 안쪽으로 채는 만큼 RPM. 화면 옆 훅·RPM 조절은 '지난 훅' 보기 전용
+rep('<canvas id="cv" aria-label="볼링 레인 화면"></canvas>\n',
+    '<canvas id="cv" aria-label="볼링 레인 화면"></canvas>\n    <svg id="hookTrail" aria-hidden="true"><path/></svg>\n')
+rep('#ret[hidden]{display:none}\n', '#ret[hidden]{display:none}\n'
+    '#hookTrail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity .55s}\n'
+    '#hookTrail.fade{opacity:0}\n'
+    '#hookTrail path{fill:none;stroke:#ffd25a;stroke-width:calc(5px*var(--u));stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 calc(4px*var(--u)) rgba(255,154,31,.85))}\n'
+    '#spinPanel{pointer-events:none}\n')
+rep("function gestureParams(s, preview) {\n", r"""/* 훅 그리기: 공을 당긴 맨 아래 → 놓는 점 → 놓은 뒤 잠깐(HOOK_MS) 더 그린 선까지 한 획
+   · 안쪽(오른손이면 왼쪽)으로 꺾인 각도 = 훅(축 회전) · 바깥으로 부풀었다 끝에서 안쪽으로 채는 힘 = RPM
+   · 곧게 그리거나 반대로 휘면 그 공의 가장 작은 회전(플라스틱은 늘 직구) */
+const HOOK_MS = 280;
+function hookShape(sm, hand) {
+  if (!sm || sm.length < 5) return null;
+  const n = sm.length, a = sm[0], z = sm[n - 1], cx = z.x - a.x, cy = z.y - a.y, L = Math.hypot(cx, cy);
+  if (L < 40) return null;
+  let out = 0; for (const p of sm) { const d = (-(p.x - a.x) * cy + (p.y - a.y) * cx) / L * hand; if (d > out) out = d; }   // 바깥으로 부푼 정도(px)
+  const k = Math.max(1, Math.floor(n / 3)), hd = (p, q) => Math.atan2(q.x - p.x, -(q.y - p.y));
+  let turn = hd(sm[n - 1 - k], z) - hd(a, sm[k]); if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
+  const tin = -turn * hand, t0 = sm[Math.floor(n * 0.7)], snap = -(z.x - t0.x) * hand / Math.max(18, Math.abs(z.y - t0.y));
+  const h = clamp((tin - 0.06) / 0.9, 0, 1), r = clamp(0.5 * clamp(out / L / 0.14, 0, 1) + 0.5 * clamp(snap / 0.8, 0, 1), 0, 1) * (tin > 0 ? 1 : 0.3);
+  return { h, r };
+}
+function hookOf(s) {
+  const R = SPIN_RANGE[BALLS[curBall].type], f = !R.fixed && s && hookShape(s.samples, settings.hand);
+  if (!f) return spinOf(curBall);   // 플라스틱 · 아직 선이 짧을 때(미리보기 처음)는 지난 훅
+  return { h: f.h, r: f.r, rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * f.r), axis: Math.round(R.a[0] + (R.a[1] - R.a[0]) * f.h), R };
+}
+const trailPath = () => document.querySelector('#hookTrail path');
+function drawTrail(sm) { const el = trailPath(); if (!el || sm.length < 2) return; el.parentNode.classList.remove('fade'); el.setAttribute('d', 'M' + sm.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L')); }
+function clearTrail() { const el = trailPath(); if (el) el.setAttribute('d', ''); }
+function fadeTrail() { const el = trailPath(); if (!el) return; el.parentNode.classList.add('fade'); setTimeout(() => { if (el.parentNode.classList.contains('fade')) el.setAttribute('d', ''); }, 600); }
+function gestureParams(s, preview) {
+""")
+rep("""  // 회전은 화면 옆 훅·RPM 조절로 정한 값(공의 범위 안)
+  const sp = spinOf(curBall), ss = styleSpin(sp); let rpm = ss.rpm, axis = ss.axis;
+  return { speed: kmh * STYLES[curStyle()].speed / 3.6, rpm, axis, eff, curve, flick };""",
+"""  // 회전은 그린 훅(공의 범위 안) + 스타일
+  const sp = hookOf(s), ss = styleSpin(sp); let rpm = ss.rpm, axis = ss.axis;
+  return { speed: kmh * STYLES[curStyle()].speed / 3.6, rpm, axis, eff, curve, flick, hk: sp };""")
+rep("""    s.samples.push(p);
+    let j = s.samples.length - 1;""", """    s.samples.push(p); drawTrail(s.samples);
+    let j = s.samples.length - 1;""")
+rep("""    if (p.y <= s.y0) releaseSwing(p.t);
+  }
+}""", """    if (p.y <= s.y0) releaseSwing(p.t);
+  } else if (s.phase === 'hook') {
+    s.samples.push(p); drawTrail(s.samples);
+    if (s.y0 - p.y > vh * 0.24) finishThrow();
+  }
+}""")
+rep("""function releaseSwing(crossT) {
+  const s = swing; swing = null; showGauge(false);
+  if (s.depth < 0.08) { toast('조금 더 당겼다가 휘둘러 주세요'); return; }
+  const g = gestureParams(s, false);""", """// 놓는 점을 지나면 바로 던지지 않고 HOOK_MS 동안(또는 손을 뗄 때까지) 이어 그린 선까지 훅으로 봐요. 속도·PERFECT 판정은 놓는 점 기준 그대로
+function releaseSwing(crossT) {
+  const s = swing; if (!s || s.phase === 'hook') return;
+  if (s.depth < 0.08) { swing = null; showGauge(false); clearTrail(); toast('조금 더 당겼다가 휘둘러 주세요'); return; }
+  s.phase = 'hook'; s.crossT = crossT; s.hookTimer = setTimeout(finishThrow, HOOK_MS);
+}
+function finishThrow() {
+  const s = swing; if (!s || s.phase !== 'hook') return;
+  clearTimeout(s.hookTimer); swing = null; showGauge(false); fadeTrail();
+  if (mode !== 'aim') return;
+  const crossT = s.crossT, g = gestureParams(s, false);""")
+rep("""  lastDepth = s.depth;
+  throwBall({ speed: sp, rpm: g.rpm, axis: g.axis, perfect, err });""", """  lastDepth = s.depth;
+  if (g.hk && !g.hk.R.fixed) { settings.spin[curBall] = { h: Math.round(g.hk.h * 100) / 100, r: Math.round(g.hk.r * 100) / 100 }; saveSettings(); }   // 옆 패널·조준 미리보기는 지난 훅
+  throwBall({ speed: sp, rpm: g.rpm, axis: g.axis, perfect, err });""")
+rep("""    if (s.phase === 'fwd') {
+      if (s.lowY - p.y >= 0.5 * (s.lowY - s.y0)) { moveSwing(p); if (swing) releaseSwing(p.t); }
+      else { swing = null; showGauge(false); toast('끝까지 휘둘러 주세요'); }
+    } else { swing = null; showGauge(false); }""", """    if (s.phase === 'hook') { moveSwing(p); finishThrow(); }
+    else if (s.phase === 'fwd') {
+      if (s.lowY - p.y >= 0.5 * (s.lowY - s.y0)) { moveSwing(p); if (swing) { releaseSwing(p.t); finishThrow(); } }
+      else { swing = null; showGauge(false); clearTrail(); toast('끝까지 휘둘러 주세요'); }
+    } else { swing = null; showGauge(false); clearTrail(); }""")
+rep("cv.addEventListener('pointercancel', () => { gesture = null; swing = null; showGauge(false); });",
+    "cv.addEventListener('pointercancel', () => { gesture = null; if (swing && swing.phase === 'hook') { finishThrow(); return; } swing = null; showGauge(false); clearTrail(); });")
+rep("asst('guide') && swing && swing.phase === 'fwd' && swing.samples.length > 3",
+    "asst('guide') && swing && (swing.phase === 'fwd' || swing.phase === 'hook') && swing.samples.length > 3")
+rep("  for (const t of document.querySelectorAll('#spinPanel .strack')) { t.setAttribute('aria-disabled', lock ? 'true' : 'false'); t.tabIndex = lock ? -1 : 0; }",
+    "  for (const t of document.querySelectorAll('#spinPanel .strack')) { t.setAttribute('aria-disabled', 'true'); t.tabIndex = -1; }   // 훅은 그려서 정해요: 보기 전용")
+
+# 13) 볼 리턴기: 공을 집어 드는 동안 화면을 누르면 바로 어드레스로(그 손가락으로 스윙은 시작 안 해요)
+rep("""  if (mode !== 'aim' || gesture || swing) return;
+  if (NET.match && NET.match.selfDown)""", """  if (mode !== 'aim' || gesture || swing) return;
+  if (BOWLER.busy) { BOWLER.skip(); return; }
+  if (NET.match && NET.match.selfDown)""")
+rep("    rig.frozen = null;\n  } else if (mode === 'roll') {",
+    "    const pk = mode === 'aim' ? BOWLER.pan : 0;   // 리턴기에서 공을 집는 동안 카메라를 왼쪽 리턴기 쪽으로\n    if (pk > 0) { pos = T3(cx + side - 20 * pk, -CAM_BACK + 25 * pk, CAM_H); look.x -= 85 * pk; k = 6; }\n    rig.frozen = null;\n  } else if (mode === 'roll') {")
+rep("  const spOn = mode === 'aim' && !!session && OVERLAYS.every(o => $(o).hidden) && $('#ret').hidden, spEl = $('#spinPanel');",
+    "  const spOn = mode === 'aim' && !BOWLER.busy && !!session && OVERLAYS.every(o => $(o).hidden) && $('#ret').hidden, spEl = $('#spinPanel');   // 공을 집는 동안엔 리턴기를 가리지 않게 숨겨요")
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
