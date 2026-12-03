@@ -3676,7 +3676,7 @@ const BOWLER = (() => {
   const relCache = {};
   // lean 상체 숙임, twist 어깨 열기(-: 백스윙 쪽), sh 팔 앞(+)/뒤(-), ab 벌림, el 팔꿈치, tw 손목 돌림, wr 손목 컵,
   // hip 다리 앞(+)/뒤(-), knee 무릎, ad 뒷다리를 몸 뒤로 가로지르기(스윕), toe 발끝 세우기
-  const P0 = { lean: 0, twist: 0, side: 0, head: 0, shR: 0, abR: 0, elR: 0, twR: 0, wrR: 0, shL: 0, abL: 0, elL: 0, hipR: 0, kneeR: 0, adR: 0, toeR: 0, hipL: 0, kneeL: 0, adL: 0, toeL: 0, lift: 0, yaw: 0 };
+  const P0 = { lean: 0, twist: 0, side: 0, head: 0, shR: 0, abR: 0, elR: 0, twR: 0, wrR: 0, shL: 0, abL: 0, elL: 0, hipR: 0, kneeR: 0, adR: 0, toeR: 0, hipL: 0, kneeL: 0, adL: 0, toeL: 0, lift: 0, yaw: 0, look: 0 };   // look = 어깨를 연 것과 별도로 머리를 레인 쪽으로 더 되돌리기(+)
   const P = o => Object.assign({}, P0, o);
   const mix = (a, b, t) => { const o = {}; for (const k in P0) o[k] = a[k] + (b[k] - a[k]) * t; return o; };
   const ease = t => t * t * (3 - 2 * t), easeOut = t => 1 - (1 - t) * (1 - t);
@@ -3745,9 +3745,9 @@ const BOWLER = (() => {
     }, {
       address: { lean: 0.5, head: 0.25, shR: 0.12, abR: -0.12, elR: 1.0, twR: 0.4, shL: 0.3, abL: -0.5, elL: 1.0 },
       push: { lean: 0.55, twist: -0.1, head: 0.3, shR: 0.35, abR: -0.1, elR: 0.6, twR: 0.4, shL: 0.4, abL: -0.4, elL: 0.6 },
-      down: { lean: 0.85, twist: -0.55, head: 0.45, shR: -0.55, abR: 0.0, elR: 0.45, twR: 0.4 },
-      top: { lean: 1.15, twist: -1.2, head: 0.8, shR: -2.0, abR: 0.25, elR: 1.25, twR: 0.3 },   // (2026-12-04 대표님 「투핸드 백스윙 수정」, 벨몬테 사진) 상체를 깊이 숙이고, 윗팔은 뒤로 수평보다 조금 위·팔꿈치 굽혀 공이 오른어깨 뒤 머리 높이(전엔 shR -2.55로 팔이 위로 솟아 공이 머리 위). 왼손은 공에 붙은 채(왼손목-공 중심 6.2인치)
-      drive: { lean: 1.15, twist: -0.5, head: 0.72, shR: -1.2, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
+      down: { lean: 0.85, twist: -0.55, head: 0.45, look: 0.25, shR: -0.55, abR: 0.0, elR: 0.45, twR: 0.4 },
+      top: { lean: 1.15, twist: -1.2, head: 0.8, look: 0.55, shR: -2.0, abR: 0.25, elR: 1.25, twR: 0.3 },   // (2026-12-04 대표님 「투핸드 백스윙 수정」, 벨몬테 사진) 상체를 깊이 숙이고, 윗팔은 뒤로 수평보다 조금 위·팔꿈치 굽혀 공이 오른어깨 뒤 머리 높이(전엔 shR -2.55로 팔이 위로 솟아 공이 머리 위). 왼손은 공에 붙은 채(왼손목-공 중심 6.2인치). look 0.55 = 어깨를 열어도 시선은 레인(전엔 머리가 34° 옆을 봄)
+      drive: { lean: 1.15, twist: -0.5, head: 0.72, look: 0.22, shR: -1.2, elR: 0.2, wrR: 0.4, shL: -0.9, abL: 0.9, elL: 0.3 },
       release: { lean: 1.05, twist: 0.05, head: 0.7, shR: -0.25, elR: 0.3, twR: -0.9, wrR: 0.35, shL: -1.3, abL: 1.0, elL: 0.15 },
       follow: { lean: 1.0, twist: 0.45, head: 0.7, shR: 1.9, abR: -0.15, elR: 0.4, twR: -1.3, shL: -1.7, abL: 0.7, elL: 0.15, hipR: -1.25, kneeR: 1.3, toeR: 0.3 },
       finish: { lean: 0.96, twist: 0.4, head: 0.68, shR: 2.1, abR: -0.12, elR: 0.5, twR: -1.3, shL: -1.8, abL: 0.7, elL: 0.2, hipR: -1.4, kneeR: 1.5, toeR: 0.3 },
@@ -4618,7 +4618,7 @@ const BOWLER = (() => {
   function reach(G, h, k) { return G.L1 * Math.cos(h) + G.L2 * Math.cos(h - k); }
   function apply(p) {
     j.spine.rotation.set(-p.lean, p.twist, p.side);
-    j.neck.rotation.set(p.head * 0.5 + p.lean * 0.35, -p.twist * 0.5, 0);
+    j.neck.rotation.set(p.head * 0.5 + p.lean * 0.35, -p.twist * 0.5 + p.look, 0);
     armQ(j.shR, p.shR, p.abR, 1); j.elR.rotation.set(p.elR, 0, 0); j.hdR.rotation.set(p.wrR, p.twR, 0);
     armQ(j.shL, p.shL, p.abL, -1); j.elL.rotation.set(p.elL, 0, 0); j.hdL.rotation.set(0, 0, 0);
     j.hipR.rotation.set(p.hipR, 0, 0.03 - p.adR); j.knR.rotation.set(-p.kneeR, 0, 0); j.ankR.rotation.set(-(p.hipR - p.kneeR) * 0.85 - p.toeR, 0, 0);
