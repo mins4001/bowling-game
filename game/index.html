@@ -769,6 +769,75 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+
+/* 홈(맞드라이브 배치) */
+#menu.hm{overflow:hidden;padding-bottom:0;gap:calc(8px*var(--u))}
+#menu.hm #homeTitle,#menu.hm #homeStage{display:none}
+#menu.hm #homeBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:calc(8px*var(--u))}
+.hmprof{all:unset;cursor:pointer;display:flex;align-items:center;gap:calc(8px*var(--u));min-width:0;max-width:100%;box-sizing:border-box;padding:calc(3px*var(--u)) calc(14px*var(--u)) calc(3px*var(--u)) calc(3px*var(--u));background:var(--paper);color:var(--ink2);border:calc(3px*var(--u)) solid var(--ink2);border-radius:999px;box-shadow:0 calc(4px*var(--u)) 0 var(--ink2),inset 0 calc(3px*var(--u)) 0 rgba(255,255,255,.6)}
+.hmprof[hidden]{display:none}
+.hmprof .av{width:calc(40px*var(--u));height:calc(40px*var(--u))}
+.hmprof span{display:grid;min-width:0;line-height:1.15}
+.hmprof b{font-size:calc(15px*var(--u));font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmprof em{font-style:normal;font-size:calc(10.5px*var(--u));font-weight:800;color:#6a5590;white-space:nowrap}
+.hmprof:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+#menu .mh-l{min-width:0}
+.hmchat{position:relative;display:grid;place-items:center;padding:calc(6px*var(--u)) calc(8px*var(--u))}
+#menu.hm .mh-r{flex:none;gap:calc(8px*var(--u))}
+#menu.hm .mh-l{flex:1 1 auto}
+.hmchat[hidden]{display:none}
+.hmchat svg{width:calc(20px*var(--u));height:calc(20px*var(--u))}
+.hmchat svg *{stroke:var(--ink2)}.hmchat svg circle{fill:var(--ink2)}
+#hmChatN{position:absolute;top:calc(-6px*var(--u));right:calc(-6px*var(--u));min-width:calc(18px*var(--u));padding:0 calc(4px*var(--u));box-sizing:border-box;border-radius:999px;background:#ff5a4e;color:#fff;border:calc(2px*var(--u)) solid var(--ink2);font-size:calc(10px*var(--u));font-weight:900;line-height:calc(14px*var(--u));text-align:center}
+#hmChatN[hidden]{display:none}
+.hmstage{position:relative;flex:1 1 auto;min-height:calc(200px*var(--u));display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(4px*var(--u))}
+.hmcol{position:relative;z-index:2;display:grid;gap:calc(10px*var(--u));align-content:center}
+.hmico{all:unset;cursor:pointer;display:grid;justify-items:center;gap:calc(4px*var(--u));width:calc(76px*var(--u))}
+.hmico .hi-t{position:relative;display:grid;place-items:center;width:calc(60px*var(--u));height:calc(60px*var(--u));border:calc(3px*var(--u)) solid var(--ink2);border-radius:calc(16px*var(--u));box-shadow:0 calc(5px*var(--u)) 0 var(--ink2),inset 0 calc(3px*var(--u)) 0 rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.18) 0 18%,transparent 45%,rgba(0,0,0,.14)),var(--c,#6a5590)}
+.hmico .hi-t > img,.hmico .hi-t > svg{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 calc(2px*var(--u)) 0 rgba(27,16,38,.35))}
+.hmico .hi-t > .bimg{width:66%;height:66%;border-radius:50%}
+.hmico .hi-l{font-size:calc(12px*var(--u));font-weight:900;color:#fff;text-shadow:0 calc(1.5px*var(--u)) 0 var(--ink2),0 0 calc(3px*var(--u)) var(--ink2);white-space:nowrap}
+.hmico .hi-b{position:absolute;top:calc(-9px*var(--u));right:calc(-10px*var(--u));padding:0 calc(6px*var(--u));border-radius:999px;background:#ff5a4e;color:#fff;border:calc(2px*var(--u)) solid var(--ink2);font-size:calc(10px*var(--u));font-weight:900;line-height:calc(16px*var(--u));transform:rotate(6deg)}
+.hmico:active .hi-t{transform:translateY(calc(3px*var(--u)));box-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.hmico:focus-visible .hi-t{outline:3px solid #4aa3ff;outline-offset:2px}
+.hi-lv{display:grid;justify-items:center;line-height:.95;color:#fff;text-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.hi-lv b{font-family:var(--font-display);font-weight:400;font-size:calc(24px*var(--u))}
+.hi-lv em{font-style:normal;font-size:calc(10px*var(--u));font-weight:900}
+.hmhero{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hmhero::before{content:"";position:absolute;left:50%;top:-30%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(40% 60% at 32% 0%,rgba(255,230,170,.16),transparent 70%),radial-gradient(40% 60% at 68% 0%,rgba(255,230,170,.16),transparent 70%)}
+.hm-lane{position:absolute;left:50%;bottom:4%;width:46%;height:70%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,.18) 0 4%,transparent 4% 96%,rgba(0,0,0,.18) 96%),repeating-linear-gradient(90deg,#e7b57a 0 calc(6px*var(--u)),#dba66a calc(6px*var(--u)) calc(12px*var(--u)));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);border-radius:2px;opacity:.9}
+.hm-lane::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(#160f24,transparent)}
+.hm-wm{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;font-family:var(--font-display);font-size:calc(74px*var(--u));line-height:1;color:rgba(255,255,255,.06);letter-spacing:.02em}
+.hm-wm small{display:block;font-size:calc(17px*var(--u));letter-spacing:.2em;color:rgba(255,255,255,.08)}
+.hm-art{position:absolute;left:50%;bottom:2%;width:62%;max-width:calc(220px*var(--u));aspect-ratio:1.4;transform:translateX(-50%)}
+.hm-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(8px*var(--u)) calc(6px*var(--u)) rgba(0,0,0,.4))}
+.hmleague{all:unset;cursor:pointer;display:grid;gap:calc(6px*var(--u));justify-items:center;padding:0 calc(6px*var(--u))}
+.hl-t{display:flex;align-items:baseline;gap:calc(8px*var(--u))}
+.hl-t b{font-size:calc(19px*var(--u));font-weight:900;color:#fff;text-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.hl-t em{font-style:normal;font-size:calc(12px*var(--u));font-weight:800;color:#ffd84a}
+.hmleague > i{display:block;width:100%;height:calc(11px*var(--u));border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:999px;background:linear-gradient(90deg,#ffd84a var(--p),#4a3a6a var(--p));box-shadow:0 0 0 calc(1px*var(--u)) rgba(255,255,255,.12);box-sizing:border-box}
+.hmplay{display:grid;grid-template-columns:1fr 1.45fr 1fr;align-items:end;gap:calc(8px*var(--u))}
+.hmbtn{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:calc(2px*var(--u));height:calc(98px*var(--u));padding:calc(6px*var(--u));border:calc(3px*var(--u)) solid var(--ink2);border-radius:calc(20px*var(--u));box-shadow:0 calc(5px*var(--u)) 0 var(--ink2),inset 0 calc(3px*var(--u)) 0 rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.18) 0 18%,transparent 45%,rgba(0,0,0,.16)),var(--c);text-align:center}
+.hmbtn b{font-weight:900;font-size:calc(16px*var(--u));color:#fff;line-height:1.1;text-shadow:0 calc(2px*var(--u)) 0 var(--ink2),calc(1px*var(--u)) 0 0 var(--ink2),calc(-1px*var(--u)) 0 0 var(--ink2)}
+.hmbtn em{font-style:normal;font-size:calc(10.5px*var(--u));font-weight:800;color:#fff;opacity:.92}
+.hmbtn > img,.hmbtn .trophy{width:calc(46px*var(--u));height:calc(40px*var(--u));object-fit:contain}
+.hmbtn.b-onl{--c:#4aa3ff}
+.hmbtn.b-onl.lock{--c:#8c86a0}
+.hmbtn.b-onl.lock > img{filter:grayscale(.7)}
+.hmbtn.b-main{--c:#ff5a4e;height:calc(118px*var(--u));border-radius:calc(24px*var(--u))}
+.hmbtn.b-main b{font-size:calc(24px*var(--u));letter-spacing:-.01em}
+.hmbtn.b-main svg{width:calc(34px*var(--u));height:calc(34px*var(--u))}
+.hmbtn.b-tour{--c:#f3b22a}
+.hmbtn .hb-tag{position:absolute;top:calc(-12px*var(--u));right:calc(-6px*var(--u));padding:calc(1px*var(--u)) calc(8px*var(--u));border-radius:999px;background:#ff5a4e;color:#fff;border:calc(2.5px*var(--u)) solid var(--ink2);font-style:normal;font-size:calc(11px*var(--u));font-weight:900;transform:rotate(-4deg)}
+.hmbtn:active{transform:translateY(calc(3px*var(--u)));box-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.hmbtn:focus-visible,.hmnav button:focus-visible,.hmprof:focus-visible,.hmleague:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+.hmnav{display:grid;grid-template-columns:repeat(3,1fr);margin:calc(4px*var(--u)) calc(-16px*var(--u)) 0;padding:calc(6px*var(--u)) 0 calc(6px*var(--u) + env(safe-area-inset-bottom));background:#0f0a19;border-top:calc(3px*var(--u)) solid var(--ink2)}
+.hmnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:calc(1px*var(--u))}
+.hmnav button > img,.hmnav button > .bimg{width:calc(44px*var(--u));height:calc(34px*var(--u));object-fit:contain}
+.hmnav button > .bimg{width:calc(30px*var(--u));height:calc(30px*var(--u));margin:calc(2px*var(--u)) 0;border-radius:50%}
+.hmnav span{font-size:calc(12.5px*var(--u));font-weight:900;color:#fff;text-shadow:0 calc(1.5px*var(--u)) 0 var(--ink2)}
+.hmnav button:active{transform:translateY(calc(2px*var(--u)))}
+@media (max-height:700px){.hmico .hi-t{width:calc(50px*var(--u));height:calc(50px*var(--u))}.hmcol{gap:calc(6px*var(--u))}.hmbtn{height:calc(82px*var(--u))}.hmbtn.b-main{height:calc(98px*var(--u))}.hmbtn > img,.hmbtn .trophy{height:calc(30px*var(--u))}.hl-t b{font-size:calc(16px*var(--u))}}
 #chatFab svg{width:62%;height:62%}
 #chatFab:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(2px*var(--u)) 0 #1b1026}
 #chatBadge{position:absolute;top:calc(-4px*var(--u));right:calc(-4px*var(--u));min-width:calc(20px*var(--u));height:calc(20px*var(--u));border-radius:999px;background:#ffd84a;color:#1b1026;border:calc(2px*var(--u)) solid #1b1026;font-size:calc(11px*var(--u));font-weight:900;display:grid;place-items:center;padding:0 3px;box-sizing:border-box}
@@ -1588,7 +1657,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
     </section>
 
     <section class="overlay" id="menu" hidden>
-      <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" data-m="back" id="homeBack" aria-label="뒤로" hidden>←</button><h2 id="homeTitle">PIN CRASH</h2></div><div class="mh-r"><div class="shopStats" id="homeStats"></div><button class="hbtn gearbtn" data-set="1" aria-label="설정"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button></div></div>
+      <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" data-m="back" id="homeBack" aria-label="뒤로" hidden>←</button><h2 id="homeTitle">PIN CRASH</h2><button class="hmprof" id="homeProf" data-m="profile" aria-label="프로필" hidden></button></div><div class="mh-r"><div class="shopStats" id="homeStats"></div><button class="hbtn hmchat" id="homeChat" data-m="chat" aria-label="채팅" hidden><b id="hmChatN" hidden></b></button><button class="hbtn gearbtn" data-set="1" aria-label="설정"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button></div></div>
       <div class="pcard" id="homeStage"></div>
       <div class="newsbar" id="homeNews" aria-live="polite"></div>
       <div id="homeBody"></div>
@@ -6153,15 +6222,44 @@ function renderStage() {
   el.className = 'pcard';
   el.innerHTML = `<button class="pc-avbtn" id="avatarOpen" aria-label="프로필">${avatarHtml(myAvatar(), 'lg')}</button><div class="pc-mid"><b>${esc(meta.nick)}</b><span>${S.name} 단계 · ${S.tasks.length ? `과제 ${done}/${S.tasks.length}` : '모든 단계 완료'}</span><i style="--p:${Math.round(prog * 100)}%"></i></div><button class="pc-rank" id="rankOpen" aria-label="랭킹 보기">${TROPHY}<span>${AUTH.user ? `<b>${meta.rating}</b><em>${rankTier(meta.rating)}</em>` : '<b>—</b><em>게스트</em>'}</span></button>`;
 }
+function homeMainHtml() {
+  const S = STAGES[meta.stage];
+  const done = S.tasks.filter(t => taskVal(t.id) >= t.need).length;
+  const prog = S.tasks.length ? S.tasks.reduce((a, t) => a + Math.min(1, taskVal(t.id) / t.need), 0) / S.tasks.length : 1;
+  const pp = passState(), lv = passLv(pp), ready = passReady(pp), T = typeof tourActive === 'function' ? tourActive() : null;
+  const ico = (m, c, art, label, badge) => `<button class="hmico" data-m="${m}" style="--c:${c}"><span class="hi-t">${art}${badge ? `<b class="hi-b">${badge}</b>` : ''}</span><span class="hi-l">${label}</span></button>`;
+  const svg = (inner, vb = '0 0 64 64') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+  const REC = svg(`<rect x="9" y="8" width="46" height="50" rx="6" fill="#fff4e0" ${SW}/><rect x="17" y="36" width="7" height="14" rx="1.5" fill="#ff5a4e" ${SW}/><rect x="28.5" y="27" width="7" height="23" rx="1.5" fill="#f3b22a" ${SW}/><rect x="40" y="18" width="7" height="32" rx="1.5" fill="#3fbf6f" ${SW}/>`);
+  const QUICK = svg(`<path d="M6 26h14M3 34h16M8 42h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>${ballS(40, 34, 16, INK, '#4aa3ff')}`);
+  const PRAC = svg(`${pinS(10, 14, 0.95, '#3fbf6f')}${pinS(34, 14, 0.95, '#3fbf6f')}`);
+  const ALL = svg(`<rect x="8" y="8" width="21" height="21" rx="5" fill="#ff5a4e" ${SW}/><rect x="35" y="8" width="21" height="21" rx="5" fill="#4aa3ff" ${SW}/><rect x="8" y="35" width="21" height="21" rx="5" fill="#f3b22a" ${SW}/><rect x="35" y="35" width="21" height="21" rx="5" fill="#3fbf6f" ${SW}/>`);
+  const PLAY = svg('<path d="M20 12l32 20-32 20z" fill="#fff" stroke="#1b1026" stroke-width="4" stroke-linejoin="round"/>');
+  const bag0 = bagArr()[0] || curBall;
+  return `<div class="hmstage"><div class="hmhero"><span class="hm-wm">${meta.best || 0}<small>BEST SCORE</small></span><span class="hm-lane"></span><span class="hm-art">${HART.solo}</span></div>`
+    + `<div class="hmcol">${ico('rankboard', '#6a5590', TROPHY, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv"><b>${lv}</b><em>LV</em></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('rec', '#6a5590', REC, '내 기록')}</div>`
+    + `<span></span>`
+    + `<div class="hmcol">${ico('quick', '#4aa3ff', QUICK, '신속 경기')}${ico('practice', '#3fbf6f', PRAC, '연습 경기')}${ico('solo', '#6a5590', ALL, '모든 모드')}</div></div>`
+    + `<button class="hmleague" data-m="grow" aria-label="성장 단계 보기"><span class="hl-t"><b>${S.name} 단계</b><em>${S.tasks.length ? `과제 ${done}/${S.tasks.length}` : '모든 단계 완료'}</em></span><i style="--p:${Math.round(prog * 100)}%"></i></button>`
+    + `<div class="hmplay"><button class="hmbtn b-onl ${AUTH.user ? '' : 'lock'}" data-m="online">${HART.online}<b>온라인</b><em>${AUTH.user ? '랭크 · 대전' : '🔒 로그인 필요'}</em></button>`
+    + `<button class="hmbtn b-main" data-m="game">${PLAY}<b>일반 경기</b><em>10프레임</em></button>`
+    + `<button class="hmbtn b-tour" data-m="tour">${T ? '<i class="hb-tag">진행 중</i>' : ''}${TROPHY}<b>토너먼트</b><em>16강 → 결승</em></button></div>`
+    + `<nav class="hmnav" aria-label="홈 메뉴"><button data-m="bag">${ballIcon(bag0)}<span>가방</span></button><button data-m="shop">${HART.shop}<span>상점</span></button><button data-m="info">${HART.info}<span>내 정보</span></button></nav>`;
+}
 function renderHome() {
   renderStage();
+  const hm = homeView === 'main';
+  $('#menu').classList.toggle('hm', hm);
+  $('#homeProf').hidden = !hm; $('#homeChat').hidden = !hm;
+  if (hm) {
+    $('#homeProf').innerHTML = `${avatarHtml(myAvatar())}<span><b>${esc(meta.nick)}</b><em>${AUTH.user ? `${rankTier(meta.rating)} · ${meta.rating}` : `${STAGES[meta.stage].name} 단계 · 게스트`}</em></span>`;
+    if (!$('#homeChat svg')) $('#homeChat').insertAdjacentHTML('afterbegin', $('#chatFab svg').outerHTML);
+    renderChatHead();
+  }
   $('#homeBack').hidden = homeView === 'main';
   $('#homeTitle').textContent = homeView === 'solo' ? 'SOLO' : homeView === 'online' ? 'ONLINE' : 'PIN CRASH';
   const body = $('#homeBody');
   if (homeView === 'main') {
-    body.innerHTML = `<div class="homebig">${HOME_BIG().map(m => homeCard(m).replace('hcard', 'hcard big')).join('')}</div>`
-      + passCardHtml()
-      + `<div class="homegrid two">${homeCard({ id: 'shop', role: 'amp', tag: 'SHOP', name: '상점', d: '볼 비교와 구매', art: 'shop' })}${homeCard({ id: 'info', role: 'choice', tag: 'MY INFO', name: '내 정보', d: '단계·기록·가방', art: 'info' })}</div>`;
+    body.innerHTML = homeMainHtml();
   } else {
     const list = homeView === 'solo' ? HOME.solo : HOME.online;
     const T = homeView === 'solo' && typeof tourActive === 'function' ? tourActive() : null;
@@ -6205,6 +6303,10 @@ document.querySelector('#menu').addEventListener('click', e => {
   else if (m === 'friend') onlineView({ st: 'friendMenu', kind: 'friend' });
   else if (m === 'shop') openShop();
   else if (m === 'info') openInfo();
+  else if (m === 'rankboard') openRank();
+  else if (m === 'pass') openPass();
+  else if (m === 'chat') openChat();
+  else if (m === 'rec' || m === 'grow' || m === 'bag' || m === 'profile') { infoTab = m === 'profile' ? 'pf' : m; openInfo(); }
 });
 
 /* ================= 경기 설정 ================= */
@@ -6414,6 +6516,10 @@ $('#rkList').addEventListener('click', e => {
   const id = b.dataset.b; audio.grab(); haptic(15);
   curBall = id; updateHud(); drawMasking(); BOWLER.choose(id); $('#rackPick').hidden = true;
 });
+const RPK_OVER = ['#ret', '#stylePick', '#bpick', '#rank', '#tourRes', '#pass', '#season', '#chat', '#diag', '#binfo', '#dlg', '#shCompare'];
+function syncRackPick() { const rc = mode === 'aim' && OVERLAYS.every(o => $(o).hidden) && RPK_OVER.every(o => $(o).hidden) ? BOWLER.choosing : null, rp = $('#rackPick'); if (!!rc === rp.hidden) { rp.hidden = !rc; if (rc) renderRackPick(rc); } }
+// 매 프레임에 더해, 다른 창이 열리고 닫히는 순간에도 바로 맞춰요(화면이 버벅여 프레임이 늦어도 창 위에 겹쳐 보이지 않게)
+new MutationObserver(syncRackPick).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 function returnOrRepick() { if (mode === 'aim' && !swing && rackBag().length > 1 && BOWLER.repick()) { audio.tick(); return; } openReturn(); }
 $('#retView').addEventListener('click', e => {
   const b = e.target.closest('[data-b]'); if (!b || mode !== 'aim') return;
@@ -7027,6 +7133,7 @@ const hhmm = t => { const d = new Date(t); return `${String(d.getHours()).padSta
 function renderChatHead() {
   if ($('#chOnline')) $('#chOnline').textContent = `접속 ${SOCIAL.online}명`;
   const b = $('#chatBadge'); if (b) { b.hidden = !SOCIAL.unread; b.textContent = SOCIAL.unread > 9 ? '9+' : SOCIAL.unread; }
+  const b2 = $('#hmChatN'); if (b2) { b2.hidden = !SOCIAL.unread; b2.textContent = SOCIAL.unread > 9 ? '9+' : SOCIAL.unread; }
 }
 function renderChat() {
   renderChatHead();
@@ -7575,6 +7682,7 @@ function passCardHtml() {
 }
 function refreshPassUI() {
   const c = $('#passCard'); if (c && !$('#menu').hidden) c.outerHTML = passCardHtml();
+  if (!$('#menu').hidden && homeView === 'main') renderHome();   // 홈 배틀패스 아이콘(레벨·받을 보상) 갱신
   if (!$('#pass').hidden) renderPass();
 }
 /* 패스 창 */
@@ -8179,11 +8287,11 @@ function frame(now) {
     if (sweepT > sweepDur()) { finishSweep(); }
   }
   if (sim && (mode === 'roll' || mode === 'wait' || mode === 'sweep')) { if (mode !== 'sweep') syncPins(); }
-  const fabOff = $('#menu').hidden || homeView !== 'main' || !$('#chat').hidden || ['#settings', '#rank', '#season', '#pass', '#dlg', '#online'].some(o => !$(o).hidden), fab = $('#chatFab');
+  const fabOff = true, fab = $('#chatFab');   // 홈 채팅은 위 줄 버튼(#homeChat)으로 옮겼어요
   if (fab.hidden !== fabOff) fab.hidden = fabOff;
   const spOn = mode === 'aim' && !BOWLER.busy && !!session && OVERLAYS.every(o => $(o).hidden) && $('#ret').hidden, spEl = $('#spinPanel');   // 공을 집는 동안엔 리턴기를 가리지 않게 숨겨요
   if (spEl.hidden === spOn) { spEl.hidden = !spOn; if (spOn) syncSpinUI(); }
-  { const rc = mode === 'aim' ? BOWLER.choosing : null, rp = $('#rackPick'); if (!!rc === rp.hidden) { rp.hidden = !rc; if (rc) renderRackPick(rc); } }
+  syncRackPick();
   try { BOWLER.update(rdt); } catch (e) { if (!window.__bwErr) { window.__bwErr = 1; console.error('bowler', e); } }
   const hand = mode === 'aim' || (mode === 'spectate' && specAim) ? handPos() : null;
   syncBall(hand);
