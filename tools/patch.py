@@ -58,11 +58,12 @@ s = s[:m.end()] + EN + s[m.end():]
 
 # 4) 카메라: 캐릭터가 보이도록 뒤·위로
 rep('const EYE_H = 73.8, EYE_BACK = 240, PITCH = 9.4 * Math.PI / 180;',
-    'const EYE_H = 73.8, EYE_BACK = 240, PITCH = 9.4 * Math.PI / 180;\nconst CAM_H = 128, CAM_BACK = 460, CAM_SIDE = 15, CAM_PITCH = 12.2 * Math.PI / 180, CAM_LOOK_Z = (back, h) => h - Math.tan(CAM_PITCH) * (600 + back);   // 3인칭: 볼러 뒤·위')
+    'const EYE_H = 73.8, EYE_BACK = 240, PITCH = 9.4 * Math.PI / 180;\nconst CAM_H = 128, CAM_BACK = 460, CAM_SIDE = 15, CAM_PITCH = 12.2 * Math.PI / 180, CAM_LOOK_Z = (back, h) => h - Math.tan(CAM_PITCH) * (600 + back);   // 3인칭: 볼러 뒤·위\nconst AIM_ZOOM = 0.88;   // 조준·스윙 화면 화각 배율(2026-12-04 「사람을 살짝 줄이고 볼링장을 확대」: 볼러 KS 0.85→0.77과 같이, 사람은 화면에서 비슷하고 레인은 약 14% 크게)')
 rep('this.pos = new Spring(T3(0, -EYE_BACK, EYE_H), 20); this.look = new Spring(T3(0, 600, EYE_H - Math.tan(PITCH) * 840), 20);',
     'this.pos = new Spring(T3(0, -CAM_BACK, CAM_H), 20); this.look = new Spring(T3(0, 600, CAM_LOOK_Z(CAM_BACK, CAM_H)), 20);')
 rep('let pos = T3(cx, -EYE_BACK, EYE_H), look = T3(cx * 0.6, 600, EYE_H - Math.tan(PITCH) * 840), fov = rig.vfovBase, k = 18, z = 0.9;',
-    'const side = CAM_SIDE * BOWLER.hand;\n  let pos = T3(cx + side, -CAM_BACK, CAM_H), look = T3(cx * 0.6 + side * 0.15, 600, CAM_LOOK_Z(CAM_BACK, CAM_H)), fov = rig.vfovBase, k = 18, z = 0.9;')
+    'const side = CAM_SIDE * BOWLER.hand;\n  let pos = T3(cx + side, -CAM_BACK, CAM_H), look = T3(cx * 0.6 + side * 0.15, 600, CAM_LOOK_Z(CAM_BACK, CAM_H)), fov = rig.vfovBase * AIM_ZOOM, k = 18, z = 0.9;')
+rep('fov = rig.vfovBase * (1 + 0.06 * d)', 'fov = rig.vfovBase * AIM_ZOOM * (1 + 0.06 * d)')
 rep('pos = T3(s * 16, -EYE_BACK - 30, EYE_H + 12 + Math.sin(rig.t * 0.15) * 6);',
     'pos = T3(s * 16, -CAM_BACK - 30, CAM_H + 6 + Math.sin(rig.t * 0.15) * 6);')
 rep('pos = T3(cx + 3 * d, -EYE_BACK - 30 * d, EYE_H * (1 - 0.08 * d));',
