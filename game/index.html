@@ -769,6 +769,13 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+/* 30 홈 배경 */
+#menu.hm{background:#140c22;isolation:isolate}
+#menu.hm::before,#menu.hm::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:top center/cover no-repeat}
+#menu.hm::before{background-image:url(assets/ui/home-bg.webp)}
+#menu.hm::after{background-image:url(assets/ui/home-glow.webp);transform-origin:50% 22%;animation:hmGlow 3.6s ease-in-out infinite}
+@keyframes hmGlow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.025)}}
+@media (prefers-reduced-motion:reduce){#menu.hm::after{animation:none;opacity:.8}}
 /* 29 그림 버튼 */
 .hbtn.backbtn{font-size:0;color:transparent;display:inline-grid;place-items:center;padding:calc(5px*var(--u)) calc(9px*var(--u))}
 .hbtn.backbtn::before,.hbtn.gearbtn::before,.hmchat::before{content:'';display:block;width:calc(22px*var(--u));height:calc(22px*var(--u));background:center/contain no-repeat}
@@ -6977,9 +6984,9 @@ function homeMainHtml() {
   const ico = (m, c, art, label, badge) => `<button class="hmico" data-m="${m}" style="--c:${c}"><span class="hi-t">${art}${badge ? `<b class="hi-b">${badge}</b>` : ''}</span><span class="hi-l">${label}</span></button>`;
   const svg = (inner, vb = '0 0 64 64') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
   // 아이콘·가운데 그림: 다은이 그린 그림 파일(UIA). 신속 경기는 원래 solo 그림 그대로
-  const RANK = UIA('rank'), PKG = UIA('pkg'), CRAZY = UIA('crazy'), PRAC2 = UIA('practice'), HERO = UIA('hero'), PLAY = UIA('play');
+  const RANK = UIA('rank'), PKG = UIA('pkg'), CRAZY = UIA('crazy'), PRAC2 = UIA('practice'), PLAY = UIA('play');
   const bag0 = bagArr()[0] || curBall;
-  return `<div class="hmstage"><div class="hmhero"><span class="hm-best"><span>BEST</span><b>${meta.best || 0}</b></span><span class="hm-art">${HERO}</span></div>`
+  return `<div class="hmstage"><div class="hmhero"><span class="hm-best"><span>BEST</span><b>${meta.best || 0}</b></span></div>`
     + `<div class="hmcol">${ico('rankboard', '#f3b22a', RANK, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv">${UIA('pass')}<b>${lv}</b></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('pkg', '#e8558f', PKG, '패키지')}</div>`
     + `<span></span>`
     + `<div class="hmcol">${ico('quick', '#4aa3ff', HART.solo, '신속 경기')}${ico('practice', '#3fbf6f', PRAC2, '연습 경기')}${ico('crazy', '#ff3d9a', CRAZY, '크레이지', 'NEW')}</div></div>`

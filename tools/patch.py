@@ -417,9 +417,9 @@ function homeMainHtml() {
   const ico = (m, c, art, label, badge) => `<button class="hmico" data-m="${m}" style="--c:${c}"><span class="hi-t">${art}${badge ? `<b class="hi-b">${badge}</b>` : ''}</span><span class="hi-l">${label}</span></button>`;
   const svg = (inner, vb = '0 0 64 64') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
   // 아이콘·가운데 그림: 다은이 그린 그림 파일(UIA). 신속 경기는 원래 solo 그림 그대로
-  const RANK = UIA('rank'), PKG = UIA('pkg'), CRAZY = UIA('crazy'), PRAC2 = UIA('practice'), HERO = UIA('hero'), PLAY = UIA('play');
+  const RANK = UIA('rank'), PKG = UIA('pkg'), CRAZY = UIA('crazy'), PRAC2 = UIA('practice'), PLAY = UIA('play');
   const bag0 = bagArr()[0] || curBall;
-  return `<div class="hmstage"><div class="hmhero"><span class="hm-best"><span>BEST</span><b>${meta.best || 0}</b></span><span class="hm-art">${HERO}</span></div>`
+  return `<div class="hmstage"><div class="hmhero"><span class="hm-best"><span>BEST</span><b>${meta.best || 0}</b></span></div>`
     + `<div class="hmcol">${ico('rankboard', '#f3b22a', RANK, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv">${UIA('pass')}<b>${lv}</b></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('pkg', '#e8558f', PKG, '패키지')}</div>`
     + `<span></span>`
     + `<div class="hmcol">${ico('quick', '#4aa3ff', HART.solo, '신속 경기')}${ico('practice', '#3fbf6f', PRAC2, '연습 경기')}${ico('crazy', '#ff3d9a', CRAZY, '크레이지', 'NEW')}</div></div>`
@@ -884,6 +884,17 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 #scorebar .srow .sn{background:var(--sbB);color:#fff;border-right:calc(1.5px*var(--u)) solid var(--ink2);text-shadow:0 1px 0 var(--ink2)}
 #scorebar .srow.on .sn{background:#ffd84a;color:var(--ink2);text-shadow:none}
 #scorebar .prac{background:var(--paper);color:var(--ink2)}
+""")
+
+# 30) 홈 배경(2026-12-05 대표님 「홈화면 배경이 더 세련되고 간지나게」): 다은 그림 = 밤 볼링장 전체 배경(가운데 레인·핀 역광, 네온 분홍·하늘)
+#   home-bg.webp를 홈 전체에 깔고(가운데 레인 그림 hm-art는 뺌), 같은 크기의 핀·빛 분리본 home-glow.webp를 위에 겹쳐 천천히 숨 쉬듯 밝아졌다 어두워짐
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 30 홈 배경 */
+#menu.hm{background:#140c22;isolation:isolate}
+#menu.hm::before,#menu.hm::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:top center/cover no-repeat}
+#menu.hm::before{background-image:url(assets/ui/home-bg.webp)}
+#menu.hm::after{background-image:url(assets/ui/home-glow.webp);transform-origin:50% 22%;animation:hmGlow 3.6s ease-in-out infinite}
+@keyframes hmGlow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.025)}}
+@media (prefers-reduced-motion:reduce){#menu.hm::after{animation:none;opacity:.8}}
 """)
 
 open(dst, 'w', encoding='utf-8').write(s)
