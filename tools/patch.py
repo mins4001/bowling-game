@@ -848,12 +848,7 @@ rep("function bumpTask(id, n = 1) {\n  if (assistOn()) return;", "function bumpT
 # 29) 다은 그림 에셋(2026-12-05 대표님 「세아 모든 이미지를 다은 시켜서 에셋 제작해. 1 홈 중앙 이미지 2 에셋이 아닌 모든 버튼 아이콘 3 점수판(이미지 참조)」
 #     → 1차 광택풍은 「이건 맞드라이브 느낌」으로 반려, 2차 평면 카툰 스티커체 사용). 그림은 game/assets/ui/*.webp
 #   - 채팅·설정·뒤로 버튼: 글자(←)·선 그림 대신 그림 파일
-#   - 점수판: 대표님 참고 사진(볼링장 모니터)처럼 검은 번호 줄·주황 작은 칸·빨간 점수 칸, 상대 줄은 하늘·파랑. 스트라이크·스페어·거터·스플릿은 다은 기호
-rep("function scoreRow(frames, n, fi, done, scores, marks) {",
-    "const MARK_IMG = { X: 'strike', '/': 'spare', '-': 'gutter' };\n"
-    "const markHtml = m => MARK_IMG[m] ? `<img src=\"assets/ui/mk-${MARK_IMG[m]}.webp\" alt=\"${m}\" draggable=\"false\">` : m || '';\n"
-    "function scoreRow(frames, n, fi, done, scores, marks) {")
-rep("(_, k) => `<i>${mk[k] || ''}</i>`)", "(_, k) => `<i>${markHtml(mk[k])}</i>`)")
+#   - 점수판: 모니터식으로 바꿨다가 2026-12-05 대표님 「점수판은 초기버전으로 되돌려」 → 원본 점수판 그대로(기호 그림·색 CSS 뺌)
 rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 29 그림 버튼 */
 .hbtn.backbtn{font-size:0;color:transparent;display:inline-grid;place-items:center;padding:calc(5px*var(--u)) calc(9px*var(--u))}
 .hbtn.backbtn::before,.hbtn.gearbtn::before,.hmchat::before{content:'';display:block;width:calc(22px*var(--u));height:calc(22px*var(--u));background:center/contain no-repeat}
@@ -864,26 +859,6 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 .hbtn.gearbtn > svg,.hmchat > svg{display:none}
 #hudSet > svg{display:none}
 #hudSet::before{content:'';display:inline-block;vertical-align:middle;width:1.35em;height:1.35em;margin-right:.3em;background:url(assets/ui/gear.webp) center/contain no-repeat}
-/* 29 점수판: 볼링장 모니터 */
-#scorebar,.scoreboard{--sbN:#1b1026;--sbS:#ff9a1f;--sbB:#ee3b24;background:var(--sbN);color:#fff;border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:calc(8px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
-#rsBoardOpp,#scorebar .srow+.srow{--sbS:#4fc3f7;--sbB:#1e6ff0}
-#scorebar .fr,.scoreboard .fr{border-right:calc(1.5px*var(--u)) solid var(--ink2)}
-#scorebar .fr:last-child,.scoreboard .fr:last-child{border-right:0}
-#scorebar .fr .fn,.scoreboard .fr .fn{background:var(--sbN);color:#4fd3ff;font-family:var(--font-display);font-weight:400;font-size:calc(9px*var(--u));line-height:1.6}
-#scorebar .fr .fb,.scoreboard .fr .fb{background:var(--sbS);border-top:calc(1.5px*var(--u)) solid var(--ink2)}
-#scorebar .fr .fb i,.scoreboard .fr .fb i{color:var(--ink2);border-left:calc(1.5px*var(--u)) solid var(--ink2);border-bottom:calc(1.5px*var(--u)) solid var(--ink2);position:relative}
-#scorebar .fr .fb i img,.scoreboard .fr .fb i img{width:92%;height:92%;object-fit:contain}
-#scorebar .fr b,.scoreboard .fr b{background:var(--sbB);color:#fff;text-shadow:0 calc(1.5px*var(--u)) 0 var(--ink2),calc(1px*var(--u)) 0 0 var(--ink2),calc(-1px*var(--u)) 0 0 var(--ink2)}
-#scorebar .fr.cur .fn{background:#ffd84a;color:var(--ink2)}
-#scorebar .fr.cur .fb,#scorebar .fr.cur b{filter:brightness(1.15)}
-.scoreboard .fr.cur .fn{background:var(--sbN)}
-#scorebar .fr.split .fb i:first-child,.scoreboard .fr.split .fb i:first-child{outline:0;border-radius:0;background:url(assets/ui/mk-split.webp) center/88% no-repeat}
-#scorebar .srow{opacity:.75}
-#scorebar .srow.on{opacity:1}
-#scorebar .srow+.srow{border-top:calc(2px*var(--u)) solid var(--ink2)}
-#scorebar .srow .sn{background:var(--sbB);color:#fff;border-right:calc(1.5px*var(--u)) solid var(--ink2);text-shadow:0 1px 0 var(--ink2)}
-#scorebar .srow.on .sn{background:#ffd84a;color:var(--ink2);text-shadow:none}
-#scorebar .prac{background:var(--paper);color:var(--ink2)}
 """)
 
 # 30) 홈 배경(2026-12-05 대표님 「홈화면 배경이 더 세련되고 간지나게」): 다은 그림 = 밤 볼링장 전체 배경(가운데 레인·핀 역광, 네온 분홍·하늘)
