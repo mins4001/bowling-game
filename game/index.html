@@ -769,6 +769,36 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+/* 29 그림 버튼 */
+.hbtn.backbtn{font-size:0;color:transparent;display:inline-grid;place-items:center;padding:calc(5px*var(--u)) calc(9px*var(--u))}
+.hbtn.backbtn::before,.hbtn.gearbtn::before,.hmchat::before{content:'';display:block;width:calc(22px*var(--u));height:calc(22px*var(--u));background:center/contain no-repeat}
+.hbtn.backbtn::before{background-image:url(assets/ui/back.webp)}
+.hbtn.gearbtn::before{background-image:url(assets/ui/gear.webp)}
+.hmchat::before{background-image:url(assets/ui/chat.webp)}
+.hbtn.gearbtn{display:inline-grid;place-items:center;padding:calc(5px*var(--u)) calc(8px*var(--u))}
+.hbtn.gearbtn > svg,.hmchat > svg{display:none}
+#hudSet > svg{display:none}
+#hudSet::before{content:'';display:inline-block;vertical-align:middle;width:1.35em;height:1.35em;margin-right:.3em;background:url(assets/ui/gear.webp) center/contain no-repeat}
+/* 29 점수판: 볼링장 모니터 */
+#scorebar,.scoreboard{--sbN:#1b1026;--sbS:#ff9a1f;--sbB:#ee3b24;background:var(--sbN);color:#fff;border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:calc(8px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+#rsBoardOpp,#scorebar .srow+.srow{--sbS:#4fc3f7;--sbB:#1e6ff0}
+#scorebar .fr,.scoreboard .fr{border-right:calc(1.5px*var(--u)) solid var(--ink2)}
+#scorebar .fr:last-child,.scoreboard .fr:last-child{border-right:0}
+#scorebar .fr .fn,.scoreboard .fr .fn{background:var(--sbN);color:#4fd3ff;font-family:var(--font-display);font-weight:400;font-size:calc(9px*var(--u));line-height:1.6}
+#scorebar .fr .fb,.scoreboard .fr .fb{background:var(--sbS);border-top:calc(1.5px*var(--u)) solid var(--ink2)}
+#scorebar .fr .fb i,.scoreboard .fr .fb i{color:var(--ink2);border-left:calc(1.5px*var(--u)) solid var(--ink2);border-bottom:calc(1.5px*var(--u)) solid var(--ink2);position:relative}
+#scorebar .fr .fb i img,.scoreboard .fr .fb i img{width:92%;height:92%;object-fit:contain}
+#scorebar .fr b,.scoreboard .fr b{background:var(--sbB);color:#fff;text-shadow:0 calc(1.5px*var(--u)) 0 var(--ink2),calc(1px*var(--u)) 0 0 var(--ink2),calc(-1px*var(--u)) 0 0 var(--ink2)}
+#scorebar .fr.cur .fn{background:#ffd84a;color:var(--ink2)}
+#scorebar .fr.cur .fb,#scorebar .fr.cur b{filter:brightness(1.15)}
+.scoreboard .fr.cur .fn{background:var(--sbN)}
+#scorebar .fr.split .fb i:first-child,.scoreboard .fr.split .fb i:first-child{outline:0;border-radius:0;background:url(assets/ui/mk-split.webp) center/88% no-repeat}
+#scorebar .srow{opacity:.75}
+#scorebar .srow.on{opacity:1}
+#scorebar .srow+.srow{border-top:calc(2px*var(--u)) solid var(--ink2)}
+#scorebar .srow .sn{background:var(--sbB);color:#fff;border-right:calc(1.5px*var(--u)) solid var(--ink2);text-shadow:0 1px 0 var(--ink2)}
+#scorebar .srow.on .sn{background:#ffd84a;color:var(--ink2);text-shadow:none}
+#scorebar .prac{background:var(--paper);color:var(--ink2)}
 .crzinfo{display:block;overflow:hidden;border-radius:calc(14px*var(--u));border:calc(3px*var(--u)) solid var(--ink2);background:var(--paper);color:var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
 .crzinfo[hidden]{display:none}
 .crzinfo .cband{background:#ff3d9a;border-radius:0}
@@ -815,7 +845,7 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hi-lv em{font-style:normal;font-size:calc(10px*var(--u));font-weight:900}
 .hmhero{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .hm-art{position:absolute;left:50%;top:calc(30px*var(--u));bottom:0;width:60%;transform:translateX(-50%)}
-.hm-art svg{display:block;width:100%;height:100%}
+.hm-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .hm-best{position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:center;overflow:hidden;border-radius:calc(10px*var(--u));background:var(--paper);border:calc(3px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);white-space:nowrap}
 .hm-best span{align-self:stretch;display:grid;place-items:center;padding:0 calc(8px*var(--u));background:#ff5a4e;border-right:calc(3px*var(--u)) solid var(--ink2);font-size:calc(10px*var(--u));font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 1px 0 rgba(27,16,38,.45)}
 .hm-best b{padding:calc(3px*var(--u)) calc(10px*var(--u));font-family:var(--font-display);font-weight:400;font-size:calc(17px*var(--u));color:var(--ink2);line-height:1.1}
@@ -823,8 +853,9 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 #menu .hmico .hi-t{background:var(--paper);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2),inset 0 calc(7px*var(--u)) 0 var(--c);border-radius:calc(14px*var(--u))}
 #menu .hmico .hi-t > img,#menu .hmico .hi-t > svg{width:76%;height:76%;margin-top:calc(5px*var(--u));filter:none}
 #menu .hmico:active .hi-t{box-shadow:0 calc(1px*var(--u)) 0 var(--ink2),inset 0 calc(7px*var(--u)) 0 var(--c)}
-#menu .hi-lv{margin-top:calc(5px*var(--u));padding:calc(3px*var(--u)) calc(7px*var(--u));border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:calc(9px*var(--u));background:linear-gradient(#fff27a,#f2b21c);color:var(--ink2);text-shadow:none}
-#menu .hi-lv b{font-size:calc(20px*var(--u))}
+#menu .hi-lv{position:relative;display:grid;place-items:center;width:80%;height:80%;margin-top:calc(5px*var(--u));padding:0;border:0;background:none;color:var(--ink2);text-shadow:none}
+#menu .hi-lv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#menu .hi-lv b{position:relative;margin-top:14%;font-size:calc(17px*var(--u))}
 #menu .hmbtn{height:auto;min-height:0;padding:0 0 calc(8px*var(--u));background:var(--paper);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;box-shadow:0 calc(4px*var(--u)) 0 var(--ink2);border-radius:calc(16px*var(--u))}
 #menu .hmbtn .hb-band{position:relative;z-index:1;flex:none;display:block;padding:calc(4px*var(--u)) calc(9px*var(--u));background:var(--c);border-bottom:calc(3px*var(--u)) solid var(--ink2);border-radius:calc(13px*var(--u)) calc(13px*var(--u)) 0 0;font-size:calc(10px*var(--u));font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 1px 0 rgba(27,16,38,.45);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu .hmbtn.b-tour .hb-band{color:var(--ink2);text-shadow:none}
@@ -6936,56 +6967,8 @@ function renderStage() {
   el.className = 'pcard';
   el.innerHTML = `<button class="pc-avbtn" id="avatarOpen" aria-label="프로필">${avatarHtml(myAvatar(), 'lg')}</button><div class="pc-mid"><b>${esc(meta.nick)}</b><span>${S.name} 단계 · ${S.tasks.length ? `과제 ${done}/${S.tasks.length}` : '모든 단계 완료'}</span><i style="--p:${Math.round(prog * 100)}%"></i></div><button class="pc-rank" id="rankOpen" aria-label="랭킹 보기">${TROPHY}<span>${AUTH.user ? `<b>${meta.rating}</b><em>${rankTier(meta.rating)}</em>` : '<b>—</b><em>게스트</em>'}</span></button>`;
 }
-/* 홈 스티커 그림: 원래 그림처럼 먹선 4(100칸 기준)·그라데이션·흰 광택·반짝이 */
-const STK = (() => {
-  const INKC = '#1b1026', O = `stroke="${INKC}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
-  let n = 0;
-  const lg = (a, b, h) => { const id = 'stk' + (++n); return [id, `<linearGradient id="${id}" x1="0" y1="0" x2="${h ? 1 : 0}" y2="${h ? 0 : 1}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`]; };
-  const rg = (a, b) => { const id = 'stk' + (++n); return [id, `<radialGradient id="${id}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`]; };
-  const svg = (defs, body, vb = '0 0 100 100') => `<svg viewBox="${vb}" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
-  const spark = (x, y, s, c = '#ffe45c') => { const k = s * .2; return `<path d="M${x} ${y - s}Q${x + k} ${y - k} ${x + s} ${y}Q${x + k} ${y + k} ${x} ${y + s}Q${x - k} ${y + k} ${x - s} ${y}Q${x - k} ${y - k} ${x} ${y - s}z" fill="${c}" stroke="${INKC}" stroke-width="2.5" stroke-linejoin="round"/>`; };
-  const star = (cx, cy, R, r) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return d + 'z'; };
-  const ball = (cx, cy, r, a, b, hole, sw = 4) => { const [g, d] = rg(a, b); return [d, `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${g})" stroke="${INKC}" stroke-width="${sw}"/><path d="M${cx - r * .66} ${cy - r * .1}A${r * .7} ${r * .7} 0 0 1 ${cx - r * .14} ${cy - r * .66}" fill="none" stroke="#fff" stroke-width="${r * .12}" stroke-linecap="round" opacity=".75"/>` + [[.16, -.3, .13], [.46, -.06, .13], [.16, .1, .15]].map(([x, y, h]) => `<circle cx="${cx + r * x}" cy="${cy + r * y}" r="${r * h}" fill="${hole}"/>`).join('')]; };
-  const PIN = 'M10 0c2.6 0 3.6 2.6 3.6 6.2 0 2.4-.8 4.4-1.7 6.2 3.7 3.8 5.6 8.6 5.6 14.4 0 7.6-3 12.2-7.5 12.2S2.5 34.4 2.5 26.8c0-5.8 1.9-10.6 5.6-14.4-.9-1.8-1.7-3.8-1.7-6.2C6.4 2.6 7.4 0 10 0z';
-  const pin = (x, y, s, g, sw = 4) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="${PIN}" fill="url(#${g})" stroke="${INKC}" stroke-width="${sw / s}" stroke-linejoin="round"/><path d="M6.5 11.3h7M6.1 14.5h7.8" stroke="#ff4a5a" stroke-width="2.1"/><path d="M6.4 19.5c-1.1 3-1.3 6.6-.5 10" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></g>`;
-  const gloss = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="#fff" opacity=".5"/>`;
-  return {
-    rank() {
-      const [g, gd] = lg('#fff27a', '#f2a417'), [s, sd] = lg('#ffffff', '#b4aecb'), [b, bd] = lg('#ffc893', '#d6702f'), [st, std] = lg('#fff6a0', '#f5b21c');
-      const num = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Bungee,'Arial Black',sans-serif" font-size="17" fill="${INKC}">${t}</text>`;
-      return svg(gd + sd + bd + std, `<rect x="10" y="54" width="28" height="36" rx="4" fill="url(#${s})" ${O}/><rect x="62" y="62" width="28" height="28" rx="4" fill="url(#${b})" ${O}/><rect x="36" y="40" width="28" height="50" rx="4" fill="url(#${g})" ${O}/>${gloss(14, 58, 14, 4)}${gloss(40, 44, 14, 4)}${gloss(66, 66, 14, 4)}${num(24, 79, 2)}${num(50, 66, 1)}${num(76, 84, 3)}<path d="${star(50, 21, 15, 6.5)}" fill="url(#${st})" ${O}/>${spark(17, 30, 6)}${spark(84, 38, 5, '#fff')}`);
-    },
-    pkg() {
-      const [bx, bxd] = lg('#c9a2ff', '#7440e0'), [ld, ldd] = lg('#e2c9ff', '#9a64f2'), [rb, rbd] = lg('#fff27a', '#f2a417');
-      const bow = m => `<path d="M50 33C${50 + m * 10} 14 ${50 + m * 28} 14 ${50 + m * 25} 26C${50 + m * 23} 33 ${50 + m * 12} 34 50 33z" fill="url(#${rb})" ${O}/>`;
-      return svg(bxd + ldd + rbd, `<rect x="17" y="46" width="66" height="42" rx="5" fill="url(#${bx})" ${O}/><rect x="11" y="32" width="78" height="17" rx="5" fill="url(#${ld})" ${O}/><rect x="43" y="32" width="14" height="56" fill="url(#${rb})" ${O}/>${bow(-1)}${bow(1)}<circle cx="50" cy="32" r="5.5" fill="url(#${rb})" ${O}/>${gloss(15, 35.5, 22, 4.5)}${gloss(22, 51, 5.5, 26)}${spark(86, 17, 7)}${spark(13, 20, 5, '#fff')}`);
-    },
-    crazy() {
-      const [bd, bb] = ball(40, 60, 30, '#ff9ad6', '#9b2fe0', INKC), [bt, btd] = lg('#fff8a0', '#ffad14');
-      return svg(bd + btd, `${bb}<path d="M71 5L49 45h14l-8 38 33-50H73l9-28z" fill="url(#${bt})" ${O}/>${gloss(66, 14, 4, 12)}${spark(16, 20, 7, '#7fe6ff')}${spark(90, 86, 5)}`);
-    },
-    prac() {
-      const [tg, tgd] = lg('#8ff5ad', '#25a356'), [pg, pgd] = lg('#ffffff', '#ddd3ec', 1);
-      return svg(tgd + pgd, `<circle cx="38" cy="60" r="30" fill="url(#${tg})" ${O}/><circle cx="38" cy="60" r="19" fill="#fff" stroke="${INKC}" stroke-width="3"/><circle cx="38" cy="60" r="9" fill="#ff4a5a" stroke="${INKC}" stroke-width="3"/>${pin(46, 22, 1.25, pg)}${pin(64, 14, 1.4, pg)}${spark(14, 18, 6)}`);
-    },
-    play() {
-      const [g, d] = rg('#ff8a7a', '#e2352b');
-      return svg(d, `<circle cx="50" cy="50" r="40" fill="url(#${g})" ${O}/><path d="M41 31l27 19-27 19z" fill="#fff" ${O}/><path d="M22 42a30 30 0 0 1 20-21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>`);
-    },
-    hero() {
-      const [wd, wdd] = lg('#c68650', '#f3c98f'), [gt, gtd] = lg('#3d2f5e', '#1c1430'), [pg, pgd] = lg('#ffffff', '#ddd3ec', 1);
-      const [bd, bb] = ball(100, 181, 25, '#6d6aa8', '#17122c', '#ff4a5a', 4);
-      const row = (y, xs) => xs.map(x => pin(x - 5, y, 0.5, pg, 2.6)).join('');
-      const arrows = [75.4, 87.7, 100, 112.3, 124.6].map(x => `<path d="M${x} 132l3.4 8.5h-6.8z" fill="${INKC}" opacity=".6"/>`).join('');
-      return svg(wdd + gtd + pgd + bd + `<radialGradient id="hmGlow"><stop offset="0" stop-color="#ffe6aa" stop-opacity=".34"/><stop offset="1" stop-color="#ffe6aa" stop-opacity="0"/></radialGradient>`,
-        `<ellipse cx="100" cy="58" rx="96" ry="56" fill="url(#hmGlow)"/>`
-        + `<path d="M71 36h9L30 214H11z" fill="url(#${gt})" ${O}/><path d="M120 36h9l60 178h-19z" fill="url(#${gt})" ${O}/>`
-        + `<path d="M80 36h40l50 178H30z" fill="url(#${wd})" ${O}/><path d="M90 36L65 214M110 36l25 178" stroke="#7a4a22" stroke-opacity=".18" stroke-width="1.3"/><path d="M95 40h5L86 210H70z" fill="#fff" opacity=".16"/>${arrows}`
-        + row(15, [83.5, 94.5, 105.5, 116.5]) + row(18.5, [89, 100, 111]) + row(22, [94.5, 105.5]) + row(25.5, [100])
-        + `<ellipse cx="100" cy="207" rx="24" ry="5" fill="${INKC}" opacity=".35"/>${bb}${spark(36, 66, 7)}${spark(166, 98, 5, '#fff')}`, '0 0 200 222');
-    },
-  };
-})();
+/* 홈 그림(2026-12-05 대표님 「모든 이미지를 다은 시켜서 에셋 제작」): 다은 2차(원래 PIN CRASH 평면 카툰 스티커체) → assets/ui/*.webp */
+const UIA = (n, cls = '') => `<img class="uia ${cls}" src="assets/ui/${n}.webp" alt="" draggable="false">`;
 function homeMainHtml() {
   const S = STAGES[meta.stage];
   const done = S.tasks.filter(t => taskVal(t.id) >= t.need).length;
@@ -6993,12 +6976,11 @@ function homeMainHtml() {
   const pp = passState(), lv = passLv(pp), ready = passReady(pp), T = typeof tourActive === 'function' ? tourActive() : null;
   const ico = (m, c, art, label, badge) => `<button class="hmico" data-m="${m}" style="--c:${c}"><span class="hi-t">${art}${badge ? `<b class="hi-b">${badge}</b>` : ''}</span><span class="hi-l">${label}</span></button>`;
   const svg = (inner, vb = '0 0 64 64') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
-  // 아이콘·가운데 그림(2026-12-05 「아이콘 에셋 재구성」→「지금 스타일이랑 너무 안 맞음」): 원래 그림(트로피·상점·공 webp)처럼
-  //   굵은 먹선 + 위는 밝고 아래는 어두운 그라데이션 + 흰 광택 + 반짝이 스티커 그림(STK). 신속 경기는 원래 solo 그림 그대로
-  const RANK = STK.rank(), PKG = STK.pkg(), CRAZY = STK.crazy(), PRAC2 = STK.prac(), HERO = STK.hero(), PLAY = STK.play();
+  // 아이콘·가운데 그림: 다은이 그린 그림 파일(UIA). 신속 경기는 원래 solo 그림 그대로
+  const RANK = UIA('rank'), PKG = UIA('pkg'), CRAZY = UIA('crazy'), PRAC2 = UIA('practice'), HERO = UIA('hero'), PLAY = UIA('play');
   const bag0 = bagArr()[0] || curBall;
   return `<div class="hmstage"><div class="hmhero"><span class="hm-best"><span>BEST</span><b>${meta.best || 0}</b></span><span class="hm-art">${HERO}</span></div>`
-    + `<div class="hmcol">${ico('rankboard', '#f3b22a', RANK, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv"><b>${lv}</b><em>LV</em></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('pkg', '#e8558f', PKG, '패키지')}</div>`
+    + `<div class="hmcol">${ico('rankboard', '#f3b22a', RANK, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv">${UIA('pass')}<b>${lv}</b></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('pkg', '#e8558f', PKG, '패키지')}</div>`
     + `<span></span>`
     + `<div class="hmcol">${ico('quick', '#4aa3ff', HART.solo, '신속 경기')}${ico('practice', '#3fbf6f', PRAC2, '연습 경기')}${ico('crazy', '#ff3d9a', CRAZY, '크레이지', 'NEW')}</div></div>`
     + `<button class="hmleague" data-m="grow" aria-label="성장 단계 보기"><span class="hl-t"><b>${S.name} 단계</b><em>${S.tasks.length ? `과제 ${done}/${S.tasks.length}` : '모든 단계 완료'}</em></span><i style="--p:${Math.round(prog * 100)}%"></i></button>`
@@ -7191,8 +7173,10 @@ $('#suGo').addEventListener('click', () => {
 });
 
 /* ================= HUD ================= */
+const MARK_IMG = { X: 'strike', '/': 'spare', '-': 'gutter' };
+const markHtml = m => MARK_IMG[m] ? `<img src="assets/ui/mk-${MARK_IMG[m]}.webp" alt="${m}" draggable="false">` : m || '';
 function scoreRow(frames, n, fi, done, scores, marks) {
-  return frames.map((F, i) => { const mk = marks(i); const nb = i === n - 1 ? 3 : 2; const boxes = Array.from({ length: nb }, (_, k) => `<i>${mk[k] || ''}</i>`).join(''); return `<div class="fr ${i === fi && !done ? 'cur' : ''} ${F.split ? 'split' : ''}"><span class="fn">${i + 1}</span><span class="fb">${boxes}</span><b>${scores[i] ?? ''}</b></div>`; }).join('');
+  return frames.map((F, i) => { const mk = marks(i); const nb = i === n - 1 ? 3 : 2; const boxes = Array.from({ length: nb }, (_, k) => `<i>${markHtml(mk[k])}</i>`).join(''); return `<div class="fr ${i === fi && !done ? 'cur' : ''} ${F.split ? 'split' : ''}"><span class="fn">${i + 1}</span><span class="fb">${boxes}</span><b>${scores[i] ?? ''}</b></div>`; }).join('');
 }
 function updateHud() {
   if (!session) return;
