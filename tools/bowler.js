@@ -854,6 +854,8 @@ const BOWLER = (() => {
      맞드라이브 테섭 p3d-stick.js 와 같은 방식: 툰 명암 + 옷 2단 명암 + 텍스처 보라·주황·흰 칸을 유니폼 색으로 다시 칠하기(p3d-parts.js mkRecolor)
      + 모델 머리를 숨기고 그 자리에 3D 카툰 머리(얼굴)·헤어·헤어밴드(p3d-parts.js mkParts)를 Head 뼈에 붙여요. 부품 파일(p3d-parts.js)은 맞드라이브 것을 그대로 복사.
      옷 색은 맞드라이브 기본 유니폼 t8(888TTC KOREA: 검정 상의, 흰 테두리, 반바지 #3a3f52 — 맞드라이브 partsSet 규칙 그대로) */
+  // 2026-12-05 대표님 「유니폼 색깔별·맞드라이브 머리스타일 상점 출시」: 게임이 setLook 으로 KIT 을 바꿔요(모델 오기 전이면 KIT 만 바꿔 두고, 오면 그 값으로 칠해요)
+  let lookRU = null, lookHair = null;
   const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#f2f2f4', skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
   const ramp = (() => { const d = new Uint8Array([205, 205, 205, 255, 232, 232, 232, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
   function clothShade(sh) {
@@ -950,7 +952,7 @@ const BOWLER = (() => {
       RU.uShoe.value.set(KIT.shoe); RU.uSkin.value.set(KIT.skin);
       RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
     }
-    bodyLook = { PM, RU };   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
+    bodyLook = { PM, RU }; if (BASEC) lookRU = RU;   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
     if (HM && bones.Head) {
       const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = m.userData.mdl = mdLit(clothShade); m.customProgramCacheKey = () => 'bwPart'; return m; };
       const HG = new THREE.Group(); HG.position.copy(HM.lc); HG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(HM.X, HM.Y, HM.Z)); HG.scale.setScalar(HM.rl);
@@ -977,7 +979,8 @@ const BOWLER = (() => {
         dress();
         inkHull(parts.head, OUT / headW);   // 머리(구) 외곽선. 머리카락 먹선은 dress()가 같은 두께로 바꿔요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
-        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
+        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };
+        lookHair = id => { st.hairId = id; reset(); };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
     }
   }
@@ -1229,6 +1232,12 @@ const BOWLER = (() => {
     rackDraw(!!session && mode !== 'title' && mode !== 'menu' && mode !== 'boot' && mode !== 'spectate');
   }
   return {
+    // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
+    setLook(k = {}) {
+      for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId']) if (k[n]) KIT[n] = k[n];
+      if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); }
+      if (lookHair) lookHair(KIT.hairId);
+    },
     init() {
       try { build(); } catch (e) { console.error('bowler', e); return; }
       const pm = import('./p3d-parts.js?v=1203a').catch(e => { console.warn('bowler parts', e); return null; });

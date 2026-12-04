@@ -897,5 +897,62 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 @media (prefers-reduced-motion:reduce){#menu.hm::after{animation:none;opacity:.8}}
 """)
 
+# 32) 상점 유니폼·헤어(2026-12-05 대표님 「유니폼 각종 색깔별로 상점에 출시하고 맞드라이브에 있는 머리스타일 전부 상점에 출시. 일단 가격은 전부 무료」)
+#   유니폼 = 기본 유니폼(888TTC) 색 13가지, 헤어 = 맞드라이브 상점 머리 26종(모델 assets/p3d/hair/*.glb 맞드라이브 배포본 복사, 이름도 맞드라이브 것).
+#   가격 0 → 「무료」로 받으면 바로 착용. 보유·착용은 이 기기 meta.cos / meta.look(서버 지갑 owned 와 따로). 볼러 모습은 BOWLER.setLook
+rep('<div class="seg tabs" id="shTabs"><button data-f="event">이벤트</button>', '<div class="seg tabs" id="shTabs"><button data-f="event">이벤트</button><button data-f="uni">유니폼</button><button data-f="hair">헤어</button>')
+rep("  const TABS = ['event', 'plastic', 'urethane', 'hybrid', 'solid', 'pearl'];", "  const TABS = ['event', 'uni', 'hair', 'plastic', 'urethane', 'hybrid', 'solid', 'pearl'];")
+rep("function openShop() {", r"""const UNI = {
+  black: { name: '블랙', shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52' },
+  white: { name: '화이트', shirt: '#f4f4f6', sleeve: '#e2e2e8', trim: '#1b1026', shorts: '#2a2f3a' },
+  red: { name: '레드', shirt: '#c8302b', sleeve: '#a8261f', trim: '#f2f2f2', shorts: '#2a2a30' },
+  orange: { name: '오렌지', shirt: '#f07a1f', sleeve: '#d0631a', trim: '#f2f2f2', shorts: '#2a2a30' },
+  yellow: { name: '옐로', shirt: '#f3c21f', sleeve: '#d9a913', trim: '#1b1026', shorts: '#2a2a30' },
+  green: { name: '그린', shirt: '#2e9b4f', sleeve: '#247d3f', trim: '#f2f2f2', shorts: '#24302a' },
+  mint: { name: '민트', shirt: '#3fd1b0', sleeve: '#2fb194', trim: '#1b1026', shorts: '#2a3a3a' },
+  sky: { name: '스카이', shirt: '#4fb8f0', sleeve: '#3a9ad0', trim: '#ffffff', shorts: '#2a3a55' },
+  blue: { name: '블루', shirt: '#2f6fe0', sleeve: '#2559b8', trim: '#f2f2f2', shorts: '#1f2a44' },
+  navy: { name: '네이비', shirt: '#1c2b55', sleeve: '#162246', trim: '#ffd23a', shorts: '#2a2f3a' },
+  purple: { name: '퍼플', shirt: '#6b3e9b', sleeve: '#4b1e7a', trim: '#4fd3ff', shorts: '#241a33' },
+  pink: { name: '네온 핑크', shirt: '#ff3d9a', sleeve: '#d92f82', trim: '#f2f2f2', shorts: '#2a1f33' },
+  gray: { name: '그레이', shirt: '#8a8d96', sleeve: '#70737c', trim: '#1b1026', shorts: '#3a3f52' },
+};
+const HAIRS = [['std', '기본 짧은 머리'], ['twoblock', '투블럭'], ['bob', '단발'], ['long', '사이드뱅 장발'], ['straight', '긴 생머리'], ['hime', '히메컷'], ['part', '가르마펌'], ['regent', '리젠트'], ['bun', '번'], ['pony', '하이 포니테일'], ['lowpony', '로우 포니테일'], ['wolf', '울프컷'], ['wave', '웨이브 장발'], ['twin', '양갈래'], ['braid', '땋은 머리'], ['spike', '스파이크'], ['mohawk', '모히칸'], ['bowl', '바가지'], ['dumpling', '쌍경단'], ['topknot', '닌자 상투'], ['afro', '뭉게구름'], ['bald', '반짝 민머리'], ['thunder', '천둥 날개'], ['pompadour', '로큰롤'], ['drill', '공주 드릴'], ['alch', '연금술사 웨이브']];
+const COS_PRICE = 0;   // 일단 전부 무료(대표님 2026-12-05)
+if (!meta.look || !UNI[meta.look.kit]) meta.look = { kit: 'black', hair: (meta.look && meta.look.hair) || 'std' };
+if (!HAIRS.some(h => h[0] === meta.look.hair)) meta.look.hair = 'std';
+if (!Array.isArray(meta.cos)) meta.cos = [];
+for (const k of ['uni:black', 'hair:std']) if (!meta.cos.includes(k)) meta.cos.push(k);
+function wearLook() { try { const U = UNI[meta.look.kit]; BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + meta.look.hair }); } catch (e) { console.warn('look', e); } }
+const uniSvg = U => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8l-14 8 5 13 6-3v8h26v-8l6 3 5-13-14-8c-2 4-6 6-10 6s-8-2-10-6z" fill="${U.shirt}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/><path d="M8 16l5 13 6-3-3-14z M56 16l-5 13-6-3 3-14z" fill="${U.sleeve}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/><path d="M22 8c2 4 6 6 10 6s8-2 10-6" fill="none" stroke="${U.trim}" stroke-width="3"/><path d="M19 37h26l2 19H35l-3-9-3 9H17z" fill="${U.shorts}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/></svg>`;
+function cosHtml() {
+  const tile = (key, art, name) => { const own = meta.cos.includes(key), on = key === 'uni:' + meta.look.kit || key === 'hair:' + meta.look.hair;
+    return `<div class="costile ${on ? 'on' : ''}"><span class="cos-art">${art}</span><b>${name}</b>${on ? '<span class="pbadge own">착용 중</span>' : `<button class="pbuy" data-cos="${key}">${own ? '착용' : COS_PRICE ? COIN + COS_PRICE : '무료'}</button>`}</div>`; };
+  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).map(k => tile('uni:' + k, uniSvg(UNI[k]), UNI[k].name)).join('')}</div>`;
+  if (shopFilter === 'hair') return `<div class="cosgrid">${HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('')}</div>`;
+  return '';
+}
+$('#shop').addEventListener('click', e => {
+  const c = e.target.closest('[data-cos]'); if (!c) return;
+  const key = c.dataset.cos, [kind, id] = key.split(':');
+  if (!meta.cos.includes(key)) meta.cos.push(key);
+  if (kind === 'uni') meta.look.kit = id; else meta.look.hair = id;
+  saveMeta(); wearLook(); audio.pick(); renderShop();
+  toast(`착용했어요 · ${kind === 'uni' ? UNI[id].name + ' 유니폼' : HAIRS.find(h => h[0] === id)[1]}`);
+});
+function openShop() {""")
+rep("  $('#shList').innerHTML = (shopFilter === 'event' ? bagCard + emoCards : '') + list.map(", "  $('#shList').innerHTML = (shopFilter === 'event' ? bagCard + emoCards : '') + cosHtml() + list.map(")
+rep("  BOWLER.init();", "  BOWLER.init(); wearLook();")
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 32 유니폼·헤어 */
+.cosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--u))}
+.costile{display:grid;justify-items:center;gap:calc(4px*var(--u));padding:calc(8px*var(--u)) calc(4px*var(--u)) calc(9px*var(--u));background:var(--paper);color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:calc(12px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+.costile.on{outline:calc(3px*var(--u)) solid #ff3d9a;outline-offset:calc(1px*var(--u))}
+.costile .cos-art{display:grid;place-items:center;width:calc(64px*var(--u));height:calc(64px*var(--u));border-radius:calc(10px*var(--u));background:#2a1d40;overflow:hidden}
+.costile .cos-art svg{width:84%;height:84%}
+.costile .cos-art img{width:100%;height:100%;object-fit:cover}
+.costile b{font-size:calc(12px*var(--u));font-weight:900;text-align:center;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.costile .pbuy,.costile .pbadge{font-size:calc(11.5px*var(--u));padding:calc(3px*var(--u)) calc(12px*var(--u))}
+""")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

@@ -769,6 +769,15 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+/* 32 유니폼·헤어 */
+.cosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--u))}
+.costile{display:grid;justify-items:center;gap:calc(4px*var(--u));padding:calc(8px*var(--u)) calc(4px*var(--u)) calc(9px*var(--u));background:var(--paper);color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:calc(12px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+.costile.on{outline:calc(3px*var(--u)) solid #ff3d9a;outline-offset:calc(1px*var(--u))}
+.costile .cos-art{display:grid;place-items:center;width:calc(64px*var(--u));height:calc(64px*var(--u));border-radius:calc(10px*var(--u));background:#2a1d40;overflow:hidden}
+.costile .cos-art svg{width:84%;height:84%}
+.costile .cos-art img{width:100%;height:100%;object-fit:cover}
+.costile b{font-size:calc(12px*var(--u));font-weight:900;text-align:center;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.costile .pbuy,.costile .pbadge{font-size:calc(11.5px*var(--u));padding:calc(3px*var(--u)) calc(12px*var(--u))}
 /* 30 홈 배경 */
 #menu.hm{background:#140c22;isolation:isolate}
 #menu.hm::before,#menu.hm::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:top center/cover no-repeat}
@@ -1773,7 +1782,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
     <section class="overlay" id="shop" hidden>
       <div class="awning"></div>
       <div class="shtop"><div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="shBack" aria-label="뒤로">←</button><h2>BALL SHOP</h2></div><div class="shopStats"><span class="coin" id="shCoins"></span></div></div>
-      <div class="seg tabs" id="shTabs"><button data-f="event">이벤트</button><button data-f="plastic">플라스틱</button><button data-f="urethane">우레탄</button><button data-f="hybrid">하이브리드</button><button data-f="solid">솔리드</button><button data-f="pearl">펄</button></div></div>
+      <div class="seg tabs" id="shTabs"><button data-f="event">이벤트</button><button data-f="uni">유니폼</button><button data-f="hair">헤어</button><button data-f="plastic">플라스틱</button><button data-f="urethane">우레탄</button><button data-f="hybrid">하이브리드</button><button data-f="solid">솔리드</button><button data-f="pearl">펄</button></div></div>
             <div id="shCompare" hidden><div class="shead"><span>포켓 라인으로 비교 · 하우스 패턴, 27km/h, 공마다 보통 회전</span></div><canvas id="shCmpCanvas"></canvas><div class="cmptable" id="shCmpTable"></div></div>
       <div id="shList"></div>
       <div class="cmpbar" id="shCmpBar" hidden></div>
@@ -4557,6 +4566,8 @@ const BOWLER = (() => {
      맞드라이브 테섭 p3d-stick.js 와 같은 방식: 툰 명암 + 옷 2단 명암 + 텍스처 보라·주황·흰 칸을 유니폼 색으로 다시 칠하기(p3d-parts.js mkRecolor)
      + 모델 머리를 숨기고 그 자리에 3D 카툰 머리(얼굴)·헤어·헤어밴드(p3d-parts.js mkParts)를 Head 뼈에 붙여요. 부품 파일(p3d-parts.js)은 맞드라이브 것을 그대로 복사.
      옷 색은 맞드라이브 기본 유니폼 t8(888TTC KOREA: 검정 상의, 흰 테두리, 반바지 #3a3f52 — 맞드라이브 partsSet 규칙 그대로) */
+  // 2026-12-05 대표님 「유니폼 색깔별·맞드라이브 머리스타일 상점 출시」: 게임이 setLook 으로 KIT 을 바꿔요(모델 오기 전이면 KIT 만 바꿔 두고, 오면 그 값으로 칠해요)
+  let lookRU = null, lookHair = null;
   const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#f2f2f4', skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
   const ramp = (() => { const d = new Uint8Array([205, 205, 205, 255, 232, 232, 232, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
   function clothShade(sh) {
@@ -4653,7 +4664,7 @@ const BOWLER = (() => {
       RU.uShoe.value.set(KIT.shoe); RU.uSkin.value.set(KIT.skin);
       RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
     }
-    bodyLook = { PM, RU };   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
+    bodyLook = { PM, RU }; if (BASEC) lookRU = RU;   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
     if (HM && bones.Head) {
       const pmat = (col, o = {}) => { const m = new THREE.MeshToonMaterial({ color: col, gradientMap: ramp, map: o.map || null, side: THREE.DoubleSide }); m.onBeforeCompile = m.userData.mdl = mdLit(clothShade); m.customProgramCacheKey = () => 'bwPart'; return m; };
       const HG = new THREE.Group(); HG.position.copy(HM.lc); HG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(HM.X, HM.Y, HM.Z)); HG.scale.setScalar(HM.rl);
@@ -4680,7 +4691,8 @@ const BOWLER = (() => {
         dress();
         inkHull(parts.head, OUT / headW);   // 머리(구) 외곽선. 머리카락 먹선은 dress()가 같은 두께로 바꿔요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
-        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
+        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };
+        lookHair = id => { st.hairId = id; reset(); };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
     }
   }
@@ -4932,6 +4944,12 @@ const BOWLER = (() => {
     rackDraw(!!session && mode !== 'title' && mode !== 'menu' && mode !== 'boot' && mode !== 'spectate');
   }
   return {
+    // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
+    setLook(k = {}) {
+      for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId']) if (k[n]) KIT[n] = k[n];
+      if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); }
+      if (lookHair) lookHair(KIT.hairId);
+    },
     init() {
       try { build(); } catch (e) { console.error('bowler', e); return; }
       const pm = import('./p3d-parts.js?v=1203a').catch(e => { console.warn('bowler parts', e); return null; });
@@ -7478,6 +7496,44 @@ const specBars = B => {
   const m = (k, v, lo, hi) => `<div class="mtr"><span>${k}</span><i style="--p:${clamp((v - lo) / (hi - lo), 0.06, 1) * 100}%"></i></div>`;
   return `<div class="spec2">${m('마찰', B.muDry, 0.04, 0.3)}${m('오일 버팀', 0.055 - B.muOil, 0, 0.047)}${m('꺾임', B.diff, 0, 0.06)}${m('반응 속도', 2.7 - B.rg, 0, 0.26)}</div>`;
 };
+const UNI = {
+  black: { name: '블랙', shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52' },
+  white: { name: '화이트', shirt: '#f4f4f6', sleeve: '#e2e2e8', trim: '#1b1026', shorts: '#2a2f3a' },
+  red: { name: '레드', shirt: '#c8302b', sleeve: '#a8261f', trim: '#f2f2f2', shorts: '#2a2a30' },
+  orange: { name: '오렌지', shirt: '#f07a1f', sleeve: '#d0631a', trim: '#f2f2f2', shorts: '#2a2a30' },
+  yellow: { name: '옐로', shirt: '#f3c21f', sleeve: '#d9a913', trim: '#1b1026', shorts: '#2a2a30' },
+  green: { name: '그린', shirt: '#2e9b4f', sleeve: '#247d3f', trim: '#f2f2f2', shorts: '#24302a' },
+  mint: { name: '민트', shirt: '#3fd1b0', sleeve: '#2fb194', trim: '#1b1026', shorts: '#2a3a3a' },
+  sky: { name: '스카이', shirt: '#4fb8f0', sleeve: '#3a9ad0', trim: '#ffffff', shorts: '#2a3a55' },
+  blue: { name: '블루', shirt: '#2f6fe0', sleeve: '#2559b8', trim: '#f2f2f2', shorts: '#1f2a44' },
+  navy: { name: '네이비', shirt: '#1c2b55', sleeve: '#162246', trim: '#ffd23a', shorts: '#2a2f3a' },
+  purple: { name: '퍼플', shirt: '#6b3e9b', sleeve: '#4b1e7a', trim: '#4fd3ff', shorts: '#241a33' },
+  pink: { name: '네온 핑크', shirt: '#ff3d9a', sleeve: '#d92f82', trim: '#f2f2f2', shorts: '#2a1f33' },
+  gray: { name: '그레이', shirt: '#8a8d96', sleeve: '#70737c', trim: '#1b1026', shorts: '#3a3f52' },
+};
+const HAIRS = [['std', '기본 짧은 머리'], ['twoblock', '투블럭'], ['bob', '단발'], ['long', '사이드뱅 장발'], ['straight', '긴 생머리'], ['hime', '히메컷'], ['part', '가르마펌'], ['regent', '리젠트'], ['bun', '번'], ['pony', '하이 포니테일'], ['lowpony', '로우 포니테일'], ['wolf', '울프컷'], ['wave', '웨이브 장발'], ['twin', '양갈래'], ['braid', '땋은 머리'], ['spike', '스파이크'], ['mohawk', '모히칸'], ['bowl', '바가지'], ['dumpling', '쌍경단'], ['topknot', '닌자 상투'], ['afro', '뭉게구름'], ['bald', '반짝 민머리'], ['thunder', '천둥 날개'], ['pompadour', '로큰롤'], ['drill', '공주 드릴'], ['alch', '연금술사 웨이브']];
+const COS_PRICE = 0;   // 일단 전부 무료(대표님 2026-12-05)
+if (!meta.look || !UNI[meta.look.kit]) meta.look = { kit: 'black', hair: (meta.look && meta.look.hair) || 'std' };
+if (!HAIRS.some(h => h[0] === meta.look.hair)) meta.look.hair = 'std';
+if (!Array.isArray(meta.cos)) meta.cos = [];
+for (const k of ['uni:black', 'hair:std']) if (!meta.cos.includes(k)) meta.cos.push(k);
+function wearLook() { try { const U = UNI[meta.look.kit]; BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + meta.look.hair }); } catch (e) { console.warn('look', e); } }
+const uniSvg = U => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8l-14 8 5 13 6-3v8h26v-8l6 3 5-13-14-8c-2 4-6 6-10 6s-8-2-10-6z" fill="${U.shirt}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/><path d="M8 16l5 13 6-3-3-14z M56 16l-5 13-6-3 3-14z" fill="${U.sleeve}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/><path d="M22 8c2 4 6 6 10 6s8-2 10-6" fill="none" stroke="${U.trim}" stroke-width="3"/><path d="M19 37h26l2 19H35l-3-9-3 9H17z" fill="${U.shorts}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/></svg>`;
+function cosHtml() {
+  const tile = (key, art, name) => { const own = meta.cos.includes(key), on = key === 'uni:' + meta.look.kit || key === 'hair:' + meta.look.hair;
+    return `<div class="costile ${on ? 'on' : ''}"><span class="cos-art">${art}</span><b>${name}</b>${on ? '<span class="pbadge own">착용 중</span>' : `<button class="pbuy" data-cos="${key}">${own ? '착용' : COS_PRICE ? COIN + COS_PRICE : '무료'}</button>`}</div>`; };
+  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).map(k => tile('uni:' + k, uniSvg(UNI[k]), UNI[k].name)).join('')}</div>`;
+  if (shopFilter === 'hair') return `<div class="cosgrid">${HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('')}</div>`;
+  return '';
+}
+$('#shop').addEventListener('click', e => {
+  const c = e.target.closest('[data-cos]'); if (!c) return;
+  const key = c.dataset.cos, [kind, id] = key.split(':');
+  if (!meta.cos.includes(key)) meta.cos.push(key);
+  if (kind === 'uni') meta.look.kit = id; else meta.look.hair = id;
+  saveMeta(); wearLook(); audio.pick(); renderShop();
+  toast(`착용했어요 · ${kind === 'uni' ? UNI[id].name + ' 유니폼' : HAIRS.find(h => h[0] === id)[1]}`);
+});
 function openShop() { renderShop(); showOnly('#shop'); $('#shop').scrollTop = 0; }
 function renderShop() {
   $('#shCoins').innerHTML = coinTxt(meta.coins);
@@ -7488,7 +7544,7 @@ function renderShop() {
     const P = EMO_PACKS[p], own = meta.owned.includes(p);
     return `<div class="shopcard emocard ${own ? 'isown' : ''}"><div class="sc-head"><span class="orb2 emoorb">${EMO[P.keys[2]].svg}</span><div class="sc-t"><span class="chiprow"><span class="tchip">이모티콘</span>${own || !P.list ? '' : `<span class="salechip">${Math.round((1 - P.price / P.list) * 100)}% 할인</span>`}</span><b>${P.name}</b><small class="ttl">「${P.title}」</small></div>${own ? '<span class="pbadge own">보유</span>' : `<div class="saleprice">${P.list ? `<s>${P.list.toLocaleString()}</s>` : ''}<button class="pbuy ${meta.coins < P.price ? 'poor' : ''}" data-emopack="${p}">${COIN}${P.price.toLocaleString()}</button></div>`}</div><div class="emogrid">${P.keys.map(k => `<figure>${EMO[k].svg}<figcaption>${EMO[k].name}</figcaption></figure>`).join('')}</div><p class="bagnow">${own ? '온라인 경기·채팅의 이모티콘 창에서 바로 쓸 수 있어요' : '사면 온라인 경기·채팅에서 쓸 수 있어요'}</p></div>`;
   }).join('');
-  $('#shList').innerHTML = (shopFilter === 'event' ? bagCard + emoCards : '') + list.map(b => {
+  $('#shList').innerHTML = (shopFilter === 'event' ? bagCard + emoCards : '') + cosHtml() + list.map(b => {
     const B = BALLS[b], own = ownsBall(b), base = B.price === 0, cmp = compare.includes(b), inBag = meta.bag.includes(b);
     const price = own ? `<span class="pbadge own">${inBag ? '가방 속' : '보유'}</span>` : base ? `<span class="pbadge lock">${LOCK}${unlockStageOf('balls', b)}</span>` : `<button class="pbuy ${meta.coins < B.price ? 'poor' : ''}" data-buy="${b}">${COIN}${B.price.toLocaleString()}</button>`;
     return `<div class="shopcard t-${B.type} ${cmp ? 'cmp' : ''} ${own ? 'isown' : ''}"><div class="sc-head" data-info="${b}"><span class="orb2">${ballIcon(b)}</span><div class="sc-t"><span class="tchip">${B.cover}</span><b>${B.name}</b>${B.title ? `<small class="ttl">「${B.title}」</small>` : ''}</div>${price}</div>${specBars(B)}${traitHtml(B)}<p class="good">${B.good}</p><p class="weak2">${B.weak}</p><div class="sc-foot"><button class="cmpbtn" data-cmp="${b}" aria-pressed="${cmp}">${cmp ? '✓ 비교 중' : '+ 비교'}</button><button class="trybtn" data-try="${b}">▶ 체험</button><em>RG ${B.rg.toFixed(2)} · 디퍼렌셜 ${B.diff.toFixed(3)}</em></div></div>`;
@@ -7795,7 +7851,7 @@ $('#homeStage').addEventListener('click', e => { if (e.target.closest('#avatarOp
 
 /* 상점: 옆으로 밀어서 탭 넘기기 */
 (() => {
-  const TABS = ['event', 'plastic', 'urethane', 'hybrid', 'solid', 'pearl'];
+  const TABS = ['event', 'uni', 'hair', 'plastic', 'urethane', 'hybrid', 'solid', 'pearl'];
   let sx = 0, sy = 0, st = 0, on = false;
   const el = $('#shop');
   el.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest('#shTabs,#shCompare,.cmpbar')) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true });
@@ -9101,7 +9157,7 @@ async function boot() {
   quality = settings.quality === 'auto' ? 'high' : settings.quality;
   applyQuality(); resize();
   buildAlley();
-  BOWLER.init(); window.__pcBowler = BOWLER; window.__pcSwing = () => swing;
+  BOWLER.init(); wearLook(); window.__pcBowler = BOWLER; window.__pcSwing = () => swing;
   // 타이틀 배경용 핀
   sim = PHYS.create(RAP); sim.rackFull(); buildPinMeshes();
   mode = 'title';
