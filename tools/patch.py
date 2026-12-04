@@ -356,13 +356,12 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + '''
 .hi-lv b{font-family:var(--font-display);font-weight:400;font-size:calc(24px*var(--u))}
 .hi-lv em{font-style:normal;font-size:calc(10px*var(--u));font-weight:900}
 .hmhero{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.hmhero::before{content:"";position:absolute;left:50%;top:-30%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(40% 60% at 32% 0%,rgba(255,230,170,.16),transparent 70%),radial-gradient(40% 60% at 68% 0%,rgba(255,230,170,.16),transparent 70%)}
-.hm-lane{position:absolute;left:50%;bottom:4%;width:46%;height:70%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,.18) 0 4%,transparent 4% 96%,rgba(0,0,0,.18) 96%),repeating-linear-gradient(90deg,#e7b57a 0 calc(6px*var(--u)),#dba66a calc(6px*var(--u)) calc(12px*var(--u)));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);border-radius:2px;opacity:.9}
-.hm-lane::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(#160f24,transparent)}
-.hm-wm{position:absolute;z-index:1;left:0;right:0;top:4%;text-align:center;font-family:var(--font-display);font-size:calc(74px*var(--u));line-height:1;color:rgba(255,255,255,.06);letter-spacing:.02em}
-.hm-wm small{display:block;font-size:calc(17px*var(--u));letter-spacing:.2em;color:rgba(255,255,255,.08)}
-.hm-art{position:absolute;left:50%;bottom:2%;width:62%;max-width:calc(220px*var(--u));aspect-ratio:1.4;transform:translateX(-50%)}
-.hm-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(8px*var(--u)) calc(6px*var(--u)) rgba(0,0,0,.4))}
+.hm-art{position:absolute;left:50%;top:calc(30px*var(--u));bottom:0;width:60%;transform:translateX(-50%)}
+.hm-art svg{display:block;width:100%;height:100%}
+.hm-best{position:absolute;z-index:2;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:baseline;gap:calc(6px*var(--u));padding:calc(3px*var(--u)) calc(12px*var(--u));border-radius:999px;background:rgba(15,10,25,.55);border:calc(2px*var(--u)) solid rgba(255,255,255,.12);white-space:nowrap}
+.hm-best span{font-size:calc(10px*var(--u));font-weight:900;letter-spacing:.12em;color:#c9b8ee}
+.hm-best b{font-family:var(--font-display);font-weight:400;font-size:calc(17px*var(--u));color:#ffd84a;line-height:1}
+.hmico.crazy .hi-t{background:linear-gradient(180deg,rgba(255,255,255,.2) 0 18%,transparent 45%,rgba(0,0,0,.14)),linear-gradient(135deg,#ff3d9a,#8a3dff)}
 .hmleague{all:unset;cursor:pointer;display:grid;gap:calc(6px*var(--u));justify-items:center;padding:0 calc(6px*var(--u))}
 .hl-t{display:flex;align-items:baseline;gap:calc(8px*var(--u))}
 .hl-t b{font-size:calc(19px*var(--u));font-weight:900;color:#fff;text-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
@@ -398,16 +397,27 @@ rep("function renderHome() {\n  renderStage();\n", r"""function homeMainHtml() {
   const pp = passState(), lv = passLv(pp), ready = passReady(pp), T = typeof tourActive === 'function' ? tourActive() : null;
   const ico = (m, c, art, label, badge) => `<button class="hmico" data-m="${m}" style="--c:${c}"><span class="hi-t">${art}${badge ? `<b class="hi-b">${badge}</b>` : ''}</span><span class="hi-l">${label}</span></button>`;
   const svg = (inner, vb = '0 0 64 64') => `<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
-  const REC = svg(`<rect x="9" y="8" width="46" height="50" rx="6" fill="#fff4e0" ${SW}/><rect x="17" y="36" width="7" height="14" rx="1.5" fill="#ff5a4e" ${SW}/><rect x="28.5" y="27" width="7" height="23" rx="1.5" fill="#f3b22a" ${SW}/><rect x="40" y="18" width="7" height="32" rx="1.5" fill="#3fbf6f" ${SW}/>`);
+  // 아이콘(2026-12-05 대표님 「아이콘도 필요하면 에셋 제작해서 다시 구성」): 모두 같은 선 굵기(SW)·먹색 외곽선의 플랫 SVG로 통일
+  const RANK = svg(`<rect x="5" y="38" width="17" height="19" rx="2.5" fill="#d9d2ea" ${SW}/><rect x="23.5" y="30" width="17" height="27" rx="2.5" fill="#ffd84a" ${SW}/><rect x="42" y="44" width="17" height="13" rx="2.5" fill="#f0a868" ${SW}/><path d="M32 5l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6L32 22.4l-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1z" fill="#ffd84a" ${SW}/><path d="M30 40v10M12 46v6M51 49v3" stroke="#1b1026" stroke-width="3" stroke-linecap="round" opacity=".55"/>`);
+  const PKG = svg(`<rect x="11" y="28" width="42" height="28" rx="4" fill="#fff4e0" ${SW}/><rect x="7" y="19" width="50" height="11" rx="3" fill="#ffe9c7" ${SW}/><rect x="28" y="19" width="8" height="37" fill="#ffd84a" ${SW}/><path d="M32 19c-3-8-14-11-15-5-.6 4 7 5 15 5zM32 19c3-8 14-11 15-5 .6 4-7 5-15 5z" fill="#ffd84a" ${SW}/>`);
+  const CRAZY = svg(`${ballS(27, 38, 17, '#2a1a3e', '#ff3d9a')}<path d="M47 4L33 29h9.5l-5 23L56 23h-10z" fill="#ffd84a" ${SW}/>`);
   const QUICK = svg(`<path d="M6 26h14M3 34h16M8 42h12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>${ballS(40, 34, 16, INK, '#4aa3ff')}`);
   const PRAC = svg(`${pinS(10, 14, 0.95, '#3fbf6f')}${pinS(34, 14, 0.95, '#3fbf6f')}`);
-  const ALL = svg(`<rect x="8" y="8" width="21" height="21" rx="5" fill="#ff5a4e" ${SW}/><rect x="35" y="8" width="21" height="21" rx="5" fill="#4aa3ff" ${SW}/><rect x="8" y="35" width="21" height="21" rx="5" fill="#f3b22a" ${SW}/><rect x="35" y="35" width="21" height="21" rx="5" fill="#3fbf6f" ${SW}/>`);
+  // 가운데 그림(2026-12-05 「중앙 메인 이미지도 깔끔하게」): 겹쳐 있던 큰 점수 글자·CSS 레인·공+핀 그림 대신 원근 레인 한 장(핀 10개·스팟·공)
+  const pinRow = (y, xs, s) => xs.map(x => pinS(x - 10 * s, y, s, '#ff5a4e')).join('');
+  const arrows = [75.4, 87.7, 100, 112.3, 124.6].map(x => `<path d="M${x} 133l3.2 8h-6.4z" fill="#15121a" opacity=".55"/>`).join('');
+  const HERO = `<svg viewBox="0 0 200 222" aria-hidden="true"><defs><radialGradient id="hmGlow"><stop offset="0" stop-color="#ffe6aa" stop-opacity=".32"/><stop offset="1" stop-color="#ffe6aa" stop-opacity="0"/></radialGradient><linearGradient id="hmWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9824d"/><stop offset="1" stop-color="#eab97f"/></linearGradient></defs>`
+    + `<ellipse cx="100" cy="58" rx="96" ry="56" fill="url(#hmGlow)"/>`
+    + `<path d="M72 36h8L30 214H13z" fill="#2c2040" stroke="#1b1026" stroke-width="2" stroke-linejoin="round"/><path d="M120 36h8l59 178h-17z" fill="#2c2040" stroke="#1b1026" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="M80 36h40l50 178H30z" fill="url(#hmWood)" stroke="#1b1026" stroke-width="2" stroke-linejoin="round"/><path d="M90 36L65 214M100 36v178M110 36l25 178" stroke="#000" stroke-opacity=".07" stroke-width="1.2"/>${arrows}`
+    + pinRow(15, [83.5, 94.5, 105.5, 116.5], 0.5) + pinRow(18.5, [89, 100, 111], 0.5) + pinRow(22, [94.5, 105.5], 0.5) + pinRow(25.5, [100], 0.5)
+    + `<ellipse cx="100" cy="207" rx="23" ry="4.5" fill="#1b1026" opacity=".3"/>${ballS(100, 183, 23, '#ff5a4e', INK)}</svg>`;
   const PLAY = svg('<path d="M20 12l32 20-32 20z" fill="#fff" stroke="#1b1026" stroke-width="4" stroke-linejoin="round"/>');
   const bag0 = bagArr()[0] || curBall;
-  return `<div class="hmstage"><div class="hmhero"><span class="hm-wm">${meta.best || 0}<small>BEST SCORE</small></span><span class="hm-lane"></span><span class="hm-art">${HART.solo}</span></div>`
-    + `<div class="hmcol">${ico('rankboard', '#6a5590', TROPHY, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv"><b>${lv}</b><em>LV</em></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('rec', '#6a5590', REC, '내 기록')}</div>`
+  return `<div class="hmstage"><div class="hmhero"><span class="hm-best"><span>BEST</span><b>${meta.best || 0}</b></span><span class="hm-art">${HERO}</span></div>`
+    + `<div class="hmcol">${ico('rankboard', '#6a5590', RANK, '랭킹')}${ico('pass', '#a06bff', `<span class="hi-lv"><b>${lv}</b><em>LV</em></span>`, '배틀패스', ready ? `${ready}` : '')}${ico('pkg', '#e8558f', PKG, '패키지')}</div>`
     + `<span></span>`
-    + `<div class="hmcol">${ico('quick', '#4aa3ff', QUICK, '신속 경기')}${ico('practice', '#3fbf6f', PRAC, '연습 경기')}${ico('solo', '#6a5590', ALL, '모든 모드')}</div></div>`
+    + `<div class="hmcol">${ico('quick', '#4aa3ff', QUICK, '신속 경기')}${ico('practice', '#3fbf6f', PRAC, '연습 경기')}${ico('crazy', '#c13cff', CRAZY, '크레이지', 'NEW').replace('class="hmico"', 'class="hmico crazy"')}</div></div>`
     + `<button class="hmleague" data-m="grow" aria-label="성장 단계 보기"><span class="hl-t"><b>${S.name} 단계</b><em>${S.tasks.length ? `과제 ${done}/${S.tasks.length}` : '모든 단계 완료'}</em></span><i style="--p:${Math.round(prog * 100)}%"></i></button>`
     + `<div class="hmplay"><button class="hmbtn b-onl ${AUTH.user ? '' : 'lock'}" data-m="online">${HART.online}<b>온라인</b><em>${AUTH.user ? '랭크 · 대전' : '🔒 로그인 필요'}</em></button>`
     + `<button class="hmbtn b-main" data-m="game">${PLAY}<b>일반 경기</b><em>10프레임</em></button>`
@@ -434,6 +444,8 @@ rep("  else if (m === 'info') openInfo();\n});",
     "  else if (m === 'rankboard') openRank();\n"
     "  else if (m === 'pass') openPass();\n"
     "  else if (m === 'chat') openChat();\n"
+    "  else if (m === 'pkg') { shopFilter = 'event'; openShop(); }   // 패키지 = 상점 이벤트 탭(3볼백·이모티콘 팩 묶음)\n"
+    "  else if (m === 'crazy') openSetup('crazy');\n"
     "  else if (m === 'rec' || m === 'grow' || m === 'bag' || m === 'profile') { infoTab = m === 'profile' ? 'pf' : m; openInfo(); }\n});")
 rep("  const b = $('#chatBadge'); if (b) { b.hidden = !SOCIAL.unread; b.textContent = SOCIAL.unread > 9 ? '9+' : SOCIAL.unread; }\n",
     "  const b = $('#chatBadge'); if (b) { b.hidden = !SOCIAL.unread; b.textContent = SOCIAL.unread > 9 ? '9+' : SOCIAL.unread; }\n"
@@ -765,6 +777,66 @@ rep("function pinBandTex(body, band, glow) {\n  return canvasTex(32, 256, (g, w,
     "function pinBandTex(body, band, glow) {\n  const t = canvasTex(glow ? 1024 : 32, glow ? 1024 : 256, (g, w, h) => {\n")
 rep("    if (glow) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y(2), w, y(0) - y(2)); }\n  });\n}\n",
     "    if (glow) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, y(2), w, y(0) - y(2)); }\n  });\n  if (glow) pinLogo(t);\n  return t;\n}\n")
+
+
+# 28) 홈 정리 2차(2026-12-05 대표님 「사진 화면 제거. 이전으로 돌아가면 실제 이전화면이 나오게」「모든 모드 빼고 크레이지 모드 넣어줘」)
+#   ① 「모든 모드」 목록 화면(homeView 'solo', SOLO 기록 카드 + 경기 카드 4장)을 없앰. 경기 설정·토너먼트·결과에서 뒤로 가면
+#      전에는 이 목록으로 갔음 → 실제로 들어온 홈으로. openMenu('solo')는 모두 홈(main)으로 바뀜
+rep("  homeView = view || 'main';\n  const S = STAGES[meta.stage];", "  homeView = view === 'solo' ? 'main' : view || 'main';   // 「모든 모드」 목록 화면은 없앰(28) → 홈으로\n  const S = STAGES[meta.stage];")
+rep("  if (m === 'solo' || m === 'online') { homeView = m; renderHome(); $('#menu').scrollTop = 0; }", "  if (m === 'online') { homeView = m; renderHome(); $('#menu').scrollTop = 0; }")
+#   ② 크레이지 모드: 5프레임, 프레임마다 엉뚱한 규칙 하나(쇳덩이 공·슈퍼 훅·빙판 레인·깃털 핀·달 중력). 혼자하기 전용(온라인·토너먼트 영향 없음)
+#      규칙은 공 성질(sim.throw에 넘기는 ballDef 사본)과 그 투구의 물리 세계(중력·핀 무게)만 바꿈 → 매 투구 freshSim이 새 세계라 다음 프레임에 남지 않음.
+#      버티는 핀(캐리 보정)은 끔 = 순수 물리. 기록(신속 최고·평균)엔 안 넣고, 코인은 신속 경기와 같음
+rep("      if (!sim.firstBallRack || (typeof window !== 'undefined' && window.__noCarry)) return;", "      if (!sim.firstBallRack || sim.noCarry || (typeof window !== 'undefined' && window.__noCarry)) return;")
+rep("function startRoll() {\n", r"""const CRAZY = [
+  { id: 'heavy', name: '쇳덩이 공', d: '공이 쇳덩이처럼 무거워요. 핀이 사방으로 날아가요', ball: B => ({ ...B, mass: 17, bounce: null, carry: 1 }) },
+  { id: 'hook', name: '슈퍼 훅', d: '공이 말도 안 되게 꺾여요. 바깥에서 던져 보세요', ball: B => ({ ...B, muOil: B.muOil * 2.2, muDry: B.muDry * 1.9, diff: B.diff + 0.035, fx: { ...(B.fx || {}), tame: null } }) },
+  { id: 'ice', name: '빙판 레인', d: '레인이 꽁꽁 얼었어요. 공이 꺾이지 않고 곧게 미끄러져요', ball: B => ({ ...B, muDry: B.muOil * 0.5, muOil: B.muOil * 0.5, diff: 0, fx: { ...(B.fx || {}), keep: 0, late: null, rev: null } }) },
+  { id: 'feather', name: '깃털 핀', d: '핀이 깃털처럼 가벼워요. 스치기만 해도 쓰러져요', sim: s => { for (const p of s.pins) p.col.setMass(0.45); } },
+  { id: 'moon', name: '달 중력', d: '중력이 약해져서 핀이 둥실둥실 떠올라요', sim: s => { s.world.gravity = { x: 0, y: -9.81 * 0.28, z: 0 }; } },
+];
+const isCrazy = (S = session) => !!S && S.mode === 'crazy' && !S.online;
+function crazyRule(S = session, id) {
+  if (!isCrazy(S)) return null;
+  if (!S.crz) { const ids = []; for (let i = 0; i < S.n; i++) { const pool = CRAZY.filter(c => !ids.includes(c.id)); ids.push(pool[Math.floor(Math.random() * pool.length)].id); } S.crz = ids; }   // 프레임마다 미리 정해 둠(이어하기 저장에 같이)
+  return CRAZY.find(c => c.id === (id || S.crz[Math.min(S.fi, S.n - 1)])) || null;
+}
+const crazyBall = (B, r = crazyRule()) => r && r.ball ? r.ball(B) : B;
+function crazyFx(s, r = crazyRule()) { if (!s || !r) return; s.noCarry = true; if (r.sim) try { r.sim(s); } catch (e) {} }
+function crazyBanner() { const r = crazyRule(); if (!r || session.crzShown === session.fi) return; session.crzShown = session.fi; banner(r.name, `${Math.min(session.fi + 1, session.n)}프레임 · ${r.d}`); }
+function startRoll() {
+""")
+rep("  syncLaneSide();\n  freshSim(session.rack, session.oil);\n", "  syncLaneSide();\n  freshSim(session.rack, session.oil);\n  crazyFx(sim);\n")
+rep("  sim.throw(params, BALLS[curBall]);\n  lastThrow = { params, before,", "  const crz = crazyRule();\n  sim.throw(params, crazyBall(BALLS[curBall], crz));\n  lastThrow = { crz: crz && crz.id, params, before,")
+rep("  freshSim(L.before.rack, L.before.oil);\n  buildPinMeshes();\n  sim.throw(L.params, BALLS[L.ball]);", "  freshSim(L.before.rack, L.before.oil);\n  const crz = L.crz ? crazyRule(session, L.crz) : null; crazyFx(sim, crz);\n  buildPinMeshes();\n  sim.throw(L.params, crazyBall(BALLS[L.ball], crz));")
+rep("  previewSim.throw(params, BALLS[curBall]);", "  previewSim.throw(params, crazyBall(BALLS[curBall]));")
+rep("  if (S.n === 5 && !S.online) { meta.quick.games++;", "  if (S.n === 5 && !S.online && !isCrazy(S)) { meta.quick.games++;")
+rep("S.n === 5 ? 'QUICK GAME' : 'GAME OVER';", "isCrazy(S) ? 'CRAZY MODE' : S.n === 5 ? 'QUICK GAME' : 'GAME OVER';")
+rep("$('#rsAgain').dataset.again = online ? 'on:' + online.kind : (S.n === 5 ? 'quick' : 'game');", "$('#rsAgain').dataset.again = online ? 'on:' + online.kind : isCrazy(S) ? 'crazy' : (S.n === 5 ? 'quick' : 'game');")
+rep("mode: S.mode, spareRandom: S.spareRandom,", "mode: S.mode, crz: S.crz, spareRandom: S.spareRandom,")
+# 설정 화면: 제목 CRAZY MODE, 경기 방식(오픈/리그) 숨김, 규칙 안내 한 줄
+rep("  $('#suTitle').textContent = k === 'game' ? 'GAME' : k === 'quick' ? 'QUICK GAME' : 'PRACTICE';\n  $('#suSubWrap').hidden = k !== 'practice';\n  $('#suFmtWrap').hidden = k === 'practice';",
+    "  $('#suTitle').textContent = k === 'game' ? 'GAME' : k === 'quick' ? 'QUICK GAME' : k === 'crazy' ? 'CRAZY MODE' : 'PRACTICE';\n  $('#suSubWrap').hidden = k !== 'practice';\n  $('#suFmtWrap').hidden = k === 'practice' || k === 'crazy';\n"
+    "  let cz = $('#suCrazy'); if (!cz) { cz = document.createElement('div'); cz.id = 'suCrazy'; cz.className = 'crzinfo'; $('#suFmtWrap').before(cz); }\n"
+    "  cz.hidden = k !== 'crazy'; if (k === 'crazy') cz.innerHTML = `<b>5프레임 · 프레임마다 규칙이 바뀌어요</b><span>${CRAZY.map(c => `<i>${c.name}</i>`).join('')}</span><em>크레이지 점수는 기록에 남지 않아요</em>`;")
+rep("  const kind = k === 'practice' ? (spareMode ? 'spare' : 'practice') : 'game';", "  const kind = k === 'practice' ? (spareMode ? 'spare' : 'practice') : 'game', crazy = k === 'crazy';")
+rep("frames: k === 'quick' ? 5 : 10, lanes: kind === 'game' && setup.fmt === 'league' ? 2 : 1 });\n  session.spareRandom = setup.spareRandom; session.mode = k;\n  setOilMap(kind === 'practice');\n",
+    "frames: k === 'quick' || crazy ? 5 : 10, lanes: kind === 'game' && !crazy && setup.fmt === 'league' ? 2 : 1 });\n  session.spareRandom = setup.spareRandom; session.mode = k;\n  setOilMap(kind === 'practice');\n"
+    "  if (crazy) { crazyFx(sim); updateHud(); crazyBanner(); return; }\n")
+rep("function startRoll() {\n  syncLaneSide();", "function startRoll() {\n  if (isCrazy()) setTimeout(crazyBanner, 0);\n  syncLaneSide();")
+# HUD: 지금 규칙 칩(패턴 칩 옆)
+rep('<span class="chip" id="patChip"></span>', '<span class="chip" id="patChip"></span><span class="chip crzchip" id="crazyChip" hidden></span>')
+rep("  $('#oilBtn').hidden = S.kind !== 'practice' && S.kind !== 'game';", "  { const r = crazyRule(S), c = $('#crazyChip'); c.hidden = !r; if (r) c.textContent = '⚡ ' + r.name; }\n  $('#oilBtn').hidden = S.kind !== 'practice' && S.kind !== 'game';")
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """.crzinfo{display:grid;gap:calc(6px*var(--u));padding:calc(12px*var(--u));border-radius:calc(14px*var(--u));border:calc(3px*var(--u)) solid var(--ink2);background:linear-gradient(135deg,#ff3d9a,#8a3dff);color:#fff;box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.crzinfo[hidden]{display:none}
+.crzinfo b{font-size:calc(15px*var(--u));font-weight:900;text-shadow:0 calc(1.5px*var(--u)) 0 var(--ink2)}
+.crzinfo span{display:flex;flex-wrap:wrap;gap:calc(5px*var(--u))}
+.crzinfo i{font-style:normal;font-size:calc(11.5px*var(--u));font-weight:900;padding:calc(2px*var(--u)) calc(8px*var(--u));border-radius:999px;background:rgba(27,16,38,.35)}
+.crzinfo em{font-style:normal;font-size:calc(11px*var(--u));font-weight:800;opacity:.85}
+.crzchip{background:linear-gradient(135deg,#ff3d9a,#8a3dff)!important;color:#fff!important;font-weight:900}
+.crzchip[hidden]{display:none}
+""")
+rep("function bumpTask(id, n = 1) {\n  if (assistOn()) return;", "function bumpTask(id, n = 1) {\n  if (assistOn() || isCrazy()) return;   // 크레이지 모드는 성장 과제에 안 넣음(28)")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
