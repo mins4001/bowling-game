@@ -232,31 +232,31 @@ const BOWLER = (() => {
   function mkReturn() {
     const g = new THREE.Group(); g.name = 'ballReturn';
     const olR = makeOutline(OUT);
-    const RX = 0, zH = 30, zS = 76, RAIL = 23, GAP = 3.2, cy = RAIL + Math.sqrt(BALL_R * BALL_R - GAP * GAP);
+    const RX = 0, zH = 30, zS = 76, RAIL = 17, GAP = 3.2, cy = RAIL + Math.sqrt(BALL_R * BALL_R - GAP * GAP);
     const add = (geo, col, x, y, z) => { const m = new THREE.Mesh(geo, TM({ color: col })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
     // 겉모양(2026-12-04 대표님 「리턴기 외형 수정」, 참고 사진): 회색 금속 후드(위 모서리 둥근 상자, 정면 둥근 구멍) + 볼러 쪽으로 뻗은 트레이(둥근 검은 테) + 끝을 받치는 기둥 하나.
-    // 공 길(레일 높이 RAIL·간격 GAP, 후드 속 zH에서 나와 zS까지)과 수건 자리는 그대로
+    // 공 길(레일 높이 RAIL·간격 GAP, 후드 속 zH에서 나와 zS까지). 높이는 모두 RAIL 기준(2026-12-04 「리턴기 높이를 낮춰줘」 RAIL 23→17, 후드 40→32)
     const GREY = 0x8d9097, GREY_D = 0x5f6268, BLK = 0x1b1b20;
-    const hF = zH + 6, hB = zH - 12, hW = 18, hH = 40, hR = 6;   // 후드 앞면 z·뒷면 z·폭·높이·위 모서리 반지름
+    const hF = zH + 6, hB = zH - 12, hW = 18, hH = RAIL + 15, hR = 6;   // 후드 앞면 z·뒷면 z·폭·높이·위 모서리 반지름
     const hs = new THREE.Shape(); hs.moveTo(-hW / 2, 0); hs.lineTo(hW / 2, 0); hs.lineTo(hW / 2, hH - hR); hs.quadraticCurveTo(hW / 2, hH, hW / 2 - hR, hH); hs.lineTo(-hW / 2 + hR, hH); hs.quadraticCurveTo(-hW / 2, hH, -hW / 2, hH - hR); hs.closePath();
-    const hole = new THREE.Path(); hole.absarc(0, 27, 6.2, 0, Math.PI * 2, true); hs.holes.push(hole);   // 공 나오는 구멍(공 중심 높이 근처)
+    const hole = new THREE.Path(); hole.absarc(0, RAIL + 4, 6.2, 0, Math.PI * 2, true); hs.holes.push(hole);   // 공 나오는 구멍(공 중심 높이 근처)
     const hood = add(new THREE.ExtrudeGeometry(hs, { depth: hF - hB, bevelEnabled: false, curveSegments: 10 }), GREY, RX, 0, hB); addOutline(hood, olR);   // 후드
-    add(new THREE.CircleGeometry(6.2, 24), 0x0b0a10, RX, 27, hF - 9);                                    // 구멍 속 어둠
-    const ring = add(new THREE.TorusGeometry(6.5, 0.6, 8, 28), GREY_D, RX, 27, hF + 0.1); addOutline(ring, olR);   // 구멍 테
-    olBox(add(new THREE.BoxGeometry(hW + 0.2, 0.5, 0.2), GREY_D, RX, 15, hF + 0.05), hW + 0.2, 0.5, 0.2);   // 앞면 이음선
+    add(new THREE.CircleGeometry(6.2, 24), 0x0b0a10, RX, RAIL + 4, hF - 9);                                    // 구멍 속 어둠
+    const ring = add(new THREE.TorusGeometry(6.5, 0.6, 8, 28), GREY_D, RX, RAIL + 4, hF + 0.1); addOutline(ring, olR);   // 구멍 테
+    olBox(add(new THREE.BoxGeometry(hW + 0.2, 0.5, 0.2), GREY_D, RX, RAIL - 6, hF + 0.05), hW + 0.2, 0.5, 0.2);   // 앞면 이음선
     olBox(add(new THREE.BoxGeometry(hW + 4, 0.8, hF - hB + 4), BLK, RX, 0.4, (hF + hB) / 2), hW + 4, 0.8, hF - hB + 4);   // 바닥 받침판
     const tB = hF - 1, tE = zS + 6, tL = tE - tB, tW = 14;   // 트레이: 후드 앞에서 볼러 쪽 끝(tE, 여기서 반원으로 마감)까지
-    olBox(add(new THREE.BoxGeometry(tW, 4.6, tL), GREY, RX, 18.9, tB + tL / 2), tW, 4.6, tL);              // 트레이 몸통(회색)
-    const cap = add(new THREE.CylinderGeometry(tW / 2, tW / 2, 4.6, 24, 1, false, -Math.PI / 2, Math.PI), GREY, RX, 18.9, tE); addOutline(cap, olR);   // 끝 반원
-    olBox(add(new THREE.BoxGeometry(tW - 3, 0.4, tL), BLK, RX, 21.35, tB + tL / 2), tW - 3, 0.4, tL);     // 트레이 바닥(검정)
-    add(new THREE.CircleGeometry(tW / 2 - 1.5, 20, Math.PI, Math.PI), BLK, RX, 21.36, tE).rotation.x = -Math.PI / 2;
-    for (const s of [-1, 1]) { const r = add(new THREE.CylinderGeometry(1.25, 1.25, tL, 12), BLK, RX + s * (tW / 2 - 1.1), 22.6, tB + tL / 2); r.rotation.x = Math.PI / 2; addOutline(r, olR); }   // 옆 테(둥근 검은 고무)
-    const rim = add(new THREE.TorusGeometry(tW / 2 - 1.1, 1.25, 10, 24, Math.PI), BLK, RX, 22.6, tE); rim.rotation.set(-Math.PI / 2, 0, Math.PI); addOutline(rim, olR);   // 끝 둥근 테
+    olBox(add(new THREE.BoxGeometry(tW, 4.6, tL), GREY, RX, RAIL - 4.1, tB + tL / 2), tW, 4.6, tL);              // 트레이 몸통(회색)
+    const cap = add(new THREE.CylinderGeometry(tW / 2, tW / 2, 4.6, 24, 1, false, -Math.PI / 2, Math.PI), GREY, RX, RAIL - 4.1, tE); addOutline(cap, olR);   // 끝 반원
+    olBox(add(new THREE.BoxGeometry(tW - 3, 0.4, tL), BLK, RX, RAIL - 1.65, tB + tL / 2), tW - 3, 0.4, tL);     // 트레이 바닥(검정)
+    add(new THREE.CircleGeometry(tW / 2 - 1.5, 20, Math.PI, Math.PI), BLK, RX, RAIL - 1.64, tE).rotation.x = -Math.PI / 2;
+    for (const s of [-1, 1]) { const r = add(new THREE.CylinderGeometry(1.25, 1.25, tL, 12), BLK, RX + s * (tW / 2 - 1.1), RAIL - 0.4, tB + tL / 2); r.rotation.x = Math.PI / 2; addOutline(r, olR); }   // 옆 테(둥근 검은 고무)
+    const rim = add(new THREE.TorusGeometry(tW / 2 - 1.1, 1.25, 10, 24, Math.PI), BLK, RX, RAIL - 0.4, tE); rim.rotation.set(-Math.PI / 2, 0, Math.PI); addOutline(rim, olR);   // 끝 둥근 테
     for (const s of [-1, 1]) { const r = add(new THREE.CylinderGeometry(0.6, 0.6, tL, 10), 0x2c2c33, RX + s * GAP, RAIL - 0.1, tB + tL / 2); r.rotation.x = Math.PI / 2; }   // 공이 구르는 레일(트레이 속)
-    const post = add(new THREE.CylinderGeometry(1.6, 1.9, 16.6, 14), GREY_D, RX, 8.3, tE - 1); addOutline(post, olR);   // 받침 기둥
+    const post = add(new THREE.CylinderGeometry(1.6, 1.9, RAIL - 6.4, 14), GREY_D, RX, (RAIL - 6.4) / 2, tE - 1); addOutline(post, olR);   // 받침 기둥
     const foot = add(new THREE.CylinderGeometry(5, 5.4, 1, 24), BLK, RX, 0.5, tE - 1); addOutline(foot, olR);         // 둥근 발판
     scene.add(g);
-    RET = { RX: retX(-1), side: -1, zH, zS, cy, g };
+    RET = { RX: retX(-1), side: -1, zH, zS, cy, rail: RAIL, g };
     g.position.x = RET.RX;
     mkTowel();
   }
@@ -273,27 +273,53 @@ const BOWLER = (() => {
      리턴기 볼러 쪽 가장자리에 걸쳐 둔 수건(rest)을 오른손으로 집어, 고른 공을 문질러 닦고, 그 자리 가장자리에 내려놓아요.
      손에 든 수건(cap)은 공에 씌운 듯한 반구 조각: 닦을 땐 실제 공 위에, 옮길 땐 손바닥 밑 '가상 공'(anchor) 위에 둬요 */
   const TWL = { z: 0, rest: null, cap: null, on: false };
+  const _q = new THREE.Quaternion();   // 손에 든 수건 방향(부드럽게 따라가기)
   function mkTowel() {
-    const R = RET, cloth = 0xf4efe4, band = 0x7b2fc9;
+    const R = RET, cloth = 0xf4efe4, band = 0x7b2fc9, olT = makeOutline(OUT);
     const g = new THREE.Group(); g.name = 'towelRest';
-    const add = (w, h, d, col, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), TM({ color: col })); m.position.set(x, y, z); m.castShadow = true; olBox(m, w, h, d); g.add(m); return m; };
-    add(3.4, 0.7, 8, cloth, 6.3, 24.2, 0);           // 트레이 옆 테에 접혀 걸친 부분(2026-12-04 리턴기 새 모양에 맞춰 높임)
-    add(0.6, 7, 8, cloth, 7.9, 20.7, 0);             // 옆으로 늘어진 부분
-    add(0.64, 1.1, 8.04, band, 7.9, 18.9, 0);        // 줄무늬
+    // (2026-12-04 「타올 더 부드럽게, 너무 각져있음」) 상자 3개 → 트레이 옆 둥근 테(중심 x 5.9, y rail-0.4, 반지름 1.25)를 감싸 바깥으로 늘어진 천 한 장. 밑단은 물결
+    const cx = 5.9, cyR = R.rail - 0.4, rr = 1.25 + 0.35, DROP = 6.5, W = 8, a0 = 2.4, arcL = rr * a0;
+    const drape = (u, out) => {   // u: 천 길이 방향 거리(0 = 트레이 안쪽 끝) → 중심선 점(x, y)
+      if (u < arcL) { const a = a0 - u / rr; return out.set(cx + rr * Math.cos(a), cyR + rr * Math.sin(a)); }
+      const d = u - arcL; return out.set(cx + rr + 0.35 * Math.sin(Math.min(1, d / DROP) * Math.PI) , cyR - d);
+    };
+    const cloth2 = (u0, u1, col, off) => {
+      const geo = new THREE.PlaneGeometry(1, W, 18, 10), pos = geo.attributes.position, v = new THREE.Vector2(), v2 = new THREE.Vector2();
+      for (let i = 0; i < pos.count; i++) {
+        const fx = pos.getX(i) + 0.5, z = pos.getY(i), u = u0 + (u1 - u0) * fx;
+        drape(u, v); drape(u + 0.05, v2); const nx = v2.y - v.y, ny = -(v2.x - v.x), nl = Math.hypot(nx, ny) || 1;
+        const wave = 0.22 * Math.sin(z * 1.3 + u * 0.5) * clamp((u - arcL) / DROP, 0, 1);   // 늘어진 쪽으로 갈수록 주름
+        const o = off + wave;
+        pos.setXYZ(i, v.x + nx / nl * o, v.y + ny / nl * o + (u > arcL + DROP - 0.6 ? 0.25 * Math.sin(z * 2.1) : 0), z);
+      }
+      geo.computeVertexNormals();
+      const mt = TM({ color: col }); mt.side = THREE.DoubleSide;
+      const m = new THREE.Mesh(geo, mt); m.castShadow = true; addOutline(m, olT); g.add(m); return m;
+    };
+    cloth2(0, arcL + DROP, cloth, 0);
+    cloth2(arcL + DROP - 2.2, arcL + DROP - 1.2, band, 0.05);   // 줄무늬
     scene.add(g);
+    // 손에 든 수건: 공에 씌운 반구 조각(면을 촘촘히, 가장자리는 주름 물결로 처지게)
     const mt = TM({ color: cloth }); mt.side = THREE.DoubleSide;
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(BALL_R + 0.35, 18, 8, 0, Math.PI * 2, 0, 0.8), mt); cap.castShadow = true; cap.visible = false; scene.add(cap);
+    const cg = new THREE.SphereGeometry(BALL_R + 0.35, 36, 14, 0, Math.PI * 2, 0, 1.05), cp = cg.attributes.position, _c = new THREE.Vector3();
+    for (let i = 0; i < cp.count; i++) {
+      _c.fromBufferAttribute(cp, i); const r = _c.length(), th = Math.acos(clamp(_c.y / r, -1, 1)), ph = Math.atan2(_c.z, _c.x), e = (th / 1.05) ** 2;
+      _c.multiplyScalar(1 + 0.07 * Math.sin(ph * 6) * e); _c.y -= 0.5 * e;   // 주름·처짐
+      cp.setXYZ(i, _c.x, _c.y, _c.z);
+    }
+    cg.computeVertexNormals();
+    const cap = new THREE.Mesh(cg, mt); cap.castShadow = true; cap.visible = false; addOutline(cap, olT); scene.add(cap);
     TWL.rest = g; TWL.cap = cap; TWL.z = slotZ(0) + 2;
     g.position.set(R.RX, 0, TWL.z);
   }
-  const towelGrip = (z, out) => out.set(RET.RX - RET.side * 7.4, 25.3, z);   // 수건을 집고 내려놓는 손목 자리(볼러 쪽 가장자리)
+  const towelGrip = (z, out) => out.set(RET.RX - RET.side * 7.4, RET.rail + 2.3, z);   // 수건을 집고 내려놓는 손목 자리(볼러 쪽 가장자리)
   // 받침 칸: 0 = 볼러 쪽 끝, 하나에 공 지름만큼 후드 쪽으로
   const slotZ = i => RET.zS - i * (BALL_R * 2 + 0.3);
   // 공 중심(월드): 후드 속에서 올라와(0~0.45초) 레일을 타고 칸(zEnd)까지 굴러와(~1.3초) 살짝 튕겨요
   function retBall(t, zEnd, out) {
     const R = RET;
     const em = clamp(zEnd - R.zH, 4, 14);   // 후드에서 레일로 나오는 거리
-    if (t < 0.45) { const ky = easeOut(clamp(t / 0.3, 0, 1)), kz = (t / 0.45) ** 2; return out.set(R.RX, 21 + (R.cy - 21) * ky, R.zH + em * kz); }
+    if (t < 0.45) { const ky = easeOut(clamp(t / 0.3, 0, 1)), kz = (t / 0.45) ** 2; return out.set(R.RX, R.rail - 2 + (R.cy - R.rail + 2) * ky, R.zH + em * kz); }
     const k = easeOut(clamp((t - 0.45) / 0.85, 0, 1)), b = Math.sin(clamp((t - 1.3) / 0.25, 0, 1) * Math.PI) * 1.2;
     return out.set(R.RX, R.cy, R.zH + em + (zEnd - R.zH - em) * k - b);
   }
@@ -306,7 +332,7 @@ const BOWLER = (() => {
   // → wipe 왼손으로 공을 공중에 받치고 돌려 가며 오른손 수건으로 닦기 끝 → drop 수건을 리턴기에 내려놓기 → give 공을 오른손으로 넘겨 들기 → walk 서는 곳 → end 어드레스
   const yawRet = () => -RET.side * Math.PI / 2;   // 리턴기 옆에 서서 리턴기를 보는 방향(왼쪽 리턴기 = π/2, -x를 봐요)
   const PUT_DOWN = 0.55, PUT_T = 1.0;
-  const TK = { tw: 0.55, tgo: 0.95, grab: 1.25, up: 1.85, wipe: 3.0, drop: 3.45, give: 3.8, walk: 4.9, end: 5.3 }, COME = 1.5, BLEND = 0.45, WIPE_T = 0.42;
+  const TK = { tw: 0.55, tgo: 0.95, grab: 1.25, up: 1.85, wipe: 3.0, drop: 3.45, give: 3.8, walk: 4.9, end: 5.3 }, COME = 1.5, BLEND = 0.45, WIPE_T = 0.55;   // WIPE_T 0.42→0.55(2026-12-04 「타올 더 부드럽게」)
   const TOWEL = P({ lean: 0.42, head: -0.2, shR: 0.7, abR: 0.1, elR: 0.5, shL: 0.15, abL: 0.12, elL: 0.45, hipR: 0.35, kneeR: 0.6, hipL: 0.35, kneeL: 0.6 });
   const REACH = P({ lean: 0.62, head: -0.15, shR: 1.0, abR: 0.02, elR: 0.3, shL: 1.0, abL: 0.02, elL: 0.3, hipR: 0.55, kneeR: 0.95, hipL: 0.55, kneeL: 0.95 });
   const HOLD = P({ lean: 0.06, head: -0.38, shR: 0.6, abR: 0.1, elR: 1.6, shL: 0.6, abL: 0.1, elL: 1.6, hipR: 0.04, kneeR: 0.08, hipL: 0.04, kneeL: 0.08 });   // 공을 가슴 앞에 들고 내려다봐요
@@ -505,7 +531,10 @@ const BOWLER = (() => {
       const onBall = t < TK.tgo ? ease(clamp((t - (TK.tgo - 0.2)) / 0.2, 0, 1)) : t < TK.wipe ? 1 : 1 - ease(clamp((t - TK.wipe) / 0.15, 0, 1));
       _tg2.lerp(ballNow, onBall);
       _n.copy(_wr).sub(_tg2).normalize();
-      TWL.cap.position.copy(_tg2); TWL.cap.quaternion.setFromUnitVectors(_UP, _n);
+      // 부드럽게 따라가기(2026-12-04 「타올 더 부드럽게」): 처음 잡을 땐 바로, 그 뒤엔 위치·방향을 짧게 감쇠해 툭툭 꺾이지 않게
+      _q.setFromUnitVectors(_UP, _n);
+      const dt = k.twT == null ? 1 : clamp(t - k.twT, 0, 0.1), f = 1 - Math.exp(-dt * 22); k.twT = t;
+      if (f >= 1) { TWL.cap.position.copy(_tg2); TWL.cap.quaternion.copy(_q); } else { TWL.cap.position.lerp(_tg2, f); TWL.cap.quaternion.slerp(_q, f); }
     }
   }
 
