@@ -794,9 +794,7 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(6px*var(--u)) calc(3px*var(--u)) calc(7px*var(--u));border-radius:calc(14px*var(--u));background:linear-gradient(170deg,#2f1752,#1c0e33);border:calc(1.5px*var(--u)) solid #3e2766;transition:transform .12s}
 .cl-it:active{transform:scale(.96)}
 .cl-it.sel{border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(170deg,#43206f,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(14px*var(--u)) rgba(255,61,154,.45)}
-.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(10px*var(--u));background:radial-gradient(circle at 50% 40%,#3d2266,#170b2b);overflow:hidden}
-.cl-art svg{width:80%;height:80%;filter:drop-shadow(0 0 calc(1.5px*var(--u)) rgba(255,255,255,.55))}
-#clGrid .cl-art:has(svg){background:radial-gradient(circle at 50% 42%,#8b6cc0,#3a2160 70%)}
+.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(10px*var(--u));background:#fff;overflow:hidden}
 .cl-art img{width:100%;height:100%;object-fit:cover}
 .cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:#efe6ff;text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
 .cl-tag{position:absolute;top:calc(3px*var(--u));right:calc(3px*var(--u));font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:rgba(12,6,24,.8);color:#cdbbf0;border:calc(1px*var(--u)) solid rgba(164,107,255,.5)}
@@ -818,8 +816,7 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .cosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--u))}
 .costile{display:grid;justify-items:center;gap:calc(4px*var(--u));padding:calc(8px*var(--u)) calc(4px*var(--u)) calc(9px*var(--u));background:var(--paper);color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);border-radius:calc(12px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
 .costile.on{outline:calc(3px*var(--u)) solid #ff3d9a;outline-offset:calc(1px*var(--u))}
-.costile .cos-art{display:grid;place-items:center;width:calc(64px*var(--u));height:calc(64px*var(--u));border-radius:calc(10px*var(--u));background:#2a1d40;overflow:hidden}
-.costile .cos-art svg{width:84%;height:84%}
+.costile .cos-art{display:grid;place-items:center;width:calc(64px*var(--u));height:calc(64px*var(--u));border-radius:calc(10px*var(--u));background:#fff;overflow:hidden}
 .costile .cos-art img{width:100%;height:100%;object-fit:cover}
 .costile b{font-size:calc(12px*var(--u));font-weight:900;text-align:center;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
 .costile .pbuy,.costile .pbadge{font-size:calc(11.5px*var(--u));padding:calc(3px*var(--u)) calc(12px*var(--u))}
@@ -7604,11 +7601,11 @@ if (!HAIRS.some(h => h[0] === meta.look.hair)) meta.look.hair = 'std';
 if (!Array.isArray(meta.cos)) meta.cos = [];
 for (const k of ['uni:black', 'hair:std']) if (!meta.cos.includes(k)) meta.cos.push(k);
 function wearLook() { try { const U = UNI[meta.look.kit]; BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + meta.look.hair }); } catch (e) { console.warn('look', e); } }
-const uniSvg = U => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 8l-14 8 5 13 6-3v8h26v-8l6 3 5-13-14-8c-2 4-6 6-10 6s-8-2-10-6z" fill="${U.shirt}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/><path d="M8 16l5 13 6-3-3-14z M56 16l-5 13-6-3 3-14z" fill="${U.sleeve}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/><path d="M22 8c2 4 6 6 10 6s8-2 10-6" fill="none" stroke="${U.trim}" stroke-width="3"/><path d="M19 37h26l2 19H35l-3-9-3 9H17z" fill="${U.shorts}" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const uniArt = k => `<img src="assets/ui/uni/${k}.webp" alt="" loading="lazy" draggable="false">`;   // 실제 볼러가 입은 모습(tools/s_costhumb.js, 흰 배경)
 function cosHtml() {
   const tile = (key, art, name) => { const own = meta.cos.includes(key), on = key === 'uni:' + meta.look.kit || key === 'hair:' + meta.look.hair;
     return `<div class="costile ${on ? 'on' : ''}"><span class="cos-art">${art}</span><b>${name}</b>${on ? '<span class="pbadge own">착용 중</span>' : `<button class="pbuy" data-cos="${key}">${own ? '착용' : COS_PRICE ? COIN + COS_PRICE : '무료'}</button>`}</div>`; };
-  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).map(k => tile('uni:' + k, uniSvg(UNI[k]), UNI[k].name)).join('')}</div>`;
+  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')}</div>`;
   if (shopFilter === 'hair') return `<div class="cosgrid">${HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('')}</div>`;
   return '';
 }
@@ -7928,7 +7925,7 @@ function renderCloset() {
   document.querySelectorAll('#clTabs [data-cl]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cl === CL.tab)));
   const tile = (key, art, name) => { const [kind, id] = key.split(':'), sel = (kind === 'uni' ? t.kit : t.hair) === id, worn = (kind === 'uni' ? meta.look.kit : meta.look.hair) === id;
     return `<button class="cl-it${sel ? ' sel' : ''}" data-clk="${key}" aria-pressed="${sel}"><span class="cl-art">${art}</span><b>${name}</b>${worn ? '<i class="cl-tag on">착용 중</i>' : own(key) ? '<i class="cl-tag">보유</i>' : `<i class="cl-tag free">${COS_PRICE ? coinTxt(COS_PRICE) : '무료'}</i>`}</button>`; };
-  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).map(k => tile('uni:' + k, uniSvg(UNI[k]), UNI[k].name)).join('')
+  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')
     : HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('');
   const U = UNI[t.kit], hn = (HAIRS.find(h => h[0] === t.hair) || HAIRS[0])[1];
   $('#clNow').innerHTML = `<span><i style="--k:${U.shirt};--t:${U.trim}"></i>${U.name} 유니폼</span><span><img src="assets/ui/hair.webp" alt="" draggable="false">${hn}</span>`;
