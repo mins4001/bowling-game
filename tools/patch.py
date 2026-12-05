@@ -929,5 +929,22 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 .costile .pbuy,.costile .pbadge{font-size:calc(11.5px*var(--u));padding:calc(3px*var(--u)) calc(12px*var(--u))}
 """)
 
+# 33) 새 스타일 아이콘(2026-12-05 대표님 「아이콘반영」): 다은 v4(남보라·분홍/하늘 테두리 빛) → assets/ui/*.webp (tools/mk_ui_v4.py)
+#   같은 이름(rank·pass·pkg·practice·crazy·play·chat·gear·back)은 파일만 바뀜. 신속 경기·온라인·토너먼트·상점·내 정보·코인은 원래 그림 → 새 그림,
+#   상점 유니폼·헤어 탭에 셔츠·빗. 점수판 기호는 원본 유지(대표님 「점수판은 초기버전으로」)
+rep("${ico('quick', '#4aa3ff', HART.solo,", "${ico('quick', '#4aa3ff', UIA('quick'),")
+rep("${HART.online}<b>온라인</b>", "${UIA('online')}<b>온라인</b>")
+rep('<span class="hb-band">TOURNAMENT</span>${TROPHY}', '<span class="hb-band">TOURNAMENT</span>${UIA(\'tournament\')}')
+rep('<button data-m="shop">${HART.shop}<span>상점</span></button><button data-m="info">${HART.info}<span>내 정보</span></button>',
+    '<button data-m="shop">${UIA(\'shop\')}<span>상점</span></button><button data-m="info">${UIA(\'profile\')}<span>내 정보</span></button>')
+s, k = re.subn(r"const COIN = '<img class=\"cicon\" src=\"data:image/webp;base64,[A-Za-z0-9+/=]+\"", "const COIN = '<img class=\"cicon\" src=\"assets/ui/coin.webp\"", s)
+assert k == 1, 'COIN'
+rep('<button data-f="uni">유니폼</button><button data-f="hair">헤어</button>',
+    '<button data-f="uni"><img class="tbico" src="assets/ui/shirt.webp" alt="" draggable="false">유니폼</button><button data-f="hair"><img class="tbico" src="assets/ui/hair.webp" alt="" draggable="false">헤어</button>')
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 33 새 스타일 아이콘 */
+#shTabs .tbico{width:1.35em;height:1.35em;vertical-align:-.32em;margin-right:.2em}
+#menu .hmico .hi-lv b{position:absolute;width:max-content;height:auto;left:50%;bottom:-2%;transform:translateX(-50%);margin:0;padding:0 calc(6px*var(--u));min-width:calc(18px*var(--u));background:#ffd84a;border:calc(2px*var(--u)) solid var(--ink2);border-radius:calc(8px*var(--u));font-size:calc(11px*var(--u));line-height:1.3;text-align:center;font-family:var(--font-display);font-weight:400}
+""")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
