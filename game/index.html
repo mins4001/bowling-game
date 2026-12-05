@@ -1920,12 +1920,14 @@ const PHYS = (() => {
     [3.25, 6.5, 0.11, [[[7], .3], [[4, 7], .15], [[8], .12], [[6], .1], [[6, 10], .1], [[10], .1], [[8, 10], .08], [[4], .05]]], // 브루클린(1-2 포켓): 7번·4-7·8번
     [6.5, 99, 0.03, [[[10], .3], [[6, 10], .3], [[3, 6, 10], .2], [[9], .2]]],                                              // 브루클린보다 더 왼쪽
   ];
-  const POP = { ballX: 1.35, ballZ: 1.08, pinX: 1.22, pinZ: 1.0 };   // 옆(x)으로 더, 앞뒤(z)는 조금만
   const EDGE = { boards: 11, k: 2.6, ang: 0.035 };   // 가장자리 기울기: 폭(보드)·세기
   const MIRROR = { 1: 1, 2: 3, 3: 2, 4: 6, 5: 5, 6: 4, 7: 10, 8: 9, 9: 8, 10: 7 };
   const hashP = p => { let h = 2166136261; for (const v of [p.x, p.angle, p.speed, p.rpm, p.axis, p.hand || 1]) { const s = String(Math.round((v || 0) * 1e5)); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } } return h >>> 0; };
   const rng32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const TUNE = { pinRest: 0.4, pinFric: 0.15, ballRest: 0.6, ballFric: 0.12, kbRest: 0.45, deckFric: 0.3, pinPinRest: null };
+  // 무게(34): 핀 3파운드 6온스(1.53kg, 규정 3-6~3-10), 공은 BALLS[].mass(기본 15파운드 6.8kg). 반발·마찰은 측정으로 맞춘 값(tools/s_carry.js)
+  const TUNE = { pinKg: 1.53, ballKg: 6.8, pinRest: 0.15, pinFric: 0.15, ballRest: 0.6, ballFric: 0.12, kbRest: 0.15, deckFric: 0.3, pinPinRest: null, pop: { ballX: 1, ballZ: 1, pinX: 1, pinZ: 1 }, plasticCarry: 0.3 };
+  //   핀 반발 0.4→0.15·킥백 0.45→0.15·튀김 배수 1.35/1.22→1(끔): 핀이 너무 잘 흩어져 브루클린도 포켓만큼(80%대) 쓰러지던 것 → 포켓 84%·브루클린 약 48%(실제 투구 25번씩, 2026-12-05)
+  //   plasticCarry: 하드볼 초구가 물리 그대로 갈 확률(나머지는 맞은 자리에서 흔히 남는 핀이 기울지 않고 밀리기만 해요)
   function create(R) {
     const world = new R.World({ x: 0, y: -G, z: 0 });
     world.timestep = DT;
@@ -1961,7 +1963,7 @@ const PHYS = (() => {
       const desc = R.RigidBodyDesc.dynamic().setTranslation(x, 0.0005, -d).setCcdEnabled(true).setLinearDamping(0.05).setAngularDamping(0.15).setCanSleep(true);
       if (rot) desc.setRotation(rot);
       const body = world.createRigidBody(desc);
-      const col = world.createCollider(R.ColliderDesc.convexHull(hullPts).setMass(1.53).setFriction(TUNE.pinFric).setRestitution(TUNE.pinRest)
+      const col = world.createCollider(R.ColliderDesc.convexHull(hullPts).setMass(TUNE.pinKg).setFriction(TUNE.pinFric).setRestitution(TUNE.pinRest)
         .setCollisionGroups(grp(GR.PIN, GR.FLOOR | GR.PIN | GR.BALL | GR.WALL)).setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(60), body);
       const p = { id, body, col, x0: x, d0: -d === 0 ? 0 : d };
       sim.pins.push(p);
@@ -2008,12 +2010,11 @@ const PHYS = (() => {
     // 투구: p = { x, angle(라디안, +는 오른쪽), speed(m/s), rpm, axis(도), hand: 1 오른손 / -1 왼손 }
     sim.throw = (p, ballDef) => {
       if (sim.ball) world.removeRigidBody(sim.ball.body);
-      const spareShot = !!p.sp;   // 스페어 투구는 플라스틱 약화 없이(정상 무게·튕김 없음)
-      sim.ballDef = ballDef; sim.carried = spareShot; sim.rpm = p.rpm || 0; sim.hand = p.hand || 1; sim.carryRng = rng32(hashP(p) ^ ((ballDef.rg || 0) * 1e4 | 0)); sim.zone = null; sim.stub = []; sim.stubLog = []; sim.popPair = {}; sim.firstBallRack = !p.sp && sim.pins.length === 10; sim.spareShot = !!p.sp; { const ids = sim.pins.map(q => q.id); sim.edgeSide = !p.sp ? 0 : ids.length && ids.every(i => i === 7 || i === 4) && ids.includes(7) ? -1 : ids.length && ids.every(i => i === 10 || i === 6) && ids.includes(10) ? 1 : 0; }   // 7번(·4번) 또는 10번(·6번)만 남았을 때 그쪽 가장자리 sim.hookDir = (p.axis || 0) > 0.5 ? -(p.hand || 1) : 0; sim.blasted = {};
-      const m = spareShot ? Math.max(6.8, ballDef.mass || 6.8) : ballDef.mass || 6.8, I = m * (ballDef.rg * IN) ** 2;   // 플라스틱(하드볼 등)은 가벼워서 핀에 더 튕겨 나가요
+      sim.ballDef = ballDef; sim.rpm = p.rpm || 0; sim.hand = p.hand || 1; sim.carryRng = rng32(hashP(p) ^ ((ballDef.rg || 0) * 1e4 | 0)); sim.zone = null; sim.stub = []; sim.stubLog = []; sim.holdT = 0; sim.popPair = {}; sim.firstBallRack = !p.sp && sim.pins.length === 10; sim.spareShot = !!p.sp; { const ids = sim.pins.map(q => q.id); sim.edgeSide = !p.sp ? 0 : ids.length && ids.every(i => i === 7 || i === 4) && ids.includes(7) ? -1 : ids.length && ids.every(i => i === 10 || i === 6) && ids.includes(10) ? 1 : 0; }   // 7번(·4번) 또는 10번(·6번)만 남았을 때 그쪽 가장자리 sim.hookDir = (p.axis || 0) > 0.5 ? -(p.hand || 1) : 0; sim.blasted = {};
+      const m = ballDef.mass || TUNE.ballKg, I = m * (ballDef.rg * IN) ** 2;   // 공 무게 그대로(초구·스페어 같음)
       const body = world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x, BALL_R, -0.05).setCcdEnabled(true).setCanSleep(false));
       world.createCollider(R.ColliderDesc.ball(BALL_R).setMassProperties(m, { x: 0, y: 0, z: 0 }, { x: I, y: I, z: I }, { w: 1, x: 0, y: 0, z: 0 })
-        .setFriction(TUNE.ballFric).setRestitution(spareShot ? TUNE.ballRest : ballDef.bounce || TUNE.ballRest).setCollisionGroups(grp(GR.BALL, GR.PIN | GR.WALL)).setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(40), body);
+        .setFriction(ballDef.pinFric || TUNE.ballFric).setRestitution(ballDef.bounce || TUNE.ballRest).setCollisionGroups(grp(GR.BALL, GR.PIN | GR.WALL)).setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(40), body);
       const dx = Math.sin(p.angle), dz = -Math.cos(p.angle);
       body.setLinvel({ x: dx * p.speed, y: 0, z: dz * p.speed }, true);
       const w0 = p.rpm * Math.PI * 2 / 60, th = p.axis * Math.PI / 180, s = -p.hand;
@@ -2077,6 +2078,7 @@ const PHYS = (() => {
     sim.step = () => {
       if (sim.ball && !sim.zone) { const bt = sim.ball.body.translation(), bv = sim.ball.body.linvel(); sim.pre = { x: bt.x, z: bt.z, vx: bv.x, vz: bv.z }; }   // 핀에 닿기 직전 공 상태(맞은 자리 판정용)
       if (sim.ball && sim.stub.length) { const bt = sim.ball.body.translation(), bv = sim.ball.body.linvel(), reach = BALL_R + 0.065 + Math.hypot(bv.x, bv.z) * DT * 3; for (const id of sim.stub.slice()) { const p = sim.pins.find(q => q.id === id); if (!p) continue; const t = p.body.translation(); if (Math.hypot(t.x - bt.x, t.z - bt.z) < reach) releaseStub(p); } }
+      if (sim.stub.length && sim.ball && sim.ball.state === 'pit' && (sim.holdT = (sim.holdT || 0) + DT) > 0.8) for (const id of sim.stub.slice()) { const p = sim.pins.find(q => q.id === id); if (p) releaseStub(p); }
       ballFloor();
       world.step(queue);
       if (sim.ball && sim.zone && sim.ball.state !== 'pit') { const bv = sim.ball.body.linvel(); if (bv.z > 0) sim.ball.body.setLinvel({ x: bv.x, y: bv.y, z: -Math.max(0.3, bv.z * 0.3) }, true); }
@@ -2084,7 +2086,6 @@ const PHYS = (() => {
       queue.drainContactForceEvents(e => {
         const h1 = e.collider1(), h2 = e.collider2();
         sim.events.push({ type: 'force', f: e.totalForceMagnitude(), c1: h1, c2: h2, t: sim.t });
-        // 플라스틱(하드볼 등): 처음 핀에 닿는 순간 힘이 빠지고 옆으로 튕겨요 → 스트라이크가 덜 나와요
         const D = sim.ballDef;
         if (sim.ball) {
           const bhc = sim.ball.body.collider(0).handle, oc = h1 === bhc ? h2 : h2 === bhc ? h1 : null, hp = oc != null && sim.pins.find(p => p.col.handle === oc);
@@ -2096,22 +2097,13 @@ const PHYS = (() => {
           const bh2 = sim.ball && sim.ball.body.collider(0).handle;
           const pa = sim.pins.find(p => p.col.handle === h1), pb = sim.pins.find(p => p.col.handle === h2);
           const kick = (p, kx, kz) => { const lv = p.body.linvel(); p.body.setLinvel({ x: lv.x * kx, y: lv.y, z: lv.z * kz }, true); };
-          if (sim.ball && (h1 === bh2 || h2 === bh2)) { const p = pa || pb; if (p && !p.popB) { p.popB = 1; kick(p, POP.ballX, POP.ballZ); } }
-          else if (pa && pb) { const key = Math.min(pa.id, pb.id) * 16 + Math.max(pa.id, pb.id); if (!sim.popPair[key]) { sim.popPair[key] = 1; kick(pa, POP.pinX, POP.pinZ); kick(pb, POP.pinX, POP.pinZ); } }
+          if (sim.ball && (h1 === bh2 || h2 === bh2)) { const p = pa || pb; if (p && !p.popB) { p.popB = 1; kick(p, TUNE.pop.ballX, TUNE.pop.ballZ); } }
+          else if (pa && pb) { const key = Math.min(pa.id, pb.id) * 16 + Math.max(pa.id, pb.id); if (!sim.popPair[key]) { sim.popPair[key] = 1; kick(pa, TUNE.pop.pinX, TUNE.pop.pinZ); kick(pb, TUNE.pop.pinX, TUNE.pop.pinZ); } }
         }
         if (D && D.fx && D.fx.blast && sim.ball) {
           const bh0 = sim.ball.body.collider(0).handle, o0 = h1 === bh0 ? h2 : h2 === bh0 ? h1 : null;
           const pn = o0 != null && !sim.blasted[o0] && sim.pins.find(p => p.col.handle === o0);
           if (pn) { sim.blasted[o0] = 1; const k = 1 + D.fx.blast, lv = pn.body.linvel(), av = pn.body.angvel(); pn.body.setLinvel({ x: lv.x * k, y: lv.y * k, z: lv.z * k }, true); pn.body.setAngvel({ x: av.x * k, y: av.y * k, z: av.z * k }, true); }
-        }
-        if (!sim.carried && sim.ball && D && D.carry && D.carry < 1) {
-          const bh = sim.ball.body.collider(0).handle, other = h1 === bh ? h2 : h2 === bh ? h1 : null;
-          const pin = other != null && sim.pins.find(p => p.col.handle === other);
-          if (pin) {
-            sim.carried = true;
-            const bv = sim.ball.body.linvel(), bt = sim.ball.body.translation(), pt = pin.body.translation(), sp = Math.hypot(bv.x, bv.z), side = Math.sign(bt.x - pt.x) || 1, cr = D.carry;
-            sim.ball.body.setLinvel({ x: bv.x * cr + side * sp * (1 - cr) * 1.1, y: bv.y, z: bv.z * cr }, true);
-          }
         }
       });
       const B = sim.ball;
@@ -2125,7 +2117,7 @@ const PHYS = (() => {
         }
       }
     };
-    // 첫 접촉: 맞은 자리 판정 → 확률로 스트라이크 허용 또는 흔히 남는 핀을 버티게
+    // 첫 접촉: 맞은 자리 판정(훅 공은 기록만, 물리 그대로. 하드볼 초구만 남는 핀이 기울지 않게)
     function carryDecide(firstPin) {
       const b = sim.ball.body, P0 = sim.pre, t = P0 ? { x: P0.x, z: P0.z } : b.translation(), v = P0 ? { x: P0.vx, z: P0.vz } : b.linvel(), H = sim.hand;
       const dHead = LANE_L - (-t.z), k = Math.abs(v.z) > 0.05 ? v.x / -v.z : 0, xh = t.x + k * dHead;   // 헤드핀 거리까지 그대로 갔을 때의 위치
@@ -2138,15 +2130,16 @@ const PHYS = (() => {
       const ballK = (TYPE_K[D.type] || 1) * (1 + ((D.mass || 6.8) - 6.8) * 0.25) * (1 + ((D.fx && D.fx.blast) || 0) * 0.6);
       allow = Math.min(1, allow * ballK);
       sim.zone = { po: +po.toFixed(2), ang: +ang.toFixed(2), k: CARRY.indexOf(Z), allow: +allow.toFixed(3) };
-      if (!sim.firstBallRack || sim.noCarry || (typeof window !== 'undefined' && window.__noCarry)) return;
-      const r = sim.carryRng();
-      if (r < allow) return;                      // 물리 그대로(스트라이크 가능)
+      // 하드볼(플라스틱) 초구만: 훅이 없어 핀을 덜 섞어요 → 맞은 자리에서 흔히 남는 핀이 다른 핀에 맞아도 기울지 않고 밀리기만 해요(벽처럼 고정하지 않음).
+      // 공이 직접 맞히거나 가까이 오면 바로 풀려 물리 그대로 쓰러지고, 공이 피트에 들어가 0.8초 뒤에는 모두 풀어요. 공 속도·무게는 건드리지 않아요
+      if (!sim.firstBallRack || D.type !== 'plastic' || sim.noCarry || (typeof window !== 'undefined' && window.__noCarry)) return;
+      if (sim.carryRng() < TUNE.plasticCarry) return;
       let w = sim.carryRng() * Z[3].reduce((a, x) => a + x[1], 0), pick = Z[3][0][0];
       for (const [ids, wt] of Z[3]) { if ((w -= wt) <= 0) { pick = ids; break; } }
       if (H !== 1) pick = pick.map(i => MIRROR[i]);
       for (const id of pick) {
         const p = sim.pins.find(q => q.id === id); if (!p || p === firstPin) continue;
-        p.stub = true; p.body.setEnabledRotations(false, true, false, true); p.body.setEnabledTranslations(false, true, false, true); p.body.setAngularDamping(3);   // 제자리에서 버텨요(밀려서 덱 밖으로 나가지 않게)
+        p.stub = true; p.body.setEnabledRotations(false, true, false, true); p.body.setLinearDamping(3); p.body.setAngularDamping(3);
         sim.stub.push(id);
       }
       sim.zone.leave = sim.stub.slice();
@@ -2212,7 +2205,7 @@ const PATTERNS = {
 };
 /* ================= 볼링공 ================= */
 const BALL_TYPES = { plastic: '플라스틱', urethane: '우레탄', hybrid: '하이브리드', solid: '솔리드 리액티브', pearl: '펄 리액티브' };
-const B_ = (type, name, muOil, muDry, rg, diff, color, price, good, weak, absorb) => ({ type, name, cover: BALL_TYPES[type], muOil, muDry, rg, diff, color, price, good, weak, mass: type === 'plastic' ? 4.6 : 6.8, bounce: type === 'plastic' ? 0.9 : null, carry: type === 'plastic' ? 0.66 : 1, absorb: absorb ?? ({ plastic: 0.3, urethane: 0.6, hybrid: 0.85, solid: 1.0, pearl: 0.9 })[type] });
+const B_ = (type, name, muOil, muDry, rg, diff, color, price, good, weak, absorb) => ({ type, name, cover: BALL_TYPES[type], muOil, muDry, rg, diff, color, price, good, weak, mass: type === 'plastic' ? 6.35 : 6.8, bounce: type === 'plastic' ? 0.68 : null, pinFric: type === 'plastic' ? 0.06 : null, absorb: absorb ?? ({ plastic: 0.3, urethane: 0.6, hybrid: 0.85, solid: 1.0, pearl: 0.9 })[type] });
 const BALLS = {
   // 기본 3종(성장 단계로 열림)
   spare:    B_('plastic', '하드볼', 0.020, 0.060, 2.65, 0.010, '#3fb4ff', 0, '거의 꺾이지 않아 보고 던진 대로 가요. 모서리 잔핀(7번·10번) 처리', '포켓에 각도가 없어 스트라이크가 잘 안 나와요'),
@@ -2258,7 +2251,7 @@ for (const [k, acc] of [['pbJack', '#1b1026'], ['pbGhost', '#a07bff'], ['pbWitch
 const TRAITS = {
   spare:      { n: '스페어 마스터', d: '스페어 투구에서 조준 오차가 30% 줄어요', fx: { aimSp: 0.7 } },
   clearSpare: { n: '레이저', d: '조준 오차가 60% 줄어 보고 던진 곳에 그대로 가요', fx: { aim: 0.4 } },
-  houseBall:  { n: '럭키 캐리', d: '플라스틱인데도 핀에 맞을 때 힘이 덜 빠져요', fx: { carry: 0.76 } },
+  houseBall:  { n: '럭키 캐리', d: '플라스틱 중 가장 무거워(15파운드) 핀을 더 밀고 들어가요', fx: { mass: 6.8 } },
   urethane:   { n: '안정 원호', d: '마른 레인에서도 과하게 꺾이지 않아요', fx: { tame: 0.75 } },
   urePearl:   { n: '롱 웨이브', d: '우레탄 중 가장 길게 간 뒤 부드럽게 휘어요', fx: { oilMul: 0.6, dryMul: 1.1 } },
   ureSolid:   { n: '해머', d: '무거워서 핀을 밀고 들어가요. 핀이 잘 쓰러져요', fx: { mass: 7.3, blast: 0.12 } },
@@ -2285,7 +2278,7 @@ const TRAITS = {
   pbJack:     { n: '호박 폭탄', d: '일찍 둥글게 꺾이고 맞은 핀이 크게 튀어요', fx: { oilMul: 1.15, blast: 0.18 } },
 };
 const traitHtml = B => B.trait ? `<p class="trait"><b>${B.trait.n}</b><span>${B.trait.d}</span></p>` : '';
-for (const k in TRAITS) { const B = BALLS[k]; if (!B) continue; B.trait = TRAITS[k]; B.fx = TRAITS[k].fx; if (B.fx.mass) B.mass = B.fx.mass; if (B.fx.carry) B.carry = B.fx.carry; }
+for (const k in TRAITS) { const B = BALLS[k]; if (!B) continue; B.trait = TRAITS[k]; B.fx = TRAITS[k].fx; if (B.fx.mass) B.mass = B.fx.mass; }
 const SHOP_BALLS = Object.keys(BALLS).filter(k => BALLS[k].price > 0);
 /* ================= 스페어 연습 배치 ================= */
 const SPARES = [
@@ -2365,7 +2358,7 @@ let NO_ASSIST = false;
 const asst = k => true;
 /* 공마다 줄 수 있는 회전 범위: 훅(축 회전 °)과 RPM */
 // 회전 범위: 플라스틱 말고는 훅·RPM을 일정 아래로 못 내려요 → 반응성 공으로는 10번·7번 같은 모서리 핀을 곧게 노리기 어려워요(스페어는 플라스틱으로)
-const SPIN_RANGE = { plastic: { r: [150, 150], a: [0, 0], fixed: true }, urethane: { r: [215, 360], a: [22, 60] }, hybrid: { r: [250, 420], a: [28, 75] }, solid: { r: [275, 460], a: [33, 85] }, pearl: { r: [275, 460], a: [33, 85] } };
+const SPIN_RANGE = { plastic: { r: [120, 330], a: [0, 0], fixed: true }, urethane: { r: [215, 360], a: [22, 60] }, hybrid: { r: [250, 420], a: [28, 75] }, solid: { r: [275, 460], a: [33, 85] }, pearl: { r: [275, 460], a: [33, 85] } };
 const spinOf = b => { const s = SPIN_RANGE[BALLS[b].type].fixed ? { h: 0.5, r: 0.5 } : settings.spin[b] || { h: 0.5, r: 0.5 }; const R = SPIN_RANGE[BALLS[b].type]; return { h: s.h, r: s.r, rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * s.r), axis: Math.round(R.a[0] + (R.a[1] - R.a[0]) * s.h), R }; };
 /* 가방: 경기에 들고 가는 공은 최대 3개 */
 /* 볼백: 기본 2볼백, 상점에서 3볼백으로 업그레이드 */
@@ -5843,7 +5836,7 @@ function drawSpeedGraph(d) {
 const SB_URL = 'https://lwktgxvacgvyyvwnrree.supabase.co';
 const SB_KEY = 'sb_publishable_lcH8wxhmzLhHct6ABxCNPg_i5ysmpCh';
 const NET = { kind: null, sb: null, room: null, lobby: null, q: null, qTimer: 0, match: null, connecting: null };
-const NET_V = 11;   // 물리(공 특색)가 바뀌면 올려요: 버전이 다르면 같은 투구도 결과가 달라져서 서로 매칭하지 않아요
+const NET_V = 12;   // 물리(공 특색)가 바뀌면 올려요: 버전이 다르면 같은 투구도 결과가 달라져서 서로 매칭하지 않아요
 /* 같은 기기에서 탭 두 개로 열어도 서로 다른 사람으로 보이도록 탭마다 다른 접속 ID */
 // 접속 ID: 같은 탭에서는 새로고침해도 그대로(경기에 다시 들어가려면 같은 ID여야 해요)
 const MYID = (() => { const k = 'pc-myid', base = (window.__PID || meta.pid) + '.'; try { const v = sessionStorage.getItem(k); if (v && v.startsWith(base)) return v; const n = base + Math.random().toString(36).slice(2, 6); sessionStorage.setItem(k, n); return n; } catch (e) { return base + Math.random().toString(36).slice(2, 6); } })();
@@ -6550,7 +6543,7 @@ function aiThrowFor(rack, keep, rules, level, tryN = 1, spare = false) {
     }
     v = 7.8 + Math.random() * 0.6; rpm = 120 + Math.random() * 60; ax = Math.random() * 10;
   }
-  if (SPIN_RANGE[BALLS[ball].type].fixed) { rpm = SPIN_RANGE.plastic.r[0]; ax = 0; }
+  if (SPIN_RANGE[BALLS[ball].type].fixed) { rpm = clamp(rpm, SPIN_RANGE.plastic.r[0], SPIN_RANGE.plastic.r[1]); ax = 0; }
   else { const R = SPIN_RANGE[BALLS[ball].type]; rpm = clamp(rpm, R.r[0], R.r[1]); ax = clamp(ax, R.a[0], R.a[1]); }   // 공의 회전 범위 안으로   // 플라스틱은 회전 조절 없이 직구
   const x0 = x * IN, xt = (x + off) * IN;
   return { ball, aim: { x, off }, p: { x: x0, angle: Math.atan2(xt - x0, (ARROW_Y - BALL_START_Y) * IN), speed: v, rpm, axis: ax, hand: 1, sp: spare ? 1 : 0 } };
@@ -6821,8 +6814,9 @@ function hookShape(sm, hand) {
   return { h, r };
 }
 function hookOf(s) {
-  const R = SPIN_RANGE[BALLS[curBall].type], f = !R.fixed && s && hookShape(s.samples, settings.hand);
-  if (!f) return spinOf(curBall);   // 플라스틱 · 아직 선이 짧을 때(미리보기 처음)는 지난 훅
+  const R = SPIN_RANGE[BALLS[curBall].type], f = s && hookShape(s.samples, settings.hand);
+  if (!f) return spinOf(curBall);   // 아직 선이 짧을 때(미리보기 처음)는 지난 훅
+  if (R.fixed) return { h: 0, r: f.r, rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * f.r), axis: 0, R };   // 플라스틱: 휘지 않지만(축 0) 그린 만큼 굴러요(34)
   return { h: f.h, r: f.r, rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * f.r), axis: Math.round(R.a[0] + (R.a[1] - R.a[0]) * f.h), R };
 }
 const trailPath = () => document.querySelector('#hookTrail path');
@@ -7271,7 +7265,7 @@ function closeReturn() { $('#ret').hidden = true; }
 // 리턴기에 올라오는 공 = 가방(이 경기에서 쓸 수 있는 공). 볼러 코드(BOWLER rackFill)가 불러요
 function rackBag() { if (!session) return [curBall]; fixBag(); const b = session.trial ? [session.trial] : session.lockBalls ? session.lockBalls.filter(ownsBall) : bagArr().filter(canUseBall); return b.length ? b : [curBall]; }
 function renderRackPick(ids) {
-  $('#rkList').innerHTML = ids.map(b => { const B = BALLS[b], sp = SPIN_RANGE[B.type]; return `<button class="rpkcard ${b === curBall ? 'on' : ''}" data-b="${b}" aria-label="${B.name} 집기">${ballIcon(b)}<b>${B.name}</b><em>${B.cover}<br>${sp.fixed ? '직구 고정' : `RPM ${sp.r[0]}~${sp.r[1]}`}</em>${b === curBall ? '<u>방금 던진 공</u>' : ''}</button>`; }).join('');
+  $('#rkList').innerHTML = ids.map(b => { const B = BALLS[b], sp = SPIN_RANGE[B.type]; return `<button class="rpkcard ${b === curBall ? 'on' : ''}" data-b="${b}" aria-label="${B.name} 집기">${ballIcon(b)}<b>${B.name}</b><em>${B.cover}<br>${sp.fixed ? `직구 · RPM ${sp.r[0]}~${sp.r[1]}` : `RPM ${sp.r[0]}~${sp.r[1]}`}</em>${b === curBall ? '<u>방금 던진 공</u>' : ''}</button>`; }).join('');
 }
 $('#rkList').addEventListener('click', e => {
   const b = e.target.closest('[data-b]'); if (!b || mode !== 'aim' || !BOWLER.choosing) return;
@@ -7742,7 +7736,7 @@ function syncSpinUI() {
   $('#spinNote').textContent = lock ? `${BALLS[curBall].cover}\n직구 고정` : `지난 훅 · ${STYLES[curStyle()].name}\n올려 밀며 휘어 그리기`;
 }
 function setSpin(k, f) {
-  if (SPIN_RANGE[BALLS[curBall].type].fixed) { toast('플라스틱 공은 회전을 조절할 수 없어요. 똑바로 굴러가요'); return; }
+  if (SPIN_RANGE[BALLS[curBall].type].fixed) { toast('플라스틱 공은 휘지 않아요. 회전(RPM)은 그린 선대로 들어가 굴러가요'); return; }
   f = clamp(f, 0, 1);
   const cur = settings.spin[curBall] || { h: 0.5, r: 0.5 };
   cur[k] = Math.round(f * 100) / 100; settings.spin[curBall] = cur;
@@ -8607,7 +8601,7 @@ function openBallInfo(b, o = {}) {
   $('#biBox').className = `bibox shopcard t-${B.type}`;
   $('#biBox').innerHTML = `<div class="sc-head"><span class="orb2 big">${ballIcon(b)}</span><div class="sc-t"><span class="tchip">${B.cover}</span><b id="biName">${B.name}</b>${B.title ? `<small class="ttl">「${B.title}」</small>` : ''}</div></div>`
     + specBars(B) + traitHtml(B)
-    + `<div class="biinfo"><div><span>RPM</span><b>${sp.fixed ? `${sp.r[0]} 고정` : `${sp.r[0]}~${sp.r[1]}`}</b></div><div><span>훅(축 회전)</span><b>${sp.fixed ? '없음(직구)' : `${sp.a[0]}~${sp.a[1]}°`}</b></div><div><span>RG</span><b>${B.rg.toFixed(2)}</b></div><div><span>디퍼렌셜</span><b>${B.diff.toFixed(3)}</b></div></div>`
+    + `<div class="biinfo"><div><span>RPM</span><b>${sp.r[0]}~${sp.r[1]}</b></div><div><span>훅(축 회전)</span><b>${sp.fixed ? '없음(직구)' : `${sp.a[0]}~${sp.a[1]}°`}</b></div><div><span>RG</span><b>${B.rg.toFixed(2)}</b></div><div><span>디퍼렌셜</span><b>${B.diff.toFixed(3)}</b></div></div>`
     + `<p class="good">${B.good}</p><p class="weak2">${B.weak}</p>`
     + `<div class="bibtns"><span class="bistate">${k >= 0 ? `가방 ${k + 1}번` : ownsBall(b) ? '가방 밖' : '미보유'}</span>${o.trial ? '<button class="hbtn trybig" id="biTry">▶ 체험하기</button>' : ''}<button class="hbtn" id="biClose">닫기</button></div>`;
   $('#binfo').hidden = false; audio.tick(); haptic(15);

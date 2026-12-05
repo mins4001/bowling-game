@@ -1,7 +1,7 @@
 const puppeteer = require('puppeteer-core');
 (async () => {
   const [,, out, script, w, h] = process.argv;
-  const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--lang=ko-KR'] });
+  const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', protocolTimeout: 3600000, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--lang=ko-KR'] });
   const p = await b.newPage(); await p.evaluateOnNewDocument(() => { Object.defineProperty(navigator, 'languages', { get: () => ['ko-KR'] }); Object.defineProperty(navigator, 'language', { get: () => 'ko-KR' }); if (!localStorage.getItem('pincrash5-settings')) localStorage.setItem('pincrash5-settings', JSON.stringify({ quality: 'low' })); });
   await p.setViewport({ width: +(w || 390), height: +(h || 780), deviceScaleFactor: 1 });
   const errs = [];

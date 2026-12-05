@@ -946,5 +946,70 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 #menu .hmico .hi-lv b{position:absolute;width:max-content;height:auto;left:50%;bottom:-2%;transform:translateX(-50%);margin:0;padding:0 calc(6px*var(--u));min-width:calc(18px*var(--u));background:#ffd84a;border:calc(2px*var(--u)) solid var(--ink2);border-radius:calc(8px*var(--u));font-size:calc(11px*var(--u));line-height:1.3;text-align:center;font-family:var(--font-display);font-weight:400}
 """)
 
+# 34) 핀 액션 실제 물리(2026-12-05 대표님 「공 무게와 핀 무게를 설정하고 물리법칙 적용. 브루클린일 때 조작으로 핀이 안 넘어가는 게 느껴짐 →
+#     실제처럼 핀 액션, 포켓팅이 되어야 스트라이크 확률이 올라가는 건 유지 / 하드볼 초구 때 핀이 갑자기 무거워지는 체감 없이 핀이 서거나 스플릿 확률 높게 /
+#     플라스틱도 훅은 없지만 rpm은 유지해서 굴러가는 모션」)
+#   - 핀 버티기(stub: 맞은 자리별 확률로 남을 핀을 제자리에 고정) 제거 → 모든 핀이 물리로만 쓰러짐. 맞은 자리(sim.zone)는 기록만
+#   - 하드볼 초구 약화(첫 핀에 닿으면 공 속도 66%로 깎고 옆으로 꺾기, 4.6kg, 반발 0.9) 제거 → 공·핀 무게와 반발·마찰을 실제 값으로
+#   - 자리 차이는 물리 값(핀 반발·핀끼리 마찰·핀덱 마찰·튀김 배수)으로 냄. 값은 tools/s_carry.js 측정으로 정함
+#   - 플라스틱: 훅(축 회전)은 0 그대로, RPM은 그린 선대로(120~330)
+rep("  const POP = { ballX: 1.35, ballZ: 1.08, pinX: 1.22, pinZ: 1.0 };   // 옆(x)으로 더, 앞뒤(z)는 조금만\n", "")
+rep("  const TUNE = { pinRest: 0.4, pinFric: 0.15, ballRest: 0.6, ballFric: 0.12, kbRest: 0.45, deckFric: 0.3, pinPinRest: null };",
+    "  // 무게(34): 핀 3파운드 6온스(1.53kg, 규정 3-6~3-10), 공은 BALLS[].mass(기본 15파운드 6.8kg). 반발·마찰은 측정으로 맞춘 값(tools/s_carry.js)\n"
+    "  const TUNE = { pinKg: 1.53, ballKg: 6.8, pinRest: 0.15, pinFric: 0.15, ballRest: 0.6, ballFric: 0.12, kbRest: 0.15, deckFric: 0.3, pinPinRest: null, pop: { ballX: 1, ballZ: 1, pinX: 1, pinZ: 1 }, plasticCarry: 0.3 };"
+    "\n  //   핀 반발 0.4→0.15·킥백 0.45→0.15·튀김 배수 1.35/1.22→1(끔): 핀이 너무 잘 흩어져 브루클린도 포켓만큼(80%대) 쓰러지던 것 → 포켓 84%·브루클린 약 48%(실제 투구 25번씩, 2026-12-05)"
+    "\n  //   plasticCarry: 하드볼 초구가 물리 그대로 갈 확률(나머지는 맞은 자리에서 흔히 남는 핀이 기울지 않고 밀리기만 해요)")
+rep("convexHull(hullPts).setMass(1.53)", "convexHull(hullPts).setMass(TUNE.pinKg)")
+rep("      const spareShot = !!p.sp;   // 스페어 투구는 플라스틱 약화 없이(정상 무게·튕김 없음)\n", "")
+rep("sim.ballDef = ballDef; sim.carried = spareShot; sim.rpm", "sim.ballDef = ballDef; sim.rpm")
+rep("      const m = spareShot ? Math.max(6.8, ballDef.mass || 6.8) : ballDef.mass || 6.8, I = m * (ballDef.rg * IN) ** 2;   // 플라스틱(하드볼 등)은 가벼워서 핀에 더 튕겨 나가요",
+    "      const m = ballDef.mass || TUNE.ballKg, I = m * (ballDef.rg * IN) ** 2;   // 공 무게 그대로(초구·스페어 같음)")
+rep(".setFriction(TUNE.ballFric).setRestitution(spareShot ? TUNE.ballRest : ballDef.bounce || TUNE.ballRest)",
+    ".setFriction(ballDef.pinFric || TUNE.ballFric).setRestitution(ballDef.bounce || TUNE.ballRest)")
+rep("        // 플라스틱(하드볼 등): 처음 핀에 닿는 순간 힘이 빠지고 옆으로 튕겨요 → 스트라이크가 덜 나와요\n", "")
+rep("kick(p, POP.ballX, POP.ballZ)", "kick(p, TUNE.pop.ballX, TUNE.pop.ballZ)")
+rep("kick(pa, POP.pinX, POP.pinZ); kick(pb, POP.pinX, POP.pinZ)", "kick(pa, TUNE.pop.pinX, TUNE.pop.pinZ); kick(pb, TUNE.pop.pinX, TUNE.pop.pinZ)")
+i = s.index("        if (!sim.carried && sim.ball && D && D.carry && D.carry < 1) {")
+j = s.index("      });\n", i)
+s = s[:i] + s[j:]
+i = s.index("      if (!sim.firstBallRack || sim.noCarry ||")
+j = s.index("      sim.zone.leave = sim.stub.slice();\n", i) + len("      sim.zone.leave = sim.stub.slice();\n")
+s = s[:i] + s[j:]
+i = s.index("      sim.zone = { po: +po.toFixed(2), ang: +ang.toFixed(2), k: CARRY.indexOf(Z), allow: +allow.toFixed(3) };\n")
+i = s.index("\n", i) + 1
+s = s[:i] + """      // 하드볼(플라스틱) 초구만: 훅이 없어 핀을 덜 섞어요 → 맞은 자리에서 흔히 남는 핀이 다른 핀에 맞아도 기울지 않고 밀리기만 해요(벽처럼 고정하지 않음).
+      // 공이 직접 맞히거나 가까이 오면 바로 풀려 물리 그대로 쓰러지고, 공이 피트에 들어가 0.8초 뒤에는 모두 풀어요. 공 속도·무게는 건드리지 않아요
+      if (!sim.firstBallRack || D.type !== 'plastic' || sim.noCarry || (typeof window !== 'undefined' && window.__noCarry)) return;
+      if (sim.carryRng() < TUNE.plasticCarry) return;
+      let w = sim.carryRng() * Z[3].reduce((a, x) => a + x[1], 0), pick = Z[3][0][0];
+      for (const [ids, wt] of Z[3]) { if ((w -= wt) <= 0) { pick = ids; break; } }
+      if (H !== 1) pick = pick.map(i => MIRROR[i]);
+      for (const id of pick) {
+        const p = sim.pins.find(q => q.id === id); if (!p || p === firstPin) continue;
+        p.stub = true; p.body.setEnabledRotations(false, true, false, true); p.body.setLinearDamping(3); p.body.setAngularDamping(3);
+        sim.stub.push(id);
+      }
+      sim.zone.leave = sim.stub.slice();
+""" + s[i:]
+rep("      ballFloor();\n      world.step(queue);\n", "      if (sim.stub.length && sim.ball && sim.ball.state === 'pit' && (sim.holdT = (sim.holdT || 0) + DT) > 0.8) for (const id of sim.stub.slice()) { const p = sim.pins.find(q => q.id === id); if (p) releaseStub(p); }\n      ballFloor();\n      world.step(queue);\n")
+rep("sim.stub = []; sim.stubLog = [];", "sim.stub = []; sim.stubLog = []; sim.holdT = 0;")
+
+rep("    // 첫 접촉: 맞은 자리 판정 → 확률로 스트라이크 허용 또는 흔히 남는 핀을 버티게\n", "    // 첫 접촉: 맞은 자리 판정(훅 공은 기록만, 물리 그대로. 하드볼 초구만 남는 핀이 기울지 않게)\n")
+rep("mass: type === 'plastic' ? 4.6 : 6.8, bounce: type === 'plastic' ? 0.9 : null, carry: type === 'plastic' ? 0.66 : 1,",
+    "mass: type === 'plastic' ? 6.35 : 6.8, bounce: type === 'plastic' ? 0.68 : null, pinFric: type === 'plastic' ? 0.06 : null,")
+rep("  houseBall:  { n: '럭키 캐리', d: '플라스틱인데도 핀에 맞을 때 힘이 덜 빠져요', fx: { carry: 0.76 } },",
+    "  houseBall:  { n: '럭키 캐리', d: '플라스틱 중 가장 무거워(15파운드) 핀을 더 밀고 들어가요', fx: { mass: 6.8 } },")
+rep(" if (B.fx.carry) B.carry = B.fx.carry; }", " }")
+rep("plastic: { r: [150, 150], a: [0, 0], fixed: true }", "plastic: { r: [120, 330], a: [0, 0], fixed: true }")
+rep("  const R = SPIN_RANGE[BALLS[curBall].type], f = !R.fixed && s && hookShape(s.samples, settings.hand);\n  if (!f) return spinOf(curBall);   // 플라스틱 · 아직 선이 짧을 때(미리보기 처음)는 지난 훅\n",
+    "  const R = SPIN_RANGE[BALLS[curBall].type], f = s && hookShape(s.samples, settings.hand);\n  if (!f) return spinOf(curBall);   // 아직 선이 짧을 때(미리보기 처음)는 지난 훅\n"
+    "  if (R.fixed) return { h: 0, r: f.r, rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * f.r), axis: 0, R };   // 플라스틱: 휘지 않지만(축 0) 그린 만큼 굴러요(34)\n")
+rep("  if (SPIN_RANGE[BALLS[ball].type].fixed) { rpm = SPIN_RANGE.plastic.r[0]; ax = 0; }",
+    "  if (SPIN_RANGE[BALLS[ball].type].fixed) { rpm = clamp(rpm, SPIN_RANGE.plastic.r[0], SPIN_RANGE.plastic.r[1]); ax = 0; }")
+rep("<b>${sp.fixed ? `${sp.r[0]} 고정` : `${sp.r[0]}~${sp.r[1]}`}</b>", "<b>${sp.r[0]}~${sp.r[1]}</b>")
+rep("toast('플라스틱 공은 회전을 조절할 수 없어요. 똑바로 굴러가요')", "toast('플라스틱 공은 휘지 않아요. 회전(RPM)은 그린 선대로 들어가 굴러가요')")
+rep("sp.fixed ? '직구 고정' : `RPM ${sp.r[0]}~${sp.r[1]}`", "sp.fixed ? `직구 · RPM ${sp.r[0]}~${sp.r[1]}` : `RPM ${sp.r[0]}~${sp.r[1]}`")
+rep("const NET_V = 11;", "const NET_V = 12;")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
