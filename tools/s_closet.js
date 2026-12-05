@@ -1,0 +1,27 @@
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+module.exports = async (p, out) => {
+  const st = () => p.evaluate(() => ({ look: JSON.stringify(JSON.parse(localStorage.getItem('pincrash5-meta') || '{}').look), closet: !document.querySelector('#closet').hidden, menu: !document.querySelector('#menu').hidden, wear: document.querySelector('#clWear').textContent }));
+  await p.evaluate(() => document.querySelector('#startBtn').click()); await sleep(1500);
+  await p.evaluate(() => document.querySelector('#menu [data-m="closet"]').click()); await sleep(3000);
+  await p.evaluate(() => document.querySelector('[data-clk="uni:red"]').click()); await sleep(300);
+  await p.evaluate(() => document.querySelector('#clBack').click()); await sleep(500);
+  console.log('입어보고 뒤로', JSON.stringify(await st()));
+  await p.evaluate(() => document.querySelector('#menu [data-m="closet"]').click()); await sleep(1500);
+  console.log('다시 열면 선택', await p.evaluate(() => document.querySelector('.cl-it.sel b').textContent));
+  await p.evaluate(() => document.querySelector('[data-clk="uni:red"]').click()); await sleep(200);
+  await p.evaluate(() => document.querySelector('[data-cl="hair"]').click()); await sleep(200);
+  await p.evaluate(() => document.querySelector('[data-clk="hair:afro"]').click()); await sleep(200);
+  await p.evaluate(() => document.querySelector('#clWear').click()); await sleep(500);
+  console.log('착용', JSON.stringify(await st()));
+  await p.evaluate(() => document.querySelector('[data-clk="hair:bob"]').click()); await sleep(200);
+  await p.evaluate(() => document.querySelector('#clReset').click()); await sleep(200);
+  console.log('되돌리기 후 선택', await p.evaluate(() => document.querySelector('.cl-it.sel b').textContent));
+  await p.evaluate(() => document.querySelector('[data-clk="hair:bob"]').click()); await p.evaluate(() => window.dispatchEvent(new PopStateEvent('popstate'))); await sleep(1200);
+  console.log('안드로이드 뒤로', JSON.stringify(await st()));
+  await p.evaluate(() => document.querySelector('#menu [data-m="shop"]').click()); await sleep(600);
+  await p.evaluate(() => document.querySelector('#shTabs [data-f="hair"]').click()); await sleep(400);
+  console.log('상점 착용 중', await p.evaluate(() => document.querySelector('#shop .costile.on b').textContent));
+  await p.evaluate(() => window.__goHome()); await sleep(400);
+  await p.evaluate(() => document.querySelector('#homeProf').click()); await sleep(600);
+  console.log('프로필 → 내 정보', await p.evaluate(() => !document.querySelector('#info').hidden));
+};

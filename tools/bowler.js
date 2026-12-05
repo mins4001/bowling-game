@@ -979,12 +979,72 @@ const BOWLER = (() => {
         dress();
         inkHull(parts.head, OUT / headW);   // 머리(구) 외곽선. 머리카락 먹선은 dress()가 같은 두께로 바꿔요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
-        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };
+        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } lookVer++; };   // lookVer: 꾸미기 미리보기가 복제를 새로 떠요
         lookHair = id => { st.hairId = id; reset(); };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
     }
   }
-  let glbParts = null;
+  let glbParts = null, lookVer = 0;
+  /* ---- 꾸미기 창 미리보기(2026-12-05 대표님 「세련된 캐릭터 꾸미기 창」): 내 볼러 모델을 복제해 꾸미기 창 캔버스에 따로 그려요.
+     재질은 원본과 같이 써서 옷 색은 바로 바뀌고, 머리를 바꾸면(lookVer) 복제를 새로 떠요. 자세는 다른 레인 볼러처럼 뼈대(j)를 빌려 서 있는 자세로 */
+  const PV_POSE = P({ shR: 0.06, abR: 0.16, elR: 0.22, shL: 0.06, abL: 0.16, elL: 0.22, hipR: 0.02, adR: 0.05, adL: 0.05, head: -0.04 });
+  const PV = { r: null, sc: null, cam: null, piv: null, bones: null, ver: -1, on: false, yaw: -0.42, vy: 0, drag: null, t: 0, raf: 0, cv: null };
+  function pvPose(t) {
+    const b = Math.sin(t * 1.9) * 0.5 + 0.5;   // 숨쉬기(어깨·팔이 아주 살짝)
+    const p = Object.assign({}, PV_POSE, { lean: 0.015 * b, abR: PV_POSE.abR + 0.025 * b, abL: PV_POSE.abL + 0.025 * b, head: PV_POSE.head - 0.02 * b });
+    const keepP = root.position.clone(), keepY = root.rotation.y, keepS = root.scale.clone();
+    root.position.set(0, 0, 0); root.scale.set(1, 1, 1);
+    apply(p); root.rotation.y = 0; root.updateMatrixWorld(true);
+    for (const m of glb.maps) rlQuat(j[m.drv], m.D);
+    const H = PV.bones.Hip;
+    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest; _w2.x += j.pelvis.position.x;
+    H.position.copy(_w2.applyMatrix4(glb.hipInv)); solveBone(H, glb.topRL);
+    root.position.copy(keepP); root.rotation.y = keepY; root.scale.copy(keepS);
+  }
+  function pvBuild() {
+    if (PV.model) { PV.piv.remove(PV.model); PV.model = null; }
+    const src = glb.box.children[0], keepUD = [];
+    src.traverse(o => { if (o.isBone) { keepUD.push([o, o.userData]); o.userData = {}; } });   // 뼈 대응 표는 순환 참조라 복제 전에 잠깐 빼 둬요
+    let sc; try { sc = SkeletonUtils.clone(src); } finally { for (const [o, u] of keepUD) o.userData = u; }
+    const box = new THREE.Group(); box.rotation.y = Math.PI / 2; box.scale.setScalar(GS); box.add(sc);
+    const bones = {}; sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+    for (const m of glb.maps) if (bones[m.b.name]) bones[m.b.name].userData.m = m;
+    PV.bones = bones; PV.model = box; PV.piv.add(box); PV.ver = lookVer;
+  }
+  function pvFrame(now) {
+    if (!PV.on) return;
+    PV.raf = requestAnimationFrame(pvFrame);
+    const dt = Math.min(0.05, (now - (PV.last || now)) / 1000); PV.last = now; PV.t += dt;
+    const cv = PV.cv; if (!cv.offsetParent) { PV.on = false; cancelAnimationFrame(PV.raf); return; }   // 창이 닫히면(다른 화면으로) 멈춰요
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    if (!glb) return;   // 모델이 아직 안 왔어요(오면 그려요)
+    if (!PV.model || PV.ver !== lookVer) try { pvBuild(); } catch (e) { console.warn('preview', e); PV.on = false; return; }
+    const pr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { PV.r.setPixelRatio(pr); PV.r.setSize(w, h, false); PV.cam.aspect = w / h; PV.cam.updateProjectionMatrix(); }
+    if (!PV.drag) { PV.yaw += PV.vy * dt; PV.vy *= Math.exp(-3 * dt); if (Math.abs(PV.vy) < 0.05) PV.yaw += (-0.42 + Math.sin(PV.t * 0.5) * 0.28 - PV.yaw) * (1 - Math.exp(-0.8 * dt)); }
+    PV.piv.rotation.y = Math.PI + PV.yaw;
+    pvPose(PV.t);
+    PV.r.render(PV.sc, PV.cam);
+  }
+  function preview(cv) {
+    if (!cv) { PV.on = false; cancelAnimationFrame(PV.raf); PV.last = 0; return; }
+    if (PV.cv !== cv) {
+      PV.cv = cv;
+      if (PV.r) PV.r.dispose();
+      PV.r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' });
+      PV.r.setClearColor(0x000000, 0); PV.r.outputColorSpace = renderer.outputColorSpace; PV.r.toneMapping = renderer.toneMapping; PV.r.toneMappingExposure = renderer.toneMappingExposure;
+      PV.sc = new THREE.Scene(); PV.piv = new THREE.Group(); PV.sc.add(PV.piv);
+      const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-40, 80, 90); PV.sc.add(key, new THREE.AmbientLight(0xffffff, 0.6));
+      PV.cam = new THREE.PerspectiveCamera(24, 1, 5, 2000); PV.cam.position.set(0, 40, 193); PV.cam.lookAt(0, 33, 0);
+      const pt = e => e.touches ? e.touches[0].clientX : e.clientX;
+      const down = e => { PV.drag = { x: pt(e), t: performance.now() }; PV.vy = 0; };
+      const move = e => { if (!PV.drag) return; const x = pt(e), now = performance.now(), d = (x - PV.drag.x) * 0.012; PV.yaw += d; PV.vy = d / Math.max(0.008, (now - PV.drag.t) / 1000); PV.drag = { x, t: now }; if (e.cancelable) e.preventDefault(); };
+      const up = () => { if (PV.drag && performance.now() - PV.drag.t > 80) PV.vy = 0; PV.drag = null; };
+      cv.addEventListener('pointerdown', down); window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    if (PV.on) return;
+    PV.on = true; PV.last = 0; PV.raf = requestAnimationFrame(pvFrame);
+  }
   function attachGlb(sc, PM) {
     const box = new THREE.Group(); box.name = 'bowlerModel';
     box.rotation.y = Math.PI / 2; box.scale.setScalar(GS);   // 모델 정면(+x) → 레인 쪽(-z)
@@ -1233,6 +1293,7 @@ const BOWLER = (() => {
   }
   return {
     // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
+    preview,   // 꾸미기 창: preview(canvas)로 켜고 preview(null)로 꺼요
     setLook(k = {}) {
       for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId']) if (k[n]) KIT[n] = k[n];
       if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); }

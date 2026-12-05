@@ -4,7 +4,7 @@ module.exports = async (p, out) => {
   await sleep(1500);
   await p.screenshot({ path: out });
   const r = {};
-  for (const [m, sel] of [['rankboard', '#rank'], ['pass', '#pass'], ['pkg', '#shop'], ['crazy', '#setup'], ['bag', '#info'], ['grow', '#info'], ['profile', '#info'], ['shop', '#shop'], ['info', '#info'], ['game', '#setup'], ['tour', '#tour'], ['quick', '#setup'], ['practice', '#setup'], ['chat', '#chat']]) {
+  for (const [m, sel] of [['rankboard', '#rank'], ['pass', '#pass'], ['pkg', '#shop'], ['crazy', '#setup'], ['bag', '#info'], ['grow', '#info'], ['profile', '#info'], ['shop', '#shop'], ['closet', '#closet'], ['game', '#setup'], ['tour', '#tour'], ['quick', '#setup'], ['practice', '#setup'], ['chat', '#chat']]) {
     await p.evaluate(() => { window.__pc && 0; });
     await p.evaluate(() => { document.querySelectorAll('#rank,#pass,#chat').forEach(e => e.hidden = true); });
     await p.evaluate(() => { const b = [...document.querySelectorAll('#menu [data-m="back"]')][0]; });

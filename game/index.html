@@ -769,6 +769,48 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+/* 35 꾸미기 창(다은 v4 스타일) */
+#closet{--nb:linear-gradient(100deg,#27e1ff,#a46bff 52%,#ff3d9a);background:radial-gradient(90% 46% at 50% 26%,#4a2479 0%,#24113f 55%,#120a20 100%);overflow:hidden;gap:calc(8px*var(--u))}
+#closet h2{background:var(--nb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(2px*var(--u)) 0 #0b0614)}
+.cl-stage{position:relative;flex:1 1 0;min-height:calc(190px*var(--u));max-height:46vh;border-radius:calc(20px*var(--u));border:calc(2.5px*var(--u)) solid transparent;background:radial-gradient(60% 18% at 50% 88%,rgba(255,61,154,.55),rgba(39,225,255,.18) 55%,transparent 72%) padding-box,radial-gradient(70% 70% at 50% 35%,#3b1c63,#1b0d31 75%) padding-box,var(--nb) border-box;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 0 calc(22px*var(--u)) rgba(164,107,255,.35);overflow:hidden}
+.cl-stage::before{content:'';position:absolute;left:50%;bottom:4%;width:62%;height:12%;transform:translateX(-50%);border-radius:50%;border:calc(2px*var(--u)) solid rgba(39,225,255,.75);box-shadow:0 0 calc(14px*var(--u)) rgba(39,225,255,.6),inset 0 0 calc(14px*var(--u)) rgba(255,61,154,.5);background:radial-gradient(closest-side,rgba(10,5,20,.55),transparent)}
+.cl-stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 28%)}
+#clCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;z-index:1}
+#clCv:active{cursor:grabbing}
+.cl-now{position:absolute;left:calc(10px*var(--u));top:calc(10px*var(--u));z-index:2;display:grid;gap:calc(5px*var(--u));pointer-events:none}
+.cl-now span{display:flex;align-items:center;gap:calc(6px*var(--u));width:max-content;padding:calc(3px*var(--u)) calc(10px*var(--u)) calc(3px*var(--u)) calc(5px*var(--u));border-radius:999px;background:rgba(12,6,24,.72);border:calc(1.5px*var(--u)) solid rgba(164,107,255,.6);font-size:calc(11.5px*var(--u));font-weight:800;color:#fff}
+.cl-now i{width:calc(16px*var(--u));height:calc(16px*var(--u));border-radius:50%;background:var(--k);box-shadow:0 0 0 calc(2px*var(--u)) var(--t),0 0 0 calc(3.5px*var(--u)) #0b0614}
+.cl-now img{width:calc(18px*var(--u));height:calc(18px*var(--u));object-fit:contain}
+.cl-hint{position:absolute;right:calc(12px*var(--u));top:calc(12px*var(--u));z-index:2;font-size:calc(10.5px*var(--u));font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
+.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(6px*var(--u));padding:calc(4px*var(--u));border-radius:999px;background:#0f081c;box-shadow:inset 0 0 0 calc(1.5px*var(--u)) rgba(164,107,255,.35)}
+.cl-tabs button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(7px*var(--u)) 0;border-radius:999px;font-weight:900;font-size:calc(13.5px*var(--u));color:#b9a6d9;border:calc(2px*var(--u)) solid transparent}
+.cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.6}
+.cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;background:rgba(255,255,255,.1)}
+.cl-tabs button[aria-selected="true"]{color:#fff;background:linear-gradient(#3c1d66,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(12px*var(--u)) rgba(255,61,154,.35)}
+.cl-tabs button[aria-selected="true"] img{opacity:1}
+.cl-tabs button[aria-selected="true"] i{background:#ff3d9a}
+.cl-tabs button:focus-visible,.cl-it:focus-visible,.cl-bar button:focus-visible{outline:3px solid #27e1ff;outline-offset:2px}
+.cl-grid{flex:1 1 0;min-height:calc(150px*var(--u));overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:calc(7px*var(--u));padding:calc(3px*var(--u)) calc(2px*var(--u)) calc(6px*var(--u));overscroll-behavior:contain}
+.cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(6px*var(--u)) calc(3px*var(--u)) calc(7px*var(--u));border-radius:calc(14px*var(--u));background:linear-gradient(170deg,#2f1752,#1c0e33);border:calc(1.5px*var(--u)) solid #3e2766;transition:transform .12s}
+.cl-it:active{transform:scale(.96)}
+.cl-it.sel{border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(170deg,#43206f,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(14px*var(--u)) rgba(255,61,154,.45)}
+.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(10px*var(--u));background:radial-gradient(circle at 50% 40%,#3d2266,#170b2b);overflow:hidden}
+.cl-art svg{width:80%;height:80%;filter:drop-shadow(0 0 calc(1.5px*var(--u)) rgba(255,255,255,.55))}
+#clGrid .cl-art:has(svg){background:radial-gradient(circle at 50% 42%,#8b6cc0,#3a2160 70%)}
+.cl-art img{width:100%;height:100%;object-fit:cover}
+.cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:#efe6ff;text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
+.cl-tag{position:absolute;top:calc(3px*var(--u));right:calc(3px*var(--u));font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:rgba(12,6,24,.8);color:#cdbbf0;border:calc(1px*var(--u)) solid rgba(164,107,255,.5)}
+.cl-tag.on{background:#ff3d9a;color:#fff;border-color:#0b0614}
+.cl-tag.free{background:#27e1ff;color:#0b0614;border-color:#0b0614}
+.cl-tag .cicon{width:1em;height:1em;vertical-align:-.12em}
+.cl-bar{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:calc(8px*var(--u));padding-bottom:env(safe-area-inset-bottom)}
+.cl-bar button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));height:calc(48px*var(--u));border-radius:999px;font-weight:900;font-size:calc(15px*var(--u));border:calc(2.5px*var(--u)) solid transparent;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(4px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
+.cl-btn1{color:#fff;background:linear-gradient(100deg,#ff3d9a,#b046ff) padding-box,linear-gradient(100deg,#ffd0ea,#27e1ff) border-box;text-shadow:0 calc(1.5px*var(--u)) 0 rgba(11,6,20,.5)}
+.cl-btn2{color:#d9c9f5;background:linear-gradient(#2c1550,#1d0e36) padding-box,var(--nb) border-box}
+.cl-bar button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(2px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
+.cl-bar button:disabled{cursor:default;filter:grayscale(.7) brightness(.75);transform:none}
+.cl-btn1 .cicon{width:1.1em;height:1.1em}
+@media (max-height:620px){.cl-stage{min-height:calc(160px*var(--u))}.cl-grid{grid-template-columns:repeat(5,1fr)}}
 /* 33 새 스타일 아이콘 */
 #shTabs .tbico{width:1.35em;height:1.35em;vertical-align:-.32em;margin-right:.2em}
 #menu .hmico .hi-lv b{position:absolute;width:max-content;height:auto;left:50%;bottom:-2%;transform:translateX(-50%);margin:0;padding:0 calc(6px*var(--u));min-width:calc(18px*var(--u));background:#ffd84a;border:calc(2px*var(--u)) solid var(--ink2);border-radius:calc(8px*var(--u));font-size:calc(11px*var(--u));line-height:1.3;text-align:center;font-family:var(--font-display);font-weight:400}
@@ -1756,6 +1798,13 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
       <div class="row"><button class="btn-ghost" id="rsMenu">메뉴</button><button class="btn" id="rsAgain">한 게임 더</button></div>
     </section>
 
+    <section class="overlay" id="closet" hidden>
+      <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="clBack" aria-label="뒤로">←</button><h2>CUSTOMIZE</h2></div><div class="shopStats"><span class="coin" id="clCoins"></span></div></div>
+      <div class="cl-stage"><canvas id="clCv" aria-label="내 볼러 미리보기"></canvas><div class="cl-now" id="clNow"></div><span class="cl-hint">↻ 끌어서 돌려 보기</span></div>
+      <div class="cl-tabs" id="clTabs" role="tablist"><button data-cl="uni" role="tab"><img src="assets/ui/shirt.webp" alt="" draggable="false">유니폼<i>13</i></button><button data-cl="hair" role="tab"><img src="assets/ui/hair.webp" alt="" draggable="false">헤어<i>26</i></button></div>
+      <div class="cl-grid" id="clGrid"></div>
+      <div class="cl-bar"><button class="cl-btn2" id="clReset">되돌리기</button><button class="cl-btn1" id="clWear">착용하기</button></div>
+    </section>
     <section class="overlay" id="info" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="ifBack" aria-label="뒤로">←</button><h2>MY INFO</h2></div><button class="hbtn gearbtn" data-set="1" aria-label="설정"><svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button></div>
       <div id="ifBody"></div>
@@ -4667,12 +4716,72 @@ const BOWLER = (() => {
         dress();
         inkHull(parts.head, OUT / headW);   // 머리(구) 외곽선. 머리카락 먹선은 dress()가 같은 두께로 바꿔요
         bones.Head.add(HG); HM.hide(); glbParts = parts;   // 새 머리가 다 만들어진 뒤에만 붙이고 원래 머리를 숨겨요
-        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } };
+        reset = () => { try { dress(); } catch (e) { console.warn('bowler hair', String(e && e.stack || e)); } lookVer++; };   // lookVer: 꾸미기 미리보기가 복제를 새로 떠요
         lookHair = id => { st.hairId = id; reset(); };   // 머리 모델이 오면 다시 꾸며요(실패하면 코드 헤어 유지)
       } catch (e) { console.warn('bowler head', String(e && e.stack || e)); }   // 실패하면 새 머리는 버리고 모델 원래 머리 그대로
     }
   }
-  let glbParts = null;
+  let glbParts = null, lookVer = 0;
+  /* ---- 꾸미기 창 미리보기(2026-12-05 대표님 「세련된 캐릭터 꾸미기 창」): 내 볼러 모델을 복제해 꾸미기 창 캔버스에 따로 그려요.
+     재질은 원본과 같이 써서 옷 색은 바로 바뀌고, 머리를 바꾸면(lookVer) 복제를 새로 떠요. 자세는 다른 레인 볼러처럼 뼈대(j)를 빌려 서 있는 자세로 */
+  const PV_POSE = P({ shR: 0.06, abR: 0.16, elR: 0.22, shL: 0.06, abL: 0.16, elL: 0.22, hipR: 0.02, adR: 0.05, adL: 0.05, head: -0.04 });
+  const PV = { r: null, sc: null, cam: null, piv: null, bones: null, ver: -1, on: false, yaw: -0.42, vy: 0, drag: null, t: 0, raf: 0, cv: null };
+  function pvPose(t) {
+    const b = Math.sin(t * 1.9) * 0.5 + 0.5;   // 숨쉬기(어깨·팔이 아주 살짝)
+    const p = Object.assign({}, PV_POSE, { lean: 0.015 * b, abR: PV_POSE.abR + 0.025 * b, abL: PV_POSE.abL + 0.025 * b, head: PV_POSE.head - 0.02 * b });
+    const keepP = root.position.clone(), keepY = root.rotation.y, keepS = root.scale.clone();
+    root.position.set(0, 0, 0); root.scale.set(1, 1, 1);
+    apply(p); root.rotation.y = 0; root.updateMatrixWorld(true);
+    for (const m of glb.maps) rlQuat(j[m.drv], m.D);
+    const H = PV.bones.Hip;
+    _w2.copy(glb.hipRest); _w2.y += j.pelvis.position.y - glb.pelvisRest; _w2.x += j.pelvis.position.x;
+    H.position.copy(_w2.applyMatrix4(glb.hipInv)); solveBone(H, glb.topRL);
+    root.position.copy(keepP); root.rotation.y = keepY; root.scale.copy(keepS);
+  }
+  function pvBuild() {
+    if (PV.model) { PV.piv.remove(PV.model); PV.model = null; }
+    const src = glb.box.children[0], keepUD = [];
+    src.traverse(o => { if (o.isBone) { keepUD.push([o, o.userData]); o.userData = {}; } });   // 뼈 대응 표는 순환 참조라 복제 전에 잠깐 빼 둬요
+    let sc; try { sc = SkeletonUtils.clone(src); } finally { for (const [o, u] of keepUD) o.userData = u; }
+    const box = new THREE.Group(); box.rotation.y = Math.PI / 2; box.scale.setScalar(GS); box.add(sc);
+    const bones = {}; sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+    for (const m of glb.maps) if (bones[m.b.name]) bones[m.b.name].userData.m = m;
+    PV.bones = bones; PV.model = box; PV.piv.add(box); PV.ver = lookVer;
+  }
+  function pvFrame(now) {
+    if (!PV.on) return;
+    PV.raf = requestAnimationFrame(pvFrame);
+    const dt = Math.min(0.05, (now - (PV.last || now)) / 1000); PV.last = now; PV.t += dt;
+    const cv = PV.cv; if (!cv.offsetParent) { PV.on = false; cancelAnimationFrame(PV.raf); return; }   // 창이 닫히면(다른 화면으로) 멈춰요
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    if (!glb) return;   // 모델이 아직 안 왔어요(오면 그려요)
+    if (!PV.model || PV.ver !== lookVer) try { pvBuild(); } catch (e) { console.warn('preview', e); PV.on = false; return; }
+    const pr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * pr) || cv.height !== Math.round(h * pr)) { PV.r.setPixelRatio(pr); PV.r.setSize(w, h, false); PV.cam.aspect = w / h; PV.cam.updateProjectionMatrix(); }
+    if (!PV.drag) { PV.yaw += PV.vy * dt; PV.vy *= Math.exp(-3 * dt); if (Math.abs(PV.vy) < 0.05) PV.yaw += (-0.42 + Math.sin(PV.t * 0.5) * 0.28 - PV.yaw) * (1 - Math.exp(-0.8 * dt)); }
+    PV.piv.rotation.y = Math.PI + PV.yaw;
+    pvPose(PV.t);
+    PV.r.render(PV.sc, PV.cam);
+  }
+  function preview(cv) {
+    if (!cv) { PV.on = false; cancelAnimationFrame(PV.raf); PV.last = 0; return; }
+    if (PV.cv !== cv) {
+      PV.cv = cv;
+      if (PV.r) PV.r.dispose();
+      PV.r = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' });
+      PV.r.setClearColor(0x000000, 0); PV.r.outputColorSpace = renderer.outputColorSpace; PV.r.toneMapping = renderer.toneMapping; PV.r.toneMappingExposure = renderer.toneMappingExposure;
+      PV.sc = new THREE.Scene(); PV.piv = new THREE.Group(); PV.sc.add(PV.piv);
+      const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-40, 80, 90); PV.sc.add(key, new THREE.AmbientLight(0xffffff, 0.6));
+      PV.cam = new THREE.PerspectiveCamera(24, 1, 5, 2000); PV.cam.position.set(0, 40, 193); PV.cam.lookAt(0, 33, 0);
+      const pt = e => e.touches ? e.touches[0].clientX : e.clientX;
+      const down = e => { PV.drag = { x: pt(e), t: performance.now() }; PV.vy = 0; };
+      const move = e => { if (!PV.drag) return; const x = pt(e), now = performance.now(), d = (x - PV.drag.x) * 0.012; PV.yaw += d; PV.vy = d / Math.max(0.008, (now - PV.drag.t) / 1000); PV.drag = { x, t: now }; if (e.cancelable) e.preventDefault(); };
+      const up = () => { if (PV.drag && performance.now() - PV.drag.t > 80) PV.vy = 0; PV.drag = null; };
+      cv.addEventListener('pointerdown', down); window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    if (PV.on) return;
+    PV.on = true; PV.last = 0; PV.raf = requestAnimationFrame(pvFrame);
+  }
   function attachGlb(sc, PM) {
     const box = new THREE.Group(); box.name = 'bowlerModel';
     box.rotation.y = Math.PI / 2; box.scale.setScalar(GS);   // 모델 정면(+x) → 레인 쪽(-z)
@@ -4921,6 +5030,7 @@ const BOWLER = (() => {
   }
   return {
     // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
+    preview,   // 꾸미기 창: preview(canvas)로 켜고 preview(null)로 꺼요
     setLook(k = {}) {
       for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId']) if (k[n]) KIT[n] = k[n];
       if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); }
@@ -5039,7 +5149,7 @@ function newSession(kind, opts = {}) {
   if (session.trial) curBall = session.trial;   // 상점 체험: 아직 없는 공도 이 세션에서만 굴려봐요
   if (kind === 'spare') session.rack = SPARES[session.spare].ids.slice();
   ballX = xOfBoard(kind === 'spare' ? 20 : 17.5 + 6); aimOff = 0;
-  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#online', '#analysis', '#bpick'].forEach(s => $(s).hidden = true);
+  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick'].forEach(s => $(s).hidden = true);
   try { applyLook(lookFor(kind, opts.online)); } catch (e) {}
   if (kind !== 'practice') setOilMap(false);
   startRoll();
@@ -6911,7 +7021,7 @@ function banner(big, sub) {
 let toastTimer = 0;
 function toast(msg, html) { const t = $('#toast'); if (html) t.innerHTML = msg; else t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1900); }
 function haptic(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
-const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#analysis', '#results', '#info', '#shop', '#online', '#settings'];
+const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#analysis', '#results', '#info', '#shop', '#closet', '#online', '#settings'];
 function showOnly(id) { OVERLAYS.forEach(s => $(s).hidden = s !== id); const bp = document.getElementById('bpick'); if (bp && !bp.hidden) { bp.hidden = true; BP.o = null; } }
 function hideHud() { $('#hud').hidden = true; $('#bottomBar').hidden = true; }
 const LOCK = '<svg viewBox="0 0 24 24" class="lk"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -6989,7 +7099,7 @@ function homeMainHtml() {
     + `<div class="hmplay"><button class="hmbtn b-onl ${AUTH.user ? '' : 'lock'}" data-m="online"><span class="hb-band">${AUTH.user ? 'ONLINE' : 'ONLINE · 잠김'}</span>${UIA('online')}<b>온라인</b><em>${AUTH.user ? '랭크 · 대전' : '🔒 로그인 필요'}</em></button>`
     + `<button class="hmbtn b-main" data-m="game"><span class="hb-band">10 FRAMES</span>${PLAY}<b>일반 경기</b><em>10프레임</em></button>`
     + `<button class="hmbtn b-tour" data-m="tour">${T ? '<i class="hb-tag">진행 중</i>' : ''}<span class="hb-band">TOURNAMENT</span>${UIA('tournament')}<b>토너먼트</b><em>16강 → 결승</em></button></div>`
-    + `<nav class="hmnav" aria-label="홈 메뉴"><button data-m="bag">${ballIcon(bag0)}<span>가방</span></button><button data-m="shop">${UIA('shop')}<span>상점</span></button><button data-m="info">${UIA('profile')}<span>내 정보</span></button></nav>`;
+    + `<nav class="hmnav" aria-label="홈 메뉴"><button data-m="bag">${ballIcon(bag0)}<span>가방</span></button><button data-m="shop">${UIA('shop')}<span>상점</span></button><button data-m="closet">${UIA('shirt')}<span>꾸미기</span></button></nav>`;
 }
 function renderHome() {
   renderStage();
@@ -7049,6 +7159,7 @@ document.querySelector('#menu').addEventListener('click', e => {
   else if (m === 'friend') onlineView({ st: 'friendMenu', kind: 'friend' });
   else if (m === 'shop') openShop();
   else if (m === 'info') openInfo();
+  else if (m === 'closet') openCloset();
   else if (m === 'rankboard') openRank();
   else if (m === 'pass') openPass();
   else if (m === 'chat') openChat();
@@ -7771,6 +7882,7 @@ function handleBack() {
   if (open('#analysis')) { $('#analysis').hidden = true; return true; }
   if (open('#online')) { netCancel(); openMenu('online'); return true; }
   if (open('#setup')) { openMenu('solo'); return true; }
+  if (open('#closet')) { closeCloset(); return true; }
   if (open('#shop') || open('#info')) { openMenu(); return true; }
   if (open('#results')) { $('#rsMenu').click(); return true; }
   if (open('#menu')) { if (homeView !== 'main') { homeView = 'main'; renderHome(); return true; } return false; }
@@ -7807,6 +7919,47 @@ async function startRanked() {
   netQueue('rank');
 }
 $('#shBack').addEventListener('click', () => { audio.tick(); openMenu(); });
+/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */
+const CL = { tab: 'uni', try: null };
+function closetWear() { const t = CL.try, U = UNI[t.kit]; try { BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + t.hair }); } catch (e) { console.warn('look', e); } }
+function renderCloset() {
+  const t = CL.try, own = k => meta.cos.includes(k);
+  $('#clCoins').innerHTML = coinTxt(meta.coins);
+  document.querySelectorAll('#clTabs [data-cl]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cl === CL.tab)));
+  const tile = (key, art, name) => { const [kind, id] = key.split(':'), sel = (kind === 'uni' ? t.kit : t.hair) === id, worn = (kind === 'uni' ? meta.look.kit : meta.look.hair) === id;
+    return `<button class="cl-it${sel ? ' sel' : ''}" data-clk="${key}" aria-pressed="${sel}"><span class="cl-art">${art}</span><b>${name}</b>${worn ? '<i class="cl-tag on">착용 중</i>' : own(key) ? '<i class="cl-tag">보유</i>' : `<i class="cl-tag free">${COS_PRICE ? coinTxt(COS_PRICE) : '무료'}</i>`}</button>`; };
+  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).map(k => tile('uni:' + k, uniSvg(UNI[k]), UNI[k].name)).join('')
+    : HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('');
+  const U = UNI[t.kit], hn = (HAIRS.find(h => h[0] === t.hair) || HAIRS[0])[1];
+  $('#clNow').innerHTML = `<span><i style="--k:${U.shirt};--t:${U.trim}"></i>${U.name} 유니폼</span><span><img src="assets/ui/hair.webp" alt="" draggable="false">${hn}</span>`;
+  const changed = t.kit !== meta.look.kit || t.hair !== meta.look.hair, need = ['uni:' + t.kit, 'hair:' + t.hair].filter(k => !own(k));
+  const w = $('#clWear'); w.disabled = !changed;
+  w.innerHTML = !changed ? '착용 중' : need.length ? (COS_PRICE ? `받고 착용 · ${coinTxt(COS_PRICE * need.length)}` : '무료로 받고 착용') : '착용하기';
+  $('#clReset').disabled = !changed;
+}
+function openCloset() {
+  CL.try = { kit: meta.look.kit, hair: meta.look.hair };
+  renderCloset(); showOnly('#closet'); $('#clGrid').scrollTop = 0;
+  try { BOWLER.preview($('#clCv')); } catch (e) { console.warn('preview', e); }
+}
+function closeCloset() { try { BOWLER.preview(null); } catch (e) { } CL.try = null; wearLook(); openMenu(); }   // 확정 안 한 옷은 벗고 나가요
+$('#closet').addEventListener('click', e => {
+  const tb = e.target.closest('[data-cl]');
+  if (tb) { audio.tick(); CL.tab = tb.dataset.cl; renderCloset(); $('#clGrid').scrollTop = 0; return; }
+  const it = e.target.closest('[data-clk]');
+  if (it && CL.try) { audio.pick(); const [kind, id] = it.dataset.clk.split(':'); if (kind === 'uni') CL.try.kit = id; else CL.try.hair = id; closetWear(); renderCloset(); }
+});
+$('#clWear').addEventListener('click', () => {
+  const t = CL.try; if (!t) return;
+  const need = ['uni:' + t.kit, 'hair:' + t.hair].filter(k => !meta.cos.includes(k)), cost = COS_PRICE * need.length;
+  if (cost > meta.coins) { toast('코인이 부족해요'); return; }
+  if (cost) meta.coins -= cost;
+  for (const k of need) meta.cos.push(k);
+  meta.look.kit = t.kit; meta.look.hair = t.hair; saveMeta(); wearLook(); audio.pick(); renderCloset();
+  toast(`착용했어요 · ${UNI[t.kit].name} 유니폼 · ${HAIRS.find(h => h[0] === t.hair)[1]}`);
+});
+$('#clReset').addEventListener('click', () => { if (!CL.try) return; audio.tick(); CL.try = { kit: meta.look.kit, hair: meta.look.hair }; closetWear(); renderCloset(); });
+$('#clBack').addEventListener('click', () => { audio.tick(); closeCloset(); });
 document.addEventListener('click', e => { const g = e.target.closest('[data-set]'); if (!g) return; audio.tick(); syncSettingsUI(); $('#settings').hidden = false; });
 $('#ifBack').addEventListener('click', () => { audio.tick(); openMenu(); });
 
@@ -8185,6 +8338,7 @@ function screenSnap() {
   }
   if (open('#setup')) return { v: 'setup', kind: setup.kind, sub: setup.sub };
   if (open('#shop')) return { v: 'shop' };
+  if (open('#closet')) return { v: 'closet' };
   if (open('#info')) return { v: 'info', tab: infoTab };
   if (open('#online')) return { v: 'menu', home: 'online' };
   if (open('#results')) return { v: 'menu', home: ($('#rsAgain').dataset.again || '').startsWith('on:') ? 'online' : 'solo' };
@@ -8224,6 +8378,7 @@ function restoreScreen() {
     }
     if (s.v === 'setup') { openMenu('solo'); openSetup(s.kind); if (s.sub) { setup.sub = s.sub; renderSetup(); } return true; }
     if (s.v === 'shop') { openMenu(); openShop(); return true; }
+    if (s.v === 'closet') { openMenu(); openCloset(); return true; }
     if (s.v === 'tour') { openMenu('solo'); openTour(); return true; }
     if (s.v === 'info') { openMenu(); if (s.tab) infoTab = s.tab; openInfo(); return true; }
     openMenu(s.home || 'main'); return true;

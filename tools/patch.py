@@ -1011,5 +1011,114 @@ rep("toast('플라스틱 공은 회전을 조절할 수 없어요. 똑바로 굴
 rep("sp.fixed ? '직구 고정' : `RPM ${sp.r[0]}~${sp.r[1]}`", "sp.fixed ? `직구 · RPM ${sp.r[0]}~${sp.r[1]}` : `RPM ${sp.r[0]}~${sp.r[1]}`")
 rep("const NET_V = 11;", "const NET_V = 12;")
 
+# 35) 꾸미기 창(2026-12-05 대표님 「하단 네비바의 내 정보를 꾸미기로 수정하고 세련된 캐릭터 꾸미기 창을 제작」)
+#   아래 탭 「내 정보」 → 「꾸미기」(셔츠 아이콘). 내 정보는 위쪽 프로필(#homeProf)로 그대로 들어가요.
+#   #closet: 위 = 내 볼러 3D 미리보기(BOWLER.preview, 끌어서 돌리기), 아래 = 유니폼·헤어 탭과 고르기 칸, 맨 아래 = 되돌리기·착용하기.
+#   칸을 누르면 바로 입어 보고(아직 저장 안 함), 「착용하기」로 확정. 그냥 나가면 원래 모습으로. 보유·착용 값은 상점과 같은 meta.cos·meta.look
+#   새 스타일(다은 v4): 남보라 바탕 + 하늘→보라→분홍 테두리 빛 + 먹선. 테두리는 그림을 늘리지 않고 CSS로 그려요(찌그러짐 없음)
+rep('<button data-m="info">${UIA(\'profile\')}<span>내 정보</span></button>', '<button data-m="closet">${UIA(\'shirt\')}<span>꾸미기</span></button>')
+rep("  else if (m === 'info') openInfo();\n", "  else if (m === 'info') openInfo();\n  else if (m === 'closet') openCloset();\n")
+rep("const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#analysis', '#results', '#info', '#shop', '#online', '#settings'];",
+    "const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#analysis', '#results', '#info', '#shop', '#closet', '#online', '#settings'];")
+rep("  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#online', '#analysis', '#bpick'].forEach(s => $(s).hidden = true);",
+    "  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick'].forEach(s => $(s).hidden = true);")
+rep("  if (open('#shop') || open('#info')) { openMenu(); return true; }", "  if (open('#closet')) { closeCloset(); return true; }\n  if (open('#shop') || open('#info')) { openMenu(); return true; }")
+rep("  if (open('#shop')) return { v: 'shop' };", "  if (open('#shop')) return { v: 'shop' };\n  if (open('#closet')) return { v: 'closet' };")
+rep("    if (s.v === 'shop') { openMenu(); openShop(); return true; }", "    if (s.v === 'shop') { openMenu(); openShop(); return true; }\n    if (s.v === 'closet') { openMenu(); openCloset(); return true; }")
+rep('    <section class="overlay" id="info" hidden>', """    <section class="overlay" id="closet" hidden>
+      <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="clBack" aria-label="뒤로">←</button><h2>CUSTOMIZE</h2></div><div class="shopStats"><span class="coin" id="clCoins"></span></div></div>
+      <div class="cl-stage"><canvas id="clCv" aria-label="내 볼러 미리보기"></canvas><div class="cl-now" id="clNow"></div><span class="cl-hint">↻ 끌어서 돌려 보기</span></div>
+      <div class="cl-tabs" id="clTabs" role="tablist"><button data-cl="uni" role="tab"><img src="assets/ui/shirt.webp" alt="" draggable="false">유니폼<i>13</i></button><button data-cl="hair" role="tab"><img src="assets/ui/hair.webp" alt="" draggable="false">헤어<i>26</i></button></div>
+      <div class="cl-grid" id="clGrid"></div>
+      <div class="cl-bar"><button class="cl-btn2" id="clReset">되돌리기</button><button class="cl-btn1" id="clWear">착용하기</button></div>
+    </section>
+    <section class="overlay" id="info" hidden>""")
+rep("$('#shBack').addEventListener('click', () => { audio.tick(); openMenu(); });\n", r"""$('#shBack').addEventListener('click', () => { audio.tick(); openMenu(); });
+/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */
+const CL = { tab: 'uni', try: null };
+function closetWear() { const t = CL.try, U = UNI[t.kit]; try { BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + t.hair }); } catch (e) { console.warn('look', e); } }
+function renderCloset() {
+  const t = CL.try, own = k => meta.cos.includes(k);
+  $('#clCoins').innerHTML = coinTxt(meta.coins);
+  document.querySelectorAll('#clTabs [data-cl]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cl === CL.tab)));
+  const tile = (key, art, name) => { const [kind, id] = key.split(':'), sel = (kind === 'uni' ? t.kit : t.hair) === id, worn = (kind === 'uni' ? meta.look.kit : meta.look.hair) === id;
+    return `<button class="cl-it${sel ? ' sel' : ''}" data-clk="${key}" aria-pressed="${sel}"><span class="cl-art">${art}</span><b>${name}</b>${worn ? '<i class="cl-tag on">착용 중</i>' : own(key) ? '<i class="cl-tag">보유</i>' : `<i class="cl-tag free">${COS_PRICE ? coinTxt(COS_PRICE) : '무료'}</i>`}</button>`; };
+  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).map(k => tile('uni:' + k, uniSvg(UNI[k]), UNI[k].name)).join('')
+    : HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('');
+  const U = UNI[t.kit], hn = (HAIRS.find(h => h[0] === t.hair) || HAIRS[0])[1];
+  $('#clNow').innerHTML = `<span><i style="--k:${U.shirt};--t:${U.trim}"></i>${U.name} 유니폼</span><span><img src="assets/ui/hair.webp" alt="" draggable="false">${hn}</span>`;
+  const changed = t.kit !== meta.look.kit || t.hair !== meta.look.hair, need = ['uni:' + t.kit, 'hair:' + t.hair].filter(k => !own(k));
+  const w = $('#clWear'); w.disabled = !changed;
+  w.innerHTML = !changed ? '착용 중' : need.length ? (COS_PRICE ? `받고 착용 · ${coinTxt(COS_PRICE * need.length)}` : '무료로 받고 착용') : '착용하기';
+  $('#clReset').disabled = !changed;
+}
+function openCloset() {
+  CL.try = { kit: meta.look.kit, hair: meta.look.hair };
+  renderCloset(); showOnly('#closet'); $('#clGrid').scrollTop = 0;
+  try { BOWLER.preview($('#clCv')); } catch (e) { console.warn('preview', e); }
+}
+function closeCloset() { try { BOWLER.preview(null); } catch (e) { } CL.try = null; wearLook(); openMenu(); }   // 확정 안 한 옷은 벗고 나가요
+$('#closet').addEventListener('click', e => {
+  const tb = e.target.closest('[data-cl]');
+  if (tb) { audio.tick(); CL.tab = tb.dataset.cl; renderCloset(); $('#clGrid').scrollTop = 0; return; }
+  const it = e.target.closest('[data-clk]');
+  if (it && CL.try) { audio.pick(); const [kind, id] = it.dataset.clk.split(':'); if (kind === 'uni') CL.try.kit = id; else CL.try.hair = id; closetWear(); renderCloset(); }
+});
+$('#clWear').addEventListener('click', () => {
+  const t = CL.try; if (!t) return;
+  const need = ['uni:' + t.kit, 'hair:' + t.hair].filter(k => !meta.cos.includes(k)), cost = COS_PRICE * need.length;
+  if (cost > meta.coins) { toast('코인이 부족해요'); return; }
+  if (cost) meta.coins -= cost;
+  for (const k of need) meta.cos.push(k);
+  meta.look.kit = t.kit; meta.look.hair = t.hair; saveMeta(); wearLook(); audio.pick(); renderCloset();
+  toast(`착용했어요 · ${UNI[t.kit].name} 유니폼 · ${HAIRS.find(h => h[0] === t.hair)[1]}`);
+});
+$('#clReset').addEventListener('click', () => { if (!CL.try) return; audio.tick(); CL.try = { kit: meta.look.kit, hair: meta.look.hair }; closetWear(); renderCloset(); });
+$('#clBack').addEventListener('click', () => { audio.tick(); closeCloset(); });
+""")
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 35 꾸미기 창(다은 v4 스타일) */
+#closet{--nb:linear-gradient(100deg,#27e1ff,#a46bff 52%,#ff3d9a);background:radial-gradient(90% 46% at 50% 26%,#4a2479 0%,#24113f 55%,#120a20 100%);overflow:hidden;gap:calc(8px*var(--u))}
+#closet h2{background:var(--nb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(2px*var(--u)) 0 #0b0614)}
+.cl-stage{position:relative;flex:1 1 0;min-height:calc(190px*var(--u));max-height:46vh;border-radius:calc(20px*var(--u));border:calc(2.5px*var(--u)) solid transparent;background:radial-gradient(60% 18% at 50% 88%,rgba(255,61,154,.55),rgba(39,225,255,.18) 55%,transparent 72%) padding-box,radial-gradient(70% 70% at 50% 35%,#3b1c63,#1b0d31 75%) padding-box,var(--nb) border-box;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 0 calc(22px*var(--u)) rgba(164,107,255,.35);overflow:hidden}
+.cl-stage::before{content:'';position:absolute;left:50%;bottom:4%;width:62%;height:12%;transform:translateX(-50%);border-radius:50%;border:calc(2px*var(--u)) solid rgba(39,225,255,.75);box-shadow:0 0 calc(14px*var(--u)) rgba(39,225,255,.6),inset 0 0 calc(14px*var(--u)) rgba(255,61,154,.5);background:radial-gradient(closest-side,rgba(10,5,20,.55),transparent)}
+.cl-stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 28%)}
+#clCv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;z-index:1}
+#clCv:active{cursor:grabbing}
+.cl-now{position:absolute;left:calc(10px*var(--u));top:calc(10px*var(--u));z-index:2;display:grid;gap:calc(5px*var(--u));pointer-events:none}
+.cl-now span{display:flex;align-items:center;gap:calc(6px*var(--u));width:max-content;padding:calc(3px*var(--u)) calc(10px*var(--u)) calc(3px*var(--u)) calc(5px*var(--u));border-radius:999px;background:rgba(12,6,24,.72);border:calc(1.5px*var(--u)) solid rgba(164,107,255,.6);font-size:calc(11.5px*var(--u));font-weight:800;color:#fff}
+.cl-now i{width:calc(16px*var(--u));height:calc(16px*var(--u));border-radius:50%;background:var(--k);box-shadow:0 0 0 calc(2px*var(--u)) var(--t),0 0 0 calc(3.5px*var(--u)) #0b0614}
+.cl-now img{width:calc(18px*var(--u));height:calc(18px*var(--u));object-fit:contain}
+.cl-hint{position:absolute;right:calc(12px*var(--u));top:calc(12px*var(--u));z-index:2;font-size:calc(10.5px*var(--u));font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
+.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(6px*var(--u));padding:calc(4px*var(--u));border-radius:999px;background:#0f081c;box-shadow:inset 0 0 0 calc(1.5px*var(--u)) rgba(164,107,255,.35)}
+.cl-tabs button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(7px*var(--u)) 0;border-radius:999px;font-weight:900;font-size:calc(13.5px*var(--u));color:#b9a6d9;border:calc(2px*var(--u)) solid transparent}
+.cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.6}
+.cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;background:rgba(255,255,255,.1)}
+.cl-tabs button[aria-selected="true"]{color:#fff;background:linear-gradient(#3c1d66,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(12px*var(--u)) rgba(255,61,154,.35)}
+.cl-tabs button[aria-selected="true"] img{opacity:1}
+.cl-tabs button[aria-selected="true"] i{background:#ff3d9a}
+.cl-tabs button:focus-visible,.cl-it:focus-visible,.cl-bar button:focus-visible{outline:3px solid #27e1ff;outline-offset:2px}
+.cl-grid{flex:1 1 0;min-height:calc(150px*var(--u));overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:calc(7px*var(--u));padding:calc(3px*var(--u)) calc(2px*var(--u)) calc(6px*var(--u));overscroll-behavior:contain}
+.cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(6px*var(--u)) calc(3px*var(--u)) calc(7px*var(--u));border-radius:calc(14px*var(--u));background:linear-gradient(170deg,#2f1752,#1c0e33);border:calc(1.5px*var(--u)) solid #3e2766;transition:transform .12s}
+.cl-it:active{transform:scale(.96)}
+.cl-it.sel{border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(170deg,#43206f,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(14px*var(--u)) rgba(255,61,154,.45)}
+.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(10px*var(--u));background:radial-gradient(circle at 50% 40%,#3d2266,#170b2b);overflow:hidden}
+.cl-art svg{width:80%;height:80%;filter:drop-shadow(0 0 calc(1.5px*var(--u)) rgba(255,255,255,.55))}
+#clGrid .cl-art:has(svg){background:radial-gradient(circle at 50% 42%,#8b6cc0,#3a2160 70%)}
+.cl-art img{width:100%;height:100%;object-fit:cover}
+.cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:#efe6ff;text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
+.cl-tag{position:absolute;top:calc(3px*var(--u));right:calc(3px*var(--u));font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:rgba(12,6,24,.8);color:#cdbbf0;border:calc(1px*var(--u)) solid rgba(164,107,255,.5)}
+.cl-tag.on{background:#ff3d9a;color:#fff;border-color:#0b0614}
+.cl-tag.free{background:#27e1ff;color:#0b0614;border-color:#0b0614}
+.cl-tag .cicon{width:1em;height:1em;vertical-align:-.12em}
+.cl-bar{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:calc(8px*var(--u));padding-bottom:env(safe-area-inset-bottom)}
+.cl-bar button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));height:calc(48px*var(--u));border-radius:999px;font-weight:900;font-size:calc(15px*var(--u));border:calc(2.5px*var(--u)) solid transparent;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(4px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
+.cl-btn1{color:#fff;background:linear-gradient(100deg,#ff3d9a,#b046ff) padding-box,linear-gradient(100deg,#ffd0ea,#27e1ff) border-box;text-shadow:0 calc(1.5px*var(--u)) 0 rgba(11,6,20,.5)}
+.cl-btn2{color:#d9c9f5;background:linear-gradient(#2c1550,#1d0e36) padding-box,var(--nb) border-box}
+.cl-bar button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(2px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
+.cl-bar button:disabled{cursor:default;filter:grayscale(.7) brightness(.75);transform:none}
+.cl-btn1 .cicon{width:1.1em;height:1.1em}
+@media (max-height:620px){.cl-stage{min-height:calc(160px*var(--u))}.cl-grid{grid-template-columns:repeat(5,1fr)}}
+""")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
