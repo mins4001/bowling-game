@@ -15,12 +15,12 @@ module.exports = async (p, out) => {
   log.push('누름: ' + await st());
   for (let k = 1; k <= 12; k++) { await p.mouse.move(feet.x + k * 5, feet.y - 10); await sleep(60); }
   await sleep(+(process.env.HOLD || 3500)); log.push('오른쪽 60px: ' + await st());
-  log.push('카메라 ' + await p.evaluate(() => { const c = window.__g.camera || null; const r = window.__pcBowler.root, v = new window.__g.THREE.Vector3(); r.getObjectByName('L_Foot').getWorldPosition(v); const f = v.toArray().map(n => n.toFixed(1)).join(','); r.getObjectByName('R_Foot').getWorldPosition(v); return `k=${window.__pp.k.toFixed(2)} cam=${c ? c.position.toArray().map(n => n.toFixed(1)).join(',') + ' fov=' + c.fov.toFixed(1) : '?'} L=${f} R=${v.toArray().map(n => n.toFixed(1)).join(',')}`; }));
+  log.push('카메라 ' + await p.evaluate(() => { const c = window.__g.camera || null; const r = window.__pcBowler.root, v = new window.__g.THREE.Vector3(); r.getObjectByName('L_Foot').getWorldPosition(v); const f = v.toArray().map(n => n.toFixed(1)).join(','); r.getObjectByName('R_Foot').getWorldPosition(v); return `on=${window.__pp.on} cam=${c ? c.position.toArray().map(n => n.toFixed(1)).join(',') + ' fov=' + c.fov.toFixed(1) : '?'} L=${f} R=${v.toArray().map(n => n.toFixed(1)).join(',')}`; }));
   await p.screenshot({ path: out.replace('.png', '_1.png') });
   for (let k = 1; k <= 24; k++) { await p.mouse.move(feet.x + 60 - k * 5, feet.y - 10); await sleep(40); }
   await sleep(300); log.push('왼쪽 60px(시작점에서 -60): ' + await st());
   await p.mouse.up();
-  for (let i = 0; i < 6; i++) { await sleep(+(process.env.BACK || 400)); log.push(`뗀 뒤 ${(i + 1) * 0.4}초 k=${await p.evaluate(() => window.__pp ? window.__pp.k.toFixed(3) : '?')}`); }
+  for (let i = 0; i < 6; i++) { await sleep(+(process.env.BACK || 400)); log.push(`뗀 뒤 ${(i + 1) * 0.4}초 on=${await p.evaluate(() => window.__pp ? String(window.__pp.on) : '?')}`); }
   log.push('뗌: ' + await st());
   await p.screenshot({ path: out.replace('.png', '_2.png') });
   // 화면이 검지 않은지: 가운데 줄 픽셀 밝기

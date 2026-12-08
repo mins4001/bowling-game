@@ -1245,7 +1245,7 @@ rep("  else if (S.kind === 'game') sb.innerHTML = scoreRow(S.frames, S.n, S.fi, 
 rep("  updateOppBar();\n  updateAimInfo();\n}", "  $('#warmSkip').hidden = !(S.warm && mode === 'aim');\n  updateOppBar();\n  updateAimInfo();\n}")
 rep('      <div id="foulWarn" hidden role="alert"></div>\n    </div>', '      <div id="foulWarn" hidden role="alert"></div>\n      <button id="warmSkip" hidden>연습 건너뛰기 ›</button>\n    </div>')
 
-# 36-4 서는 위치: 발·어드레스 라인을 잡고 옆으로 끌어요. 끄는 동안 카메라가 발 쪽으로 다가가고 큰 보드 숫자, 한 보드씩(정수 보드)
+# 36-4 서는 위치: 발·어드레스 라인을 잡고 옆으로 끌어요. 끄는 동안 큰 보드 숫자, 한 보드씩(정수 보드). 카메라 확대는 2026-12-09 제거
 rep("  if (p.y > vh * 0.62) { gesture = { id: e.pointerId, phase: 'pos', x0: p.x, bx0: ballX, scale: Math.abs(toScreen(ballX + 10, BALL_START_Y, 0).x - toScreen(ballX, BALL_START_Y, 0).x) / 10 }; return; }",
     "  if (onStance(p)) { gesture = { id: e.pointerId, phase: 'pos' }; posStart(p); return; }")
 repx("  if (s.phase === 'grab' && Math.abs(p.x - s.x0) > 12 && Math.abs(p.x - s.x0) > Math.abs(p.y - s.y0) * 1.2) {", "    return;\n  }\n", "")
@@ -1255,7 +1255,6 @@ rep("$('#aimInfo').textContent = `서는 곳 ${fmtB(boardOf(ballX))} →", "$('#
 rep("function beginRoll(isReplay) {\n", "function beginRoll(isReplay) {\n  posEnd();\n")
 rep("  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  requestAnimationFrame(frame);",
     "  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();\n  requestAnimationFrame(frame);")
-rep("    rig.frozen = null;\n  } else if (mode === 'roll') {", "    if (mode === 'aim') fov = posZoom(rdt, pos, look, fov);\n    rig.frozen = null;\n  } else if (mode === 'roll') {")
 rep("/* 파워 게이지 */\nfunction showGauge(on) {", P36_POS_JS + "\n/* 파워 게이지 */\nfunction showGauge(on) {")
 rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + P36_CSS)
 
