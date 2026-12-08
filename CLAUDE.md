@@ -121,3 +121,10 @@
   - 서는 위치: 슬라이드(끌기)·공 잡고 옆으로 끌기 제거. 발·서는 줄(`onStance`)을 누르면 `#posPop` 가운데 팝업 — `ppRender()`가 같은 렌더러로 팝업 칸에만 발 뒤 낮은 카메라(`PPV`) 장면을 한 번 더 그림, 서는 보드 분홍 띠 + 번호 줄, ◀▶(꾹 누르면 반복)·끌기 24px마다 한 보드, 항상 정수 보드(`setStanceBoard`). 머리줄에 미끄러지는 발 보드(39 밖이면 「레인 밖」). 조준 정보도 정수 보드.
   - 슬라이드: 어프로치를 `SLIDE`(12·KS ≈ 8인치) 뒤에서 시작, 드라이브→릴리스 구간에서 그만큼 더 미끄러짐(easeOut). 릴리스 자리·발끝(파울 선 3.8인치 뒤)은 그대로. 측정: 발 미끄러짐 14.8→22.9인치. 다른 레인 볼러(NPC)는 그대로.
   - 시험: `tools/s_warm.js`(테스트 사본에 `window.__fs`=finishSweep 필요), `s_pos.js`, `s_grade.js`(`window.__bt`=bumpTask 필요), `s_slide.js`. pc_rebuild.sh 훅에서 `window.__ln`이 빠져 있음(지금은 `__cz`).
+- 서는 위치 끌기·카툰 버튼(2026-12-09 대표님 「확인 누르고 팝업 닫으면 화면 검은색」「버튼 스타일 모두 기존 카툰풍」→「팝업을 없애고 기존처럼 캐릭터 드래그, 드래그하면 발쪽으로 자연스럽게 확대되면서 화면에 크게 보드 숫자」, `tools/p36/pos.js`·patch.py 36-4):
+  - 검은 화면 원인(추정, 팝업과 함께 삭제): `ppRender`가 `renderer.getViewport()`(CSS px 값)를 픽셀 비율로 한 번 더 나눠 되돌려서, 픽셀 비율 >1 휴대폰에서 본 화면이 작은 칸에만 그려짐. 두 번째 장면 그리기 자체를 없앴음. 비슷한 걸 다시 만들 땐 `setViewport(getViewport 값)` 그대로.
+  - 끌기: `onStance(p)`면 gesture `pos` → `posStart`(기준 보드·px/보드 = max(14·u, 화면 1보드 px)) → `posMove`(정수 보드, 바뀔 때 틱·진동) → `posEnd`(포인터 뗌·취소·mode 바뀜·beginRoll). 공 잡고 옆으로 끌기는 계속 없음.
+  - 확대: `posZoom`이 updateCamera 조준 구도에 섞음(`PP.k` 0↔1, 켜질 때 5/s·꺼질 때 4/s, smoothstep). 목표 `PPV` = 발 뒤 110·높이 62·공 반대쪽 10인치, 발 앞 3인치 바닥을 시야 ×0.8(망원). 가까이·낮게 두면 다리가 화면을 다 가림(시험해 봄).
+  - 큰 숫자 `#posBig`(#ppNum + 「보드」 노란 띠 + 미끄러지는 발 보드 #ppFoot), 화면 위 22%.
+  - 카툰 버튼: `#warmSkip`·`.gu-ok`·꾸미기 창 탭·칸·아래 버튼 = 노란 #ffd84a(주)·흰/종이(보조), 먹선 `--ink2` 2.5px, 아래 먹 그림자, 누르면 2px 내려감(대화 상자 `.dlgbtns`와 같은 규칙). 꾸미기 3D 무대만 남보라. 아래 버튼 색이 안 먹던 건 `.cl-bar button{all:unset}`가 `.cl-btn1`보다 우선이라 → `.cl-bar .cl-btn1`.
+  - 시험 `tools/s_pos.js`(`HOLD`·`BACK` ms, 테스트 사본에 `window.__pp`·`__g.camera`). 소프트웨어 그리기는 초당 2~3장이라 카메라가 실제보다 10배 이상 느리게 움직임 → 구도는 HOLD=15000으로 찍을 것. pc_rebuild.sh 훅에 `__pp`·`__bt`·`__fs` 추가함.

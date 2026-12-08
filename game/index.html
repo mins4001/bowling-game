@@ -769,7 +769,7 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
-/* 36 등급 배지 · 등급 상승 연출 · 연습 투구 · 서는 위치 팝업 */
+/* 36 등급 배지 · 등급 상승 연출 · 연습 투구 · 서는 위치(끌 때 큰 보드 숫자) */
 .gbadge{--gc:#9a95a8;position:relative;display:inline-grid;place-items:center;width:calc(64px*var(--u));height:calc(72px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#0b0614;flex:none}
 .gbadge::before{content:'';position:absolute;inset:calc(4px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff 0%,var(--gc) 30%,color-mix(in srgb,var(--gc) 52%,#12081f) 100%)}
 .gbadge::after{content:'';position:absolute;left:calc(4px*var(--u));right:calc(4px*var(--u));top:calc(4px*var(--u));height:42%;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%);background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
@@ -819,8 +819,9 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .gu-next{display:grid;gap:calc(5px*var(--u));width:100%;padding:calc(10px*var(--u)) calc(12px*var(--u));border-radius:calc(14px*var(--u));background:rgba(12,6,24,.72);border:calc(1.5px*var(--u)) solid rgba(164,107,255,.55);box-sizing:border-box}
 .gu-next em{font-style:normal;font-size:calc(11px*var(--u));font-weight:900;color:#ff9acb;letter-spacing:.04em}
 .gu-next span{font-size:calc(13px*var(--u));font-weight:800;color:#efe6ff}
-.gu-ok{all:unset;cursor:pointer;box-sizing:border-box;width:100%;height:calc(48px*var(--u));display:grid;place-items:center;border-radius:999px;font-weight:900;font-size:calc(16px*var(--u));color:#fff;border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(100deg,#ff3d9a,#b046ff) padding-box,linear-gradient(100deg,#ffd0ea,#27e1ff) border-box;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(4px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
-.gu-ok:focus-visible{outline:3px solid #27e1ff;outline-offset:3px}
+.gu-ok{all:unset;cursor:pointer;box-sizing:border-box;width:100%;height:calc(48px*var(--u));display:grid;place-items:center;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(16px*var(--u));color:var(--ink2);background:#ffd84a;border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.gu-ok:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.gu-ok:focus-visible{outline:3px solid #4aa3ff;outline-offset:3px}
 .gu-txt,.gu-un,.gu-next,.gu-ok{opacity:0}
 #gradeUp.go .gu-txt{animation:guUp .45s 1.55s forwards}
 #gradeUp.go .gu-un{animation:guUp .45s 1.7s forwards}
@@ -830,35 +831,19 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 #gradeUp.still .gu-old,#gradeUp.still .gu-ring,#gradeUp.still .gu-conf{display:none}
 #gradeUp.still .gu-rays,#gradeUp.still .gu-title,#gradeUp.still .gu-new,#gradeUp.still .gu-txt,#gradeUp.still .gu-un,#gradeUp.still .gu-next,#gradeUp.still .gu-ok{animation:none!important;opacity:1}
 #gradeUp.still::after{display:none}
-#warmSkip{all:unset;position:absolute;right:calc(10px*var(--u));top:calc(62px*var(--u));pointer-events:auto;cursor:pointer;z-index:6;padding:calc(7px*var(--u)) calc(14px*var(--u));border-radius:999px;font-weight:900;font-size:calc(13px*var(--u));color:#fff;background:linear-gradient(100deg,#ff3d9a,#b046ff);border:calc(2.5px*var(--u)) solid #0b0614;box-shadow:0 calc(3px*var(--u)) 0 #0b0614}
+#warmSkip{all:unset;position:absolute;right:calc(10px*var(--u));top:calc(62px*var(--u));pointer-events:auto;cursor:pointer;z-index:6;padding:calc(7px*var(--u)) calc(14px*var(--u));border-radius:calc(10px*var(--u));font-weight:900;font-size:calc(13px*var(--u));color:var(--ink2);background:#ffd84a;border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
 #warmSkip[hidden]{display:none}
-#warmSkip:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 #0b0614}
-#posPop{position:absolute;inset:0;z-index:45;display:grid;place-items:center;touch-action:none}
-#posPop[hidden]{display:none}
-.pp-card{--nb:linear-gradient(100deg,#27e1ff,#a46bff 52%,#ff3d9a);width:min(92%,calc(360px*var(--u)));display:grid}
-.pp-head,.pp-foot{position:relative;z-index:1;background:linear-gradient(#3c1d66,#26123f);border:calc(2.5px*var(--u)) solid #0b0614;color:#fff}
-.pp-head{display:flex;align-items:center;justify-content:space-between;padding:calc(10px*var(--u)) calc(14px*var(--u));border-bottom:0;border-radius:calc(18px*var(--u)) calc(18px*var(--u)) 0 0}
-.pp-head b{font-weight:900;font-size:calc(15px*var(--u));background:var(--nb);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pp-head span{font-size:calc(11.5px*var(--u));font-weight:800;color:#cdbbf0;padding:calc(2px*var(--u)) calc(9px*var(--u));border-radius:999px;background:rgba(12,6,24,.6);border:calc(1.5px*var(--u)) solid rgba(39,225,255,.6)}
-.pp-head span:empty{display:none}
-.pp-view{position:relative;height:calc(200px*var(--u));overflow:hidden;cursor:ew-resize;box-shadow:inset 0 0 0 calc(2.5px*var(--u)) #27e1ff,inset 0 0 calc(22px*var(--u)) rgba(255,61,154,.45),0 0 0 200vmax rgba(8,4,16,.66)}
-.pp-lab span{position:absolute;transform:translate(-50%,-50%);font:800 calc(10px*var(--u))/1 system-ui,sans-serif;color:rgba(255,255,255,.8);text-shadow:0 0 calc(3px*var(--u)) #0b0614,0 calc(1px*var(--u)) 0 #0b0614;pointer-events:none}
-.pp-lab span.five{font-size:calc(12px*var(--u));color:#fff;font-weight:900}
-.pp-lab span.on{z-index:1;font-size:calc(16px*var(--u));font-weight:900;color:#fff;padding:calc(2px*var(--u)) calc(7px*var(--u));border-radius:999px;background:#ff3d9a;border:calc(2px*var(--u)) solid #0b0614;text-shadow:none}
-.pp-drag{position:absolute;left:50%;top:calc(8px*var(--u));transform:translateX(-50%);font-size:calc(10.5px*var(--u));font-weight:900;color:#fff;padding:calc(2px*var(--u)) calc(10px*var(--u));border-radius:999px;background:rgba(12,6,24,.62);white-space:nowrap;pointer-events:none}
-.pp-foot{display:grid;gap:calc(10px*var(--u));padding:calc(12px*var(--u)) calc(14px*var(--u)) calc(14px*var(--u));border-top:0;border-radius:0 0 calc(18px*var(--u)) calc(18px*var(--u))}
-.pp-ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(10px*var(--u))}
-.pp-arw{all:unset;cursor:pointer;width:calc(56px*var(--u));height:calc(56px*var(--u));display:grid;place-items:center;border-radius:50%;font-size:calc(22px*var(--u));color:#fff;background:linear-gradient(#43206f,#26123f) padding-box,var(--nb) border-box;border:calc(2.5px*var(--u)) solid transparent;box-shadow:0 calc(3px*var(--u)) 0 #0b0614;touch-action:none;user-select:none;-webkit-user-select:none}
-.pp-arw:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 #0b0614}
-.pp-num{display:flex;align-items:baseline;justify-content:center;gap:calc(4px*var(--u))}
-.pp-num b{font:italic 900 calc(44px*var(--u))/1 system-ui,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:calc(2px*var(--u)) #0b0614;paint-order:stroke fill;text-shadow:0 calc(3px*var(--u)) 0 #ff3d9a;min-width:1.4em;text-align:center}
-.pp-num b.bump{animation:ppBump .18s ease-out}
-@keyframes ppBump{0%{transform:scale(1.18)}100%{transform:none}}
-.pp-num em{font-style:normal;font-size:calc(13px*var(--u));font-weight:900;color:#cdbbf0}
-.pp-ok{all:unset;cursor:pointer;box-sizing:border-box;height:calc(46px*var(--u));display:grid;place-items:center;border-radius:999px;font-weight:900;font-size:calc(15px*var(--u));color:#fff;border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(100deg,#ff3d9a,#b046ff) padding-box,linear-gradient(100deg,#ffd0ea,#27e1ff) border-box;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614}
-.pp-arw:focus-visible,.pp-ok:focus-visible{outline:3px solid #27e1ff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.pp-num b.bump{animation:none}}
-/* 35 꾸미기 창(다은 v4 스타일) */
+#warmSkip:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+#posBig{position:absolute;left:50%;top:22%;z-index:45;display:grid;justify-items:center;gap:calc(4px*var(--u));transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .25s cubic-bezier(.2,1.5,.4,1)}
+#posBig.on{opacity:1;transform:translate(-50%,-50%)}
+#posBig b{font:italic 900 calc(96px*var(--u))/.9 var(--font-display,system-ui),"Arial Black",sans-serif;color:#fffaf0;-webkit-text-stroke:calc(4px*var(--u)) var(--ink2);paint-order:stroke fill;text-shadow:0 calc(6px*var(--u)) 0 var(--ink2);min-width:1.3em;text-align:center;padding-right:.08em}
+#posBig b.bump{animation:ppBump .18s ease-out}
+@keyframes ppBump{0%{transform:scale(1.15)}100%{transform:none}}
+#posBig em{font-style:normal;margin-top:calc(-4px*var(--u));padding:calc(3px*var(--u)) calc(14px*var(--u));border-radius:999px;font-weight:900;font-size:calc(15px*var(--u));color:var(--ink2);background:#ffd84a;border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+#posBig span{font-size:calc(12px*var(--u));font-weight:800;color:var(--ink2);padding:calc(2px*var(--u)) calc(10px*var(--u));border-radius:999px;background:var(--paper);border:calc(2px*var(--u)) solid var(--ink2)}
+#posBig span:empty{display:none}
+@media (prefers-reduced-motion:reduce){#posBig,#posBig b.bump{transition:none;animation:none}}
+/* 35 꾸미기 창(무대는 다은 v4 남보라, 버튼·칸은 기존 카툰풍 2026-12-09) */
 #closet{--nb:linear-gradient(100deg,#27e1ff,#a46bff 52%,#ff3d9a);background:radial-gradient(90% 46% at 50% 26%,#4a2479 0%,#24113f 55%,#120a20 100%);overflow:hidden;gap:calc(8px*var(--u))}
 #closet h2{background:var(--nb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(2px*var(--u)) 0 #0b0614)}
 .cl-stage{position:relative;flex:1 1 0;min-height:calc(190px*var(--u));max-height:46vh;border-radius:calc(20px*var(--u));border:calc(2.5px*var(--u)) solid transparent;background:radial-gradient(60% 18% at 50% 88%,rgba(255,61,154,.55),rgba(39,225,255,.18) 55%,transparent 72%) padding-box,radial-gradient(70% 70% at 50% 35%,#3b1c63,#1b0d31 75%) padding-box,var(--nb) border-box;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 0 calc(22px*var(--u)) rgba(164,107,255,.35);overflow:hidden}
@@ -871,31 +856,31 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .cl-now i{width:calc(16px*var(--u));height:calc(16px*var(--u));border-radius:50%;background:var(--k);box-shadow:0 0 0 calc(2px*var(--u)) var(--t),0 0 0 calc(3.5px*var(--u)) #0b0614}
 .cl-now img{width:calc(18px*var(--u));height:calc(18px*var(--u));object-fit:contain}
 .cl-hint{position:absolute;right:calc(12px*var(--u));top:calc(12px*var(--u));z-index:2;font-size:calc(10.5px*var(--u));font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
-.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(6px*var(--u));padding:calc(4px*var(--u));border-radius:999px;background:#0f081c;box-shadow:inset 0 0 0 calc(1.5px*var(--u)) rgba(164,107,255,.35)}
-.cl-tabs button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(7px*var(--u)) 0;border-radius:999px;font-weight:900;font-size:calc(13.5px*var(--u));color:#b9a6d9;border:calc(2px*var(--u)) solid transparent}
-.cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.6}
-.cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;background:rgba(255,255,255,.1)}
-.cl-tabs button[aria-selected="true"]{color:#fff;background:linear-gradient(#3c1d66,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(12px*var(--u)) rgba(255,61,154,.35)}
+.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
+.cl-tabs button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(6px*var(--u)) 0;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(13.5px*var(--u));color:var(--ink2);background:var(--paper2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+.cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.7}
+.cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;color:#fff;background:var(--ink2)}
+.cl-tabs button[aria-selected="true"]{background:#ffd84a;transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
 .cl-tabs button[aria-selected="true"] img{opacity:1}
-.cl-tabs button[aria-selected="true"] i{background:#ff3d9a}
-.cl-tabs button:focus-visible,.cl-it:focus-visible,.cl-bar button:focus-visible{outline:3px solid #27e1ff;outline-offset:2px}
+.cl-tabs button[aria-selected="true"] i{background:#ff5a4e}
+.cl-tabs button:focus-visible,.cl-it:focus-visible,.cl-bar button:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
 .cl-grid{flex:1 1 0;min-height:calc(150px*var(--u));overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:calc(7px*var(--u));padding:calc(3px*var(--u)) calc(2px*var(--u)) calc(6px*var(--u));overscroll-behavior:contain}
-.cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(6px*var(--u)) calc(3px*var(--u)) calc(7px*var(--u));border-radius:calc(14px*var(--u));background:linear-gradient(170deg,#2f1752,#1c0e33);border:calc(1.5px*var(--u)) solid #3e2766;transition:transform .12s}
-.cl-it:active{transform:scale(.96)}
-.cl-it.sel{border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(170deg,#43206f,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(14px*var(--u)) rgba(255,61,154,.45)}
-.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(10px*var(--u));background:#fff;overflow:hidden}
+.cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(5px*var(--u)) calc(4px*var(--u)) calc(6px*var(--u));border-radius:calc(14px*var(--u));background:var(--paper);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);transition:transform .12s}
+.cl-it:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cl-it.sel{background:#ffd84a;box-shadow:0 calc(3px*var(--u)) 0 var(--ink2),0 0 0 calc(3px*var(--u)) #fff}
+.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(9px*var(--u));background:#fff;border:calc(2px*var(--u)) solid var(--ink2);box-sizing:border-box;overflow:hidden}
 .cl-art img{width:100%;height:100%;object-fit:cover}
-.cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:#efe6ff;text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
-.cl-tag{position:absolute;top:calc(3px*var(--u));right:calc(3px*var(--u));font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:rgba(12,6,24,.8);color:#cdbbf0;border:calc(1px*var(--u)) solid rgba(164,107,255,.5)}
-.cl-tag.on{background:#ff3d9a;color:#fff;border-color:#0b0614}
-.cl-tag.free{background:#27e1ff;color:#0b0614;border-color:#0b0614}
+.cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:var(--ink2);text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
+.cl-tag{position:absolute;top:calc(2px*var(--u));right:calc(2px*var(--u));z-index:1;font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:var(--paper);color:var(--ink2);border:calc(1.5px*var(--u)) solid var(--ink2)}
+.cl-tag.on{background:#ff5a4e;color:#fff;border-color:var(--ink2)}
+.cl-tag.free{background:#4aa3ff;color:#fff;border-color:var(--ink2)}
 .cl-tag .cicon{width:1em;height:1em;vertical-align:-.12em}
 .cl-bar{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:calc(8px*var(--u));padding-bottom:env(safe-area-inset-bottom)}
-.cl-bar button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));height:calc(48px*var(--u));border-radius:999px;font-weight:900;font-size:calc(15px*var(--u));border:calc(2.5px*var(--u)) solid transparent;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(4px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
-.cl-btn1{color:#fff;background:linear-gradient(100deg,#ff3d9a,#b046ff) padding-box,linear-gradient(100deg,#ffd0ea,#27e1ff) border-box;text-shadow:0 calc(1.5px*var(--u)) 0 rgba(11,6,20,.5)}
-.cl-btn2{color:#d9c9f5;background:linear-gradient(#2c1550,#1d0e36) padding-box,var(--nb) border-box}
-.cl-bar button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(2px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
-.cl-bar button:disabled{cursor:default;filter:grayscale(.7) brightness(.75);transform:none}
+.cl-bar button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));height:calc(48px*var(--u));border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(15px*var(--u));color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.cl-bar .cl-btn1{background:#ffd84a}
+.cl-bar .cl-btn2{background:#fff}
+.cl-bar button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cl-bar button:disabled{cursor:default;opacity:.55;transform:none}
 .cl-btn1 .cicon{width:1.1em;height:1.1em}
 @media (max-height:620px){.cl-stage{min-height:calc(160px*var(--u))}.cl-grid{grid-template-columns:repeat(5,1fr)}}
 /* 33 새 스타일 아이콘 */
@@ -1886,16 +1871,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
     </section>
 
     <div id="gradeUp" hidden role="dialog" aria-modal="true" aria-label="등급 상승"></div>
-    <div id="posPop" hidden role="dialog" aria-modal="true" aria-labelledby="ppTitle">
-      <div class="pp-card">
-        <div class="pp-head"><b id="ppTitle">서는 위치</b><span id="ppFoot"></span></div>
-        <div class="pp-view" id="ppView"><div class="pp-lab" id="ppLab"></div><span class="pp-drag">◀ 밀어서 한 보드씩 ▶</span></div>
-        <div class="pp-foot">
-          <div class="pp-ctl"><button class="pp-arw" id="ppL" aria-label="왼쪽으로 한 보드">◀</button><div class="pp-num"><b id="ppNum">20</b><em>보드</em></div><button class="pp-arw" id="ppR" aria-label="오른쪽으로 한 보드">▶</button></div>
-          <button class="pp-ok" id="ppOk">확인</button>
-        </div>
-      </div>
-    </div>
+    <div id="posBig" aria-live="polite"><b id="ppNum">20</b><em>보드</em><span id="ppFoot"></span></div>
     <section class="overlay" id="closet" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="clBack" aria-label="뒤로">←</button><h2>CUSTOMIZE</h2></div><div class="shopStats"><span class="coin" id="clCoins"></span></div></div>
       <div class="cl-stage"><canvas id="clCv" aria-label="내 볼러 미리보기"></canvas><div class="cl-now" id="clNow"></div><span class="cl-hint">↻ 끌어서 돌려 보기</span></div>
@@ -3809,6 +3785,7 @@ function updateCamera(dt, rdt) {
     if (swing && swing.cur > 0) { const d = swing.cur; pos = T3(cx + side + 3 * d, -CAM_BACK - 30 * d, CAM_H * (1 - 0.05 * d)); fov = rig.vfovBase * AIM_ZOOM * (1 + 0.06 * d); k = 30; }
     const pk = mode === 'aim' ? BOWLER.pan : 0;   // 리턴기에서 공을 집는 동안 카메라를 왼쪽 리턴기 쪽으로
     if (pk > 0) { const rs = BOWLER.retSide, cw = BOWLER.camX; pos = T3(cx + side + (5 * rs - side) * pk + cw, -CAM_BACK + 25 * pk, CAM_H); look.x += rs * 85 * pk + cw; k = 6; }   // 리턴기 쪽으로(왼쪽·오른쪽 거울로 같은 구도, 옆 레인에서 걸어오면 볼러를 따라)
+    if (mode === 'aim') fov = posZoom(rdt, pos, look, fov);
     rig.frozen = null;
   } else if (mode === 'roll') {
     if (cam === 'dynamic') {
@@ -5364,7 +5341,7 @@ function throwBall(p) {
   if (p.perfect) { const f = $('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); audio.ding(); spawnPop('PERFECT', ballX, 10, 20, '#f3c35a', true); }
 }
 function beginRoll(isReplay) {
-  if (PP.on) closePosPop();
+  posEnd();
   mode = 'roll'; rollT = 0; doneT = 0; contactT = 0; firstContact = false; hitstop = 0; slowT = 0; preSlowT = 0; preSlowDone = false; quietT = 0;
   clearFx(); audio.rollStart(sim && sim.ballDef); hideAimVisuals();
   replay = isReplay ? replay : null;
@@ -6991,7 +6968,7 @@ cv.addEventListener('pointerdown', e => {
     swing = { id: e.pointerId, phase: 'grab', y0: p.y, x0: p.x, depth: 0, cur: 0, lowY: p.y, lowT: p.t, samples: [], peak: { v: 0, t: p.t }, holdOver: 0, lastTick: 0 };
     audio.grab(); haptic(10); showGauge(true); return;
   }
-  if (onStance(p)) { gesture = { id: e.pointerId, phase: 'tapPos', x0: p.x, y0: p.y }; return; }
+  if (onStance(p)) { gesture = { id: e.pointerId, phase: 'pos' }; posStart(p); return; }
   gesture = { id: e.pointerId, phase: 'aim' };
   setAimToward(p.x, p.y);
 });
@@ -6999,7 +6976,7 @@ cv.addEventListener('pointermove', e => {
   const p = localPt(e);
   if (swing && e.pointerId === swing.id) { moveSwing(p); return; }
   if (!gesture || e.pointerId !== gesture.id) return;
-  if (gesture.phase === 'tapPos') { if (Math.hypot(p.x - gesture.x0, p.y - gesture.y0) > 16) gesture.moved = true; return; }
+  if (gesture.phase === 'pos') { posMove(p); return; }
   if (gesture.phase === 'aim') setAimToward(p.x, p.y);
   else if (gesture.phase === 'pos') {
     const tgt = ballX + aimOff;
@@ -7128,16 +7105,16 @@ function endPointer(e) {
     } else { swing = null; showGauge(false); clearTrail(); }
     return;
   }
-  if (gesture && e.pointerId === gesture.id) { const g = gesture; gesture = null; if (g.phase === 'tapPos' && !g.moved && mode === 'aim' && !swing) openPosPop(); }
+  if (gesture && e.pointerId === gesture.id) { const g = gesture; gesture = null; if (g.phase === 'pos') posEnd(); }
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', () => { gesture = null; if (swing && swing.phase === 'hook') { finishThrow(); return; } swing = null; showGauge(false); clearTrail(); });
 
-/* 36 서는 위치 팝업 */
-const PP = { on: false, cam: null, hl: null, cx: null, drag: null, rep: 0, lab: '', ft: '' };
-const _ppV = new THREE.Vector3(), _ppF = new THREE.Vector3(), _ppG = new THREE.Vector3(), _ppK = new THREE.Vector4();
+/* 36 서는 위치: 캐릭터(발·서는 줄)를 옆으로 끌어요. 끄는 동안 카메라가 발 쪽으로 다가가고 화면 가운데에 큰 보드 숫자, 손을 떼면 원래 화면으로. 항상 정수 보드 */
+const PP = { on: false, k: 0, x0: 0, b0: 0, px: 14, ft: '' };
+const _ppF = new THREE.Vector3(), _ppG = new THREE.Vector3();
 function bowlerW(name, out) { const r = BOWLER.root, o = r && r.getObjectByName(name); return o ? o.getWorldPosition(out) : r ? r.getWorldPosition(out) : out.set(ballX, 0, -BALL_START_Y + 50); }
-// 발(몸 아래)이나 어프로치의 서는 줄(그 줄의 위아래)을 누르면 열어요. 공을 잡는 것·화살표 조준이 먼저예요
+// 발(몸 아래)이나 어프로치의 서는 줄(그 줄의 위아래)을 누르면 끌기 시작. 공을 잡는 것·화살표 조준이 먼저예요
 function onStance(p) {
   const f = bowlerW('L_Foot', _ppF), s = toScreen(f.x, -f.z, 0);
   if (s.behind) return p.y > vh * 0.62;
@@ -7152,63 +7129,37 @@ function setStanceBoard(b) {
   ballX = xOfBoard(clamp(Math.round(b), lo, hi)); aimOff = tgt - ballX; clampAim(); updateAimInfo();
   $('#ppNum').textContent = Math.round(boardOf(ballX));
 }
-function ppStep(d) {   // d = +1 화면 오른쪽, -1 왼쪽으로 한 보드
-  const b0 = Math.round(boardOf(ballX));
-  setStanceBoard(boardOf(ballX + d * lane.boardW));
-  if (Math.round(boardOf(ballX)) !== b0) { audio.tick(0.45); haptic(8); const n = $('#ppNum'); n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
-  else haptic([6, 30, 6]);
-}
-function openPosPop() {
-  if (mode !== 'aim' || PP.on) return;
-  setStanceBoard(boardOf(ballX));   // 0.n 보드 없이 가까운 보드로
-  PP.on = true; PP.cx = null; PP.lab = ''; PP.ft = '';
-  $('#posPop').hidden = false; audio.pick(); haptic(10);
-}
-function closePosPop() { PP.on = false; PP.drag = null; clearInterval(PP.rep); clearTimeout(PP.rep); $('#posPop').hidden = true; if (PP.hl) PP.hl.visible = false; }
-// 팝업 가운데 칸(#ppView)에 발 뒤 낮은 곳에서 본 3D 화면을 한 번 더 그려요(같은 장면 · 같은 렌더러 · 그 칸만). 서는 보드는 분홍 띠
-function ppRender() {
-  const el = $('#ppView'), r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
-  const w = r.width, h = r.height; if (w < 10 || h < 10) return;
-  if (!PP.cam) {
-    PP.cam = new THREE.PerspectiveCamera(26, 1, 1, 800);
-    PP.hl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xff3d9a, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, fog: false }));
-    PP.hl.rotation.x = -Math.PI / 2; PP.hl.renderOrder = 5; PP.hl.visible = false; scene.add(PP.hl);
-  }
-  const lf = bowlerW('L_Foot', _ppF), rf = bowlerW('R_Foot', _ppG);
-  const fz = Math.max(lf.z, rf.z), cxT = (lf.x + rf.x) * 0.25 + ballX * 0.5;
-  PP.cx = PP.cx == null ? cxT : PP.cx + (cxT - PP.cx) * 0.2;
-  PP.cam.aspect = w / h; PP.cam.updateProjectionMatrix();
-  PP.cam.position.set(PP.cx, PPV.h, fz + PPV.back); PP.cam.lookAt(PP.cx, PPV.ly, fz - PPV.ahead);
-  PP.hl.scale.set(lane.boardW, 90, 1); PP.hl.position.set(ballX, 0.06, fz - 20); PP.hl.visible = true;
-  renderer.getViewport(_ppK); const pr = renderer.getPixelRatio();
-  const x = r.left - c.left, y = c.bottom - r.bottom;   // WebGL 칸은 아래에서 위로
-  renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
-  renderer.render(scene, PP.cam);
-  renderer.setScissorTest(false); renderer.setViewport(_ppK.x / pr, _ppK.y / pr, _ppK.z / pr, _ppK.w / pr);
-  PP.hl.visible = false;
-  // 보드 번호: 뒤꿈치 바로 뒤 바닥에 한 줄
-  const cur = Math.round(boardOf(ballX)), zl = fz + PPV.lab; let lab = '';
-  for (let bd = 1; bd <= 39; bd++) {
-    _ppV.set(xOfBoard(bd), 0, zl).project(PP.cam);
-    const px = (_ppV.x + 1) / 2 * w, py = (1 - _ppV.y) / 2 * h; if (px < 8 || px > w - 8 || _ppV.z > 1 || Math.abs(bd - cur) === 1) continue;   // 분홍 번호 바로 옆은 겹쳐서 숨겨요
-    lab += `<span class="${bd === cur ? 'on' : bd % 5 ? '' : 'five'}" style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px">${bd}</span>`;
-  }
-  if (lab !== PP.lab) { PP.lab = lab; $('#ppLab').innerHTML = lab; }
-  const fb = Math.round(boardOf(settings.hand > 0 ? lf.x : rf.x)), ft = `${settings.hand > 0 ? '왼발' : '오른발'} ${fb >= 1 && fb <= 39 ? fb + '보드' : '레인 밖'}`;   // 미끄러지는 발
+function ppFoot() {   // 미끄러지는 발이 몇 보드인지
+  const f = bowlerW(settings.hand > 0 ? 'L_Foot' : 'R_Foot', _ppF), fb = Math.round(boardOf(f.x));
+  const ft = `${settings.hand > 0 ? '왼발' : '오른발'} ${fb >= 1 && fb <= 39 ? fb + '보드' : '레인 밖'}`;
   if (ft !== PP.ft) { PP.ft = ft; $('#ppFoot').textContent = ft; }
 }
-const PPV = { h: 15, back: 34, ly: 1, ahead: 4, lab: 9 };   // 발 카메라: 높이·뒤로·보는 높이·앞으로, 번호 줄(뒤꿈치 뒤)
-$('#posPop').addEventListener('click', e => { if (e.target.id === 'posPop' || e.target.closest('#ppOk')) { audio.tick(); closePosPop(); } });
-for (const [id, d] of [['#ppL', -1], ['#ppR', 1]]) {
-  const b = $(id), stop = () => { clearInterval(PP.rep); clearTimeout(PP.rep); };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); stop(); ppStep(d); PP.rep = setTimeout(() => { PP.rep = setInterval(() => ppStep(d), 110); }, 380); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
+function posStart(p) {
+  if (mode !== 'aim') return;
+  setStanceBoard(boardOf(ballX));   // 0.n 보드 없이 가까운 보드로
+  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+  const sc = Math.abs(toScreen(ballX + 10, BALL_START_Y, 0).x - toScreen(ballX, BALL_START_Y, 0).x) / 10;   // 지금 화면에서 1인치가 몇 px
+  PP.on = true; PP.x0 = p.x; PP.b0 = Math.round(boardOf(ballX)); PP.px = Math.max(14 * u, sc * lane.boardW); PP.ft = '';
+  ppFoot(); $('#posBig').classList.add('on'); audio.pick(); haptic(10);
 }
-{ const v = $('#ppView'), STEP = () => 24 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1);
-  v.addEventListener('pointerdown', e => { v.setPointerCapture(e.pointerId); PP.drag = { id: e.pointerId, x: e.clientX }; });
-  v.addEventListener('pointermove', e => { const g = PP.drag; if (!g || g.id !== e.pointerId) return; const st = STEP(); while (Math.abs(e.clientX - g.x) >= st) { const d = Math.sign(e.clientX - g.x); ppStep(d); g.x += d * st; } });
-  ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { PP.drag = null; })); }
-document.addEventListener('keydown', e => { if (!PP.on) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); ppStep(e.key === 'ArrowLeft' ? -1 : 1); } else if (e.key === 'Enter') { e.preventDefault(); closePosPop(); } });
+function posMove(p) {
+  if (!PP.on) return;
+  const b0 = Math.round(boardOf(ballX)), n = Math.trunc((p.x - PP.x0) / PP.px);
+  setStanceBoard(boardOf(xOfBoard(PP.b0) + n * lane.boardW));   // 화면 오른쪽으로 끌면 볼러도 오른쪽으로
+  if (Math.round(boardOf(ballX)) !== b0) { audio.tick(0.45); haptic(8); const e = $('#ppNum'); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+}
+function posEnd() { if (!PP.on) return; PP.on = false; $('#posBig').classList.remove('on'); }
+// 카메라: 끄는 동안 발 뒤 낮은 곳으로 다가가요(PP.k 0→1, 떼면 1→0). updateCamera가 원래 구도와 섞어요
+const PPV = { back: 110, h: 62, side: 10, ahead: 3, lh: 0, fov: 0.8 };   // 발 뒤로·높이·옆으로(인치, 공 반대쪽), 발 앞 보는 곳·높이, 시야 배수 — 뒤 높은 곳에서 망원으로 발을 당겨요(다리에 덜 가리고 발 둘레 보드가 보이게)
+function posZoom(rdt, pos, look, fov) {
+  if (PP.on) ppFoot();
+  PP.k += ((PP.on ? 1 : 0) - PP.k) * Math.min(1, rdt * (PP.on ? 5 : 4));
+  if (PP.k < 0.002) { PP.k = 0; return fov; }
+  const e = PP.k * PP.k * (3 - 2 * PP.k), lf = bowlerW('L_Foot', _ppF), rf = bowlerW('R_Foot', _ppG);
+  const fx = (lf.x + rf.x) * 0.25 + ballX * 0.5, fy = -Math.max(lf.z, rf.z);
+  pos.lerp(T3(fx - PPV.side * settings.hand, fy - PPV.back, PPV.h), e); look.lerp(T3(fx, fy + PPV.ahead, PPV.lh), e);
+  return lerp(fov, rig.vfovBase * PPV.fov, e);
+}
 $('#warmSkip').addEventListener('click', e => { e.stopPropagation(); if (mode !== 'aim') return; audio.tick(); warmEnd(true); });
 
 /* 파워 게이지 */
@@ -8093,7 +8044,6 @@ function handleBack() {
   const open = id => !$(id).hidden;
   if (open('#dlg')) { closeDlg(false); return true; }
   if (open('#gradeUp')) { gradeUpClose(); return true; }
-  if (open('#posPop')) { closePosPop(); return true; }
   if (open('#diag')) { $('#diag').hidden = true; return true; }
   if (open('#rank')) { closeRank(); return true; }
   if (open('#binfo')) { closeBallInfo(); return true; }
@@ -9503,7 +9453,7 @@ function frame(now) {
   autoQuality(rdt);
   try { animLook(performance.now()); } catch (e) {}
   if (quality === 'low') renderer.render(scene, camera); else composer.render();
-  if (PP.on) { if (mode !== 'aim' || !session) closePosPop(); else try { ppRender(); } catch (e) { console.warn('pos', e); closePosPop(); } }
+  if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();
   requestAnimationFrame(frame);
 }
 

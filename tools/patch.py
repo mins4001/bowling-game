@@ -1075,7 +1075,7 @@ $('#clWear').addEventListener('click', () => {
 $('#clReset').addEventListener('click', () => { if (!CL.try) return; audio.tick(); CL.try = { kit: meta.look.kit, hair: meta.look.hair }; closetWear(); renderCloset(); });
 $('#clBack').addEventListener('click', () => { audio.tick(); closeCloset(); });
 """)
-rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 35 꾸미기 창(다은 v4 스타일) */
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """/* 35 꾸미기 창(무대는 다은 v4 남보라, 버튼·칸은 기존 카툰풍 2026-12-09) */
 #closet{--nb:linear-gradient(100deg,#27e1ff,#a46bff 52%,#ff3d9a);background:radial-gradient(90% 46% at 50% 26%,#4a2479 0%,#24113f 55%,#120a20 100%);overflow:hidden;gap:calc(8px*var(--u))}
 #closet h2{background:var(--nb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(2px*var(--u)) 0 #0b0614)}
 .cl-stage{position:relative;flex:1 1 0;min-height:calc(190px*var(--u));max-height:46vh;border-radius:calc(20px*var(--u));border:calc(2.5px*var(--u)) solid transparent;background:radial-gradient(60% 18% at 50% 88%,rgba(255,61,154,.55),rgba(39,225,255,.18) 55%,transparent 72%) padding-box,radial-gradient(70% 70% at 50% 35%,#3b1c63,#1b0d31 75%) padding-box,var(--nb) border-box;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 0 calc(22px*var(--u)) rgba(164,107,255,.35);overflow:hidden}
@@ -1088,31 +1088,31 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 .cl-now i{width:calc(16px*var(--u));height:calc(16px*var(--u));border-radius:50%;background:var(--k);box-shadow:0 0 0 calc(2px*var(--u)) var(--t),0 0 0 calc(3.5px*var(--u)) #0b0614}
 .cl-now img{width:calc(18px*var(--u));height:calc(18px*var(--u));object-fit:contain}
 .cl-hint{position:absolute;right:calc(12px*var(--u));top:calc(12px*var(--u));z-index:2;font-size:calc(10.5px*var(--u));font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
-.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(6px*var(--u));padding:calc(4px*var(--u));border-radius:999px;background:#0f081c;box-shadow:inset 0 0 0 calc(1.5px*var(--u)) rgba(164,107,255,.35)}
-.cl-tabs button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(7px*var(--u)) 0;border-radius:999px;font-weight:900;font-size:calc(13.5px*var(--u));color:#b9a6d9;border:calc(2px*var(--u)) solid transparent}
-.cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.6}
-.cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;background:rgba(255,255,255,.1)}
-.cl-tabs button[aria-selected="true"]{color:#fff;background:linear-gradient(#3c1d66,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(12px*var(--u)) rgba(255,61,154,.35)}
+.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
+.cl-tabs button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(6px*var(--u)) 0;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(13.5px*var(--u));color:var(--ink2);background:var(--paper2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+.cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.7}
+.cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;color:#fff;background:var(--ink2)}
+.cl-tabs button[aria-selected="true"]{background:#ffd84a;transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
 .cl-tabs button[aria-selected="true"] img{opacity:1}
-.cl-tabs button[aria-selected="true"] i{background:#ff3d9a}
-.cl-tabs button:focus-visible,.cl-it:focus-visible,.cl-bar button:focus-visible{outline:3px solid #27e1ff;outline-offset:2px}
+.cl-tabs button[aria-selected="true"] i{background:#ff5a4e}
+.cl-tabs button:focus-visible,.cl-it:focus-visible,.cl-bar button:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
 .cl-grid{flex:1 1 0;min-height:calc(150px*var(--u));overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:calc(7px*var(--u));padding:calc(3px*var(--u)) calc(2px*var(--u)) calc(6px*var(--u));overscroll-behavior:contain}
-.cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(6px*var(--u)) calc(3px*var(--u)) calc(7px*var(--u));border-radius:calc(14px*var(--u));background:linear-gradient(170deg,#2f1752,#1c0e33);border:calc(1.5px*var(--u)) solid #3e2766;transition:transform .12s}
-.cl-it:active{transform:scale(.96)}
-.cl-it.sel{border:calc(2.5px*var(--u)) solid transparent;background:linear-gradient(170deg,#43206f,#26123f) padding-box,var(--nb) border-box;box-shadow:0 0 calc(14px*var(--u)) rgba(255,61,154,.45)}
-.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(10px*var(--u));background:#fff;overflow:hidden}
+.cl-it{all:unset;cursor:pointer;position:relative;box-sizing:border-box;display:grid;justify-items:center;gap:calc(3px*var(--u));padding:calc(5px*var(--u)) calc(4px*var(--u)) calc(6px*var(--u));border-radius:calc(14px*var(--u));background:var(--paper);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);transition:transform .12s}
+.cl-it:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cl-it.sel{background:#ffd84a;box-shadow:0 calc(3px*var(--u)) 0 var(--ink2),0 0 0 calc(3px*var(--u)) #fff}
+.cl-art{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:calc(9px*var(--u));background:#fff;border:calc(2px*var(--u)) solid var(--ink2);box-sizing:border-box;overflow:hidden}
 .cl-art img{width:100%;height:100%;object-fit:cover}
-.cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:#efe6ff;text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
-.cl-tag{position:absolute;top:calc(3px*var(--u));right:calc(3px*var(--u));font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:rgba(12,6,24,.8);color:#cdbbf0;border:calc(1px*var(--u)) solid rgba(164,107,255,.5)}
-.cl-tag.on{background:#ff3d9a;color:#fff;border-color:#0b0614}
-.cl-tag.free{background:#27e1ff;color:#0b0614;border-color:#0b0614}
+.cl-it b{font-size:calc(10.5px*var(--u));font-weight:800;color:var(--ink2);text-align:center;line-height:1.15;min-height:2.3em;display:grid;place-items:center}
+.cl-tag{position:absolute;top:calc(2px*var(--u));right:calc(2px*var(--u));z-index:1;font-style:normal;font-size:calc(9px*var(--u));font-weight:900;padding:calc(1px*var(--u)) calc(6px*var(--u));border-radius:999px;background:var(--paper);color:var(--ink2);border:calc(1.5px*var(--u)) solid var(--ink2)}
+.cl-tag.on{background:#ff5a4e;color:#fff;border-color:var(--ink2)}
+.cl-tag.free{background:#4aa3ff;color:#fff;border-color:var(--ink2)}
 .cl-tag .cicon{width:1em;height:1em;vertical-align:-.12em}
 .cl-bar{flex:none;display:grid;grid-template-columns:1fr 2fr;gap:calc(8px*var(--u));padding-bottom:env(safe-area-inset-bottom)}
-.cl-bar button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));height:calc(48px*var(--u));border-radius:999px;font-weight:900;font-size:calc(15px*var(--u));border:calc(2.5px*var(--u)) solid transparent;box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(4px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
-.cl-btn1{color:#fff;background:linear-gradient(100deg,#ff3d9a,#b046ff) padding-box,linear-gradient(100deg,#ffd0ea,#27e1ff) border-box;text-shadow:0 calc(1.5px*var(--u)) 0 rgba(11,6,20,.5)}
-.cl-btn2{color:#d9c9f5;background:linear-gradient(#2c1550,#1d0e36) padding-box,var(--nb) border-box}
-.cl-bar button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 0 0 calc(2px*var(--u)) #0b0614,0 calc(2px*var(--u)) 0 calc(2px*var(--u)) #0b0614}
-.cl-bar button:disabled{cursor:default;filter:grayscale(.7) brightness(.75);transform:none}
+.cl-bar button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));height:calc(48px*var(--u));border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(15px*var(--u));color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.cl-bar .cl-btn1{background:#ffd84a}
+.cl-bar .cl-btn2{background:#fff}
+.cl-bar button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cl-bar button:disabled{cursor:default;opacity:.55;transform:none}
 .cl-btn1 .cicon{width:1.1em;height:1.1em}
 @media (max-height:620px){.cl-stage{min-height:calc(160px*var(--u))}.cl-grid{grid-template-columns:repeat(5,1fr)}}
 """)
@@ -1120,7 +1120,8 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 # 36) 등급 F~S·연습 투구·서는 위치 팝업(2026-12-08 대표님
 #   「각 게임 전에 연습 투구, 스킵 가능, 레인마다 2번씩(오픈 2번 / 리그 4번)」
 #   「등급을 F~A, 가장 높은 S로. 등급 미션은 이전 기록 상관없이 등급 달성 후 다시 깨야 상승. 상승 때는 홈으로 나왔을 때 화려한 연출」
-#   「보드 위치는 캐릭터 슬라이드가 아니라 발·어드레스 라인을 터치하면 가운데 팝업: 발 확대, 한 보드씩 끊어 움직임, 0.n 보드 없앰」)
+#   「보드 위치는 캐릭터 슬라이드가 아니라 발·어드레스 라인을 터치하면 가운데 팝업: 발 확대, 한 보드씩 끊어 움직임, 0.n 보드 없앰」
+#   → 2026-12-09 「팝업을 없애고 기존처럼 캐릭터를 드래그, 드래그하면 발 쪽으로 자연스럽게 확대되면서 화면에 크게 보드 숫자」)
 import os as _os
 _P36 = lambda n: open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'p36', n), encoding='utf-8').read()
 P36_HTML, P36_GRADE_JS, P36_POS_JS, P36_CSS = _P36('pop.html'), _P36('grade.js'), _P36('pos.js'), _P36('p36.css')
@@ -1206,7 +1207,7 @@ rep(".isteps{display:grid;grid-template-columns:repeat(4,1fr);", ".isteps{displa
 rep("  netGlobal();\n  showOnly('#menu');\n}", "  netGlobal();\n  showOnly('#menu');\n  if (meta.gradeUp) setTimeout(gradeUpShow, 450);\n}")
 rep('    <section class="overlay" id="closet" hidden>', P36_HTML + '    <section class="overlay" id="closet" hidden>')
 rep("/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */", P36_GRADE_JS + "\n/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */")
-rep("  if (open('#dlg')) { closeDlg(false); return true; }\n", "  if (open('#dlg')) { closeDlg(false); return true; }\n  if (open('#gradeUp')) { gradeUpClose(); return true; }\n  if (open('#posPop')) { closePosPop(); return true; }\n")
+rep("  if (open('#dlg')) { closeDlg(false); return true; }\n", "  if (open('#dlg')) { closeDlg(false); return true; }\n  if (open('#gradeUp')) { gradeUpClose(); return true; }\n")
 
 # 36-3 연습 투구: 설정 화면 경기(크레이지 빼고)는 시작 전에 레인마다 2번(오픈 2 · 리그 4). 점수·기록·미션에 안 들어가고 언제든 건너뛰기
 rep("const laneNow = S => S && S.lanes && S.lanes.length ? S.lanes[S.lanes.length > 1 ? S.fi % 2 : 0] : null;",
@@ -1244,16 +1245,17 @@ rep("  else if (S.kind === 'game') sb.innerHTML = scoreRow(S.frames, S.n, S.fi, 
 rep("  updateOppBar();\n  updateAimInfo();\n}", "  $('#warmSkip').hidden = !(S.warm && mode === 'aim');\n  updateOppBar();\n  updateAimInfo();\n}")
 rep('      <div id="foulWarn" hidden role="alert"></div>\n    </div>', '      <div id="foulWarn" hidden role="alert"></div>\n      <button id="warmSkip" hidden>연습 건너뛰기 ›</button>\n    </div>')
 
-# 36-4 서는 위치: 발·어드레스 라인을 누르면 가운데 팝업(발을 가까이 비춘 3D 화면 + 보드 번호), 한 보드씩만 움직여요(정수 보드)
+# 36-4 서는 위치: 발·어드레스 라인을 잡고 옆으로 끌어요. 끄는 동안 카메라가 발 쪽으로 다가가고 큰 보드 숫자, 한 보드씩(정수 보드)
 rep("  if (p.y > vh * 0.62) { gesture = { id: e.pointerId, phase: 'pos', x0: p.x, bx0: ballX, scale: Math.abs(toScreen(ballX + 10, BALL_START_Y, 0).x - toScreen(ballX, BALL_START_Y, 0).x) / 10 }; return; }",
-    "  if (onStance(p)) { gesture = { id: e.pointerId, phase: 'tapPos', x0: p.x, y0: p.y }; return; }")
+    "  if (onStance(p)) { gesture = { id: e.pointerId, phase: 'pos' }; posStart(p); return; }")
 repx("  if (s.phase === 'grab' && Math.abs(p.x - s.x0) > 12 && Math.abs(p.x - s.x0) > Math.abs(p.y - s.y0) * 1.2) {", "    return;\n  }\n", "")
-rep("  if (gesture.phase === 'aim') setAimToward(p.x, p.y);", "  if (gesture.phase === 'tapPos') { if (Math.hypot(p.x - gesture.x0, p.y - gesture.y0) > 16) gesture.moved = true; return; }\n  if (gesture.phase === 'aim') setAimToward(p.x, p.y);")
-rep("  if (gesture && e.pointerId === gesture.id) gesture = null;\n}", "  if (gesture && e.pointerId === gesture.id) { const g = gesture; gesture = null; if (g.phase === 'tapPos' && !g.moved && mode === 'aim' && !swing) openPosPop(); }\n}")
+rep("  if (gesture.phase === 'aim') setAimToward(p.x, p.y);", "  if (gesture.phase === 'pos') { posMove(p); return; }\n  if (gesture.phase === 'aim') setAimToward(p.x, p.y);")
+rep("  if (gesture && e.pointerId === gesture.id) gesture = null;\n}", "  if (gesture && e.pointerId === gesture.id) { const g = gesture; gesture = null; if (g.phase === 'pos') posEnd(); }\n}")
 rep("$('#aimInfo').textContent = `서는 곳 ${fmtB(boardOf(ballX))} →", "$('#aimInfo').textContent = `서는 곳 ${Math.round(boardOf(ballX))} →")
-rep("function beginRoll(isReplay) {\n", "function beginRoll(isReplay) {\n  if (PP.on) closePosPop();\n")
+rep("function beginRoll(isReplay) {\n", "function beginRoll(isReplay) {\n  posEnd();\n")
 rep("  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  requestAnimationFrame(frame);",
-    "  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  if (PP.on) { if (mode !== 'aim' || !session) closePosPop(); else try { ppRender(); } catch (e) { console.warn('pos', e); closePosPop(); } }\n  requestAnimationFrame(frame);")
+    "  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();\n  requestAnimationFrame(frame);")
+rep("    rig.frozen = null;\n  } else if (mode === 'roll') {", "    if (mode === 'aim') fov = posZoom(rdt, pos, look, fov);\n    rig.frozen = null;\n  } else if (mode === 'roll') {")
 rep("/* 파워 게이지 */\nfunction showGauge(on) {", P36_POS_JS + "\n/* 파워 게이지 */\nfunction showGauge(on) {")
 rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + P36_CSS)
 
