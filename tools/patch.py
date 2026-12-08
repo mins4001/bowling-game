@@ -1117,5 +1117,145 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + """
 @media (max-height:620px){.cl-stage{min-height:calc(160px*var(--u))}.cl-grid{grid-template-columns:repeat(5,1fr)}}
 """)
 
+# 36) 등급 F~S·연습 투구·서는 위치 팝업(2026-12-08 대표님
+#   「각 게임 전에 연습 투구, 스킵 가능, 레인마다 2번씩(오픈 2번 / 리그 4번)」
+#   「등급을 F~A, 가장 높은 S로. 등급 미션은 이전 기록 상관없이 등급 달성 후 다시 깨야 상승. 상승 때는 홈으로 나왔을 때 화려한 연출」
+#   「보드 위치는 캐릭터 슬라이드가 아니라 발·어드레스 라인을 터치하면 가운데 팝업: 발 확대, 한 보드씩 끊어 움직임, 0.n 보드 없앰」)
+import os as _os
+_P36 = lambda n: open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'p36', n), encoding='utf-8').read()
+P36_HTML, P36_GRADE_JS, P36_POS_JS, P36_CSS = _P36('pop.html'), _P36('grade.js'), _P36('pos.js'), _P36('p36.css')
+def repx(a, b, new):   # a로 시작해 b로 끝나는 덩어리(처음 1곳)를 바꿔요
+    global s
+    assert s.count(a) == 1, a[:60]
+    i = s.index(a); j = s.index(b, i) + len(b)
+    s = s[:i] + new + s[j:]
+def repall(old, new):
+    global s
+    assert old in s, old[:80]
+    s = s.replace(old, new)
+
+# 36-1 등급 표: 미션은 그 등급이 된 뒤에 센 것만(올라가면 meta.task·p180을 비워요)
+repx("const STAGES = [", "  { name: '프로', learn: '레인 변화와 상대 전략', tasks: [], unlock: {} },\n];", """const STAGES = [
+  { name: 'F', learn: '직구, 기본 조작, 스페어', tasks: [
+      { id: 'g100', name: '10프레임 경기 100점 이상', need: 1 },
+      { id: 'spares', name: '스페어 처리 5회', need: 5 }],
+    unlock: { patterns: ['short'] } },
+  { name: 'E', learn: '스트라이크 감 잡기', tasks: [
+      { id: 'g130', name: '10프레임 경기 130점 이상', need: 1 },
+      { id: 'strikes', name: '스트라이크 10회', need: 10 }],
+    unlock: {} },
+  { name: 'D', learn: '훅, 포켓 진입각, 회전', tasks: [
+      { id: 'pocket4', name: '진입각 3.5° 이상으로 포켓 히트 5회', need: 5 },
+      { id: 'turkey', name: '스트라이크 3연속', need: 1 }],
+    unlock: { patterns: ['medium'] } },
+  { name: 'C', learn: '스페어 마무리와 안정된 점수', tasks: [
+      { id: 'g160', name: '10프레임 경기 160점 이상', need: 1 },
+      { id: 'spares', name: '스페어 처리 15회', need: 15 }],
+    unlock: {} },
+  { name: 'B', learn: '패턴과 공 특성에 맞춘 조정', tasks: [
+      { id: 'p180', name: '서로 다른 패턴 3개에서 180점 이상', need: 3 }],
+    unlock: { balls: [], patterns: ['long'] } },
+  { name: 'A', learn: '레인 변화와 상대 전략', tasks: [
+      { id: 'g220', name: '10프레임 경기 220점 이상', need: 1 },
+      { id: 'five', name: '스트라이크 5연속', need: 1 }],
+    unlock: {} },
+  { name: 'S', learn: '최고 등급', tasks: [], unlock: {} },
+];
+const GRADE_COL = { F: '#9a95a8', E: '#3fc98a', D: '#38b6ff', C: '#5a7bff', B: '#b25cff', A: '#ff8a2a', S: '#ffd23a' };
+const gradeBadge = (g, cls = '') => `<span class="gbadge g-${g} ${cls}" style="--gc:${GRADE_COL[g]}"><b>${g}</b></span>`;
+const nextGradeTxt = () => { const N = STAGES[meta.stage + 1], u = UNLOCK_TXT(STAGES[meta.stage].unlock); return N ? `${N.name}등급${u ? ` · ${u} 해금` : ''}` : ''; };
+// 예전 4단계(입문·중급·상급·프로) 기록 → 새 등급(열린 패턴은 그대로): 입문 F, 중급 E, 상급 C, 프로 A. 미션 진행은 새로 시작
+function migGrade(m) { if (!m || m.gv === 2) return; m.stage = [0, 1, 3, 5][m.stage | 0] ?? 0; m.task = {}; m.p180 = {}; m.gv = 2; }""")
+rep("try { const m = JSON.parse(localStorage.getItem('pincrash5-meta') || '{}'); Object.assign(meta, m); } catch (e) {}",
+    "try { const m = JSON.parse(localStorage.getItem('pincrash5-meta') || '{}'); Object.assign(meta, m); } catch (e) {}\nmigGrade(meta);")
+rep("      Object.assign(meta, srv); meta.syncedAt", "      migGrade(srv); Object.assign(meta, srv); meta.syncedAt")
+rep("        Object.assign(meta, JSON.parse(META0), keep);", "        Object.assign(meta, JSON.parse(META0), keep); meta.gv = 2;")
+rep("성장 ${meta.stage + 1}단계)", "${STAGES[meta.stage].name}등급)")
+repx("function checkStage() {", "  saveMeta();\n}", """function checkStage() {
+  const S = STAGES[meta.stage];
+  if (!S || !S.tasks.length) return;
+  if (S.tasks.every(t => taskVal(t.id) >= t.need)) {
+    const u = S.unlock;
+    (u.balls || []).forEach(b => { if (!meta.balls.includes(b)) meta.balls.push(b); });
+    (u.patterns || []).forEach(p => { if (!meta.patterns.includes(p)) meta.patterns.push(p); });
+    if (u.oilChange) meta.oilChange = true;
+    meta.stage++; meta.task = {}; meta.p180 = {};   // 새 등급 미션은 지금부터 다시 세요
+    meta.gradeUp = { from: S.name, to: STAGES[meta.stage].name, u: UNLOCK_TXT(u) };   // 홈으로 나오면 연출(gradeUpShow)
+    saveMeta();
+    setTimeout(() => banner('등급 미션 완료', '홈으로 나가면 새 등급을 받아요'), 1600);
+    try { newsPost(`${STAGES[meta.stage].name}등급으로 올라섰어요`); } catch (e) {}
+  }
+  saveMeta();
+}""")
+rep("    title = 'STRIKE'; S.streak++; meta.strikes++;\n    if (S.streak >= 3) bumpTask('turkey');",
+    "    title = 'STRIKE'; S.streak++; meta.strikes++; bumpTask('strikes');\n    if (S.streak >= 3) bumpTask('turkey');\n    if (S.streak >= 5) bumpTask('five');")
+rep("    if (score >= 100) bumpTask('g100');", "    for (const t of STAGES[meta.stage].tasks) { const g = /^g(\\d+)$/.exec(t.id); if (g && score >= +g[1]) bumpTask(t.id); }   // g100·g130·g160·g220")
+repall("${S.name} 단계", "${S.name}등급")
+repall("${STAGES[meta.stage].name} 단계", "${STAGES[meta.stage].name}등급")
+repall("'모든 단계 완료'", "'최고 등급'")
+repall("`과제 ${done}/${S.tasks.length}`", "`미션 ${done}/${S.tasks.length}`")
+rep("${unlockStageOf('patterns', p)} 단계</span>", "${unlockStageOf('patterns', p)}등급</span>")
+rep('aria-label="성장 단계 보기"><span class="hl-t"><b>${S.name}등급</b>', 'aria-label="등급 미션 보기"><span class="hl-t"><b>${gradeBadge(S.name, \'sm\')}${S.name}등급</b>')
+rep("<span>${S.name}등급 · 모든 성장 과제를 마쳤어요</span>", "<span>${S.name}등급 · 최고 등급이에요</span>")
+rep("<b>${S.name}등급 과제</b><span>다 하면: ${UNLOCK_TXT(S.unlock)}</span>", "<b>${S.name}등급 미션</b><span>다 하면: ${nextGradeTxt()}</span>")
+rep("${S.tasks.length ? `<span class=\"irew\">다 하면 ${UNLOCK_TXT(S.unlock)} 해금</span>` : ''}", "${S.tasks.length ? `<span class=\"irew\">다 하면 ${nextGradeTxt()}</span>` : ''}")
+rep("<i>${i < meta.stage ? '✓' : i + 1}</i><span>${st.name}</span>", "<i>${i < meta.stage ? '✓' : st.name}</i><span>${st.name}등급</span>")
+rep(".isteps{display:grid;grid-template-columns:repeat(4,1fr);", ".isteps{display:grid;grid-template-columns:repeat(7,1fr);")
+
+# 36-2 등급 상승 연출: 미션을 다 깨면 meta.gradeUp만 남기고, 홈으로 나왔을 때 보여줘요
+rep("  netGlobal();\n  showOnly('#menu');\n}", "  netGlobal();\n  showOnly('#menu');\n  if (meta.gradeUp) setTimeout(gradeUpShow, 450);\n}")
+rep('    <section class="overlay" id="closet" hidden>', P36_HTML + '    <section class="overlay" id="closet" hidden>')
+rep("/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */", P36_GRADE_JS + "\n/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */")
+rep("  if (open('#dlg')) { closeDlg(false); return true; }\n", "  if (open('#dlg')) { closeDlg(false); return true; }\n  if (open('#gradeUp')) { gradeUpClose(); return true; }\n  if (open('#posPop')) { closePosPop(); return true; }\n")
+
+# 36-3 연습 투구: 설정 화면 경기(크레이지 빼고)는 시작 전에 레인마다 2번(오픈 2 · 리그 4). 점수·기록·미션에 안 들어가고 언제든 건너뛰기
+rep("const laneNow = S => S && S.lanes && S.lanes.length ? S.lanes[S.lanes.length > 1 ? S.fi % 2 : 0] : null;",
+    "const laneNow = S => S && S.lanes && S.lanes.length ? S.lanes[S.lanes.length > 1 ? (S.warm ? Math.floor(S.warm.i / 2) : S.fi) % 2 : 0] : null;   // 연습 투구 중엔 2번마다 옆 레인")
+rep("  if (crazy) { crazyFx(sim); updateHud(); crazyBanner(); return; }\n",
+    "  if (crazy) { crazyFx(sim); updateHud(); crazyBanner(); return; }\n  if (kind === 'game') { session.warm = { i: 0, n: (session.lanes ? session.lanes.length : 1) * 2 }; updateHud(); banner('연습 투구', `${laneTxt(session)}레인마다 2번 · 점수에 안 들어가요`); return; }\n")
+rep("  session.throws.push(L);\n  if (session.online) netResult(L);", "  if (!session.warm) session.throws.push(L);\n  if (session.online) netResult(L);")
+rep("  if (!L.assist && !session.trial) { meta.throws++;", "  if (!L.assist && !session.trial && !session.warm) { meta.throws++;")
+rep("  if (session.kind === 'game') gameRoll(knocked, standIds, ana);", "  if (session.warm) warmRoll(knocked, standIds, ana);\n  else if (session.kind === 'game') gameRoll(knocked, standIds, ana);")
+rep("function finishSweep() {", """function warmRoll(knocked, standIds, ana) {
+  const S = session, W = S.warm; W.i++;
+  const clear = standIds.length === 0;
+  banner(clear ? 'STRIKE' : ana.gutter && !knocked ? 'GUTTER' : `${knocked}`, `연습 투구 ${W.i}/${W.n}${metricLine(ana) ? ' · ' + metricLine(ana) : ''}`);
+  if (clear) audio.strike(); else audio.miss();
+  S.rack = 'full';
+  setTimeout(() => {
+    if (session !== S || !S.warm) return;
+    if (W.i >= W.n) { warmEnd(false); return; }
+    if (S.lanes && S.lanes.length > 1 && W.i % 2 === 0) { const LN = laneNow(S); S.oil = LN.oil; toast(`${LN.no}번 레인에서 연습 투구`); }
+    mode = 'sweep'; sweepT = 0;
+  }, 1300);
+}
+// 연습 끝(다 던졌거나 건너뛰기): 1프레임 레인으로 돌아가 새 랙으로 시작
+function warmEnd(skip) {
+  const S = session; if (!S || !S.warm) return;
+  S.warm = null; S.rack = 'full';
+  const LN = laneNow(S); if (LN) S.oil = LN.oil;
+  banner(S.n === 5 ? '신속 경기' : '1프레임', `${LN ? LN.no + '번 레인 · ' : ''}경기 시작`);
+  if (skip) startRoll(); else { mode = 'sweep'; sweepT = 0; }
+  updateHud();
+}
+function finishSweep() {""")
+rep("  else if (S.kind === 'game') sb.innerHTML = scoreRow(S.frames, S.n, S.fi, mode === 'over', frameScores(), frameMarks);",
+    "  else if (S.warm) { sb.style.gridTemplateColumns = ''; sb.innerHTML = `<div class=\"prac\"><b>연습 투구</b><span>${laneNow(S) ? laneNow(S).no + '번 레인 · ' : ''}${Math.min(S.warm.i + 1, S.warm.n)}/${S.warm.n}</span></div>`; }\n  else if (S.kind === 'game') sb.innerHTML = scoreRow(S.frames, S.n, S.fi, mode === 'over', frameScores(), frameMarks);")
+rep("  updateOppBar();\n  updateAimInfo();\n}", "  $('#warmSkip').hidden = !(S.warm && mode === 'aim');\n  updateOppBar();\n  updateAimInfo();\n}")
+rep('      <div id="foulWarn" hidden role="alert"></div>\n    </div>', '      <div id="foulWarn" hidden role="alert"></div>\n      <button id="warmSkip" hidden>연습 건너뛰기 ›</button>\n    </div>')
+
+# 36-4 서는 위치: 발·어드레스 라인을 누르면 가운데 팝업(발을 가까이 비춘 3D 화면 + 보드 번호), 한 보드씩만 움직여요(정수 보드)
+rep("  if (p.y > vh * 0.62) { gesture = { id: e.pointerId, phase: 'pos', x0: p.x, bx0: ballX, scale: Math.abs(toScreen(ballX + 10, BALL_START_Y, 0).x - toScreen(ballX, BALL_START_Y, 0).x) / 10 }; return; }",
+    "  if (onStance(p)) { gesture = { id: e.pointerId, phase: 'tapPos', x0: p.x, y0: p.y }; return; }")
+repx("  if (s.phase === 'grab' && Math.abs(p.x - s.x0) > 12 && Math.abs(p.x - s.x0) > Math.abs(p.y - s.y0) * 1.2) {", "    return;\n  }\n", "")
+rep("  if (gesture.phase === 'aim') setAimToward(p.x, p.y);", "  if (gesture.phase === 'tapPos') { if (Math.hypot(p.x - gesture.x0, p.y - gesture.y0) > 16) gesture.moved = true; return; }\n  if (gesture.phase === 'aim') setAimToward(p.x, p.y);")
+rep("  if (gesture && e.pointerId === gesture.id) gesture = null;\n}", "  if (gesture && e.pointerId === gesture.id) { const g = gesture; gesture = null; if (g.phase === 'tapPos' && !g.moved && mode === 'aim' && !swing) openPosPop(); }\n}")
+rep("$('#aimInfo').textContent = `서는 곳 ${fmtB(boardOf(ballX))} →", "$('#aimInfo').textContent = `서는 곳 ${Math.round(boardOf(ballX))} →")
+rep("function beginRoll(isReplay) {\n", "function beginRoll(isReplay) {\n  if (PP.on) closePosPop();\n")
+rep("  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  requestAnimationFrame(frame);",
+    "  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  if (PP.on) { if (mode !== 'aim' || !session) closePosPop(); else try { ppRender(); } catch (e) { console.warn('pos', e); closePosPop(); } }\n  requestAnimationFrame(frame);")
+rep("/* 파워 게이지 */\nfunction showGauge(on) {", P36_POS_JS + "\n/* 파워 게이지 */\nfunction showGauge(on) {")
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + P36_CSS)
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

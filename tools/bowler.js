@@ -28,7 +28,9 @@ const BOWLER = (() => {
   const LEG = { R: { x: 3.70, L1: 14.96, L2: 18.30, F: 0.69 }, L: { x: -3.70, L1: 16.16, L2: 16.14, F: 1.64 } };
   const PELVIS_Y = 33.96, SH = { R: [6.25, 16.15, -0.23], L: [-6.26, 16.15, -0.23] }, NECK_Y = 15.35;
   const ARM = { R: { UA: 11.28, FA: 7.70 }, L: { UA: 10.78, FA: 8.32 } };
-  const APPROACH = 66, TOE = 3.6, FOUL_GAP = 1.0;   // 어프로치 길이, 발목→발끝, 파울 선과 발끝 사이 최소 간격
+  const APPROACH = 66, TOE = 3.6, FOUL_GAP = 1.0;
+  // 슬라이드(2026-12-08 대표님 「마지막 스텝을 뒷발로 밀며 살짝 앞으로 미끄러지게, 스텝은 그대로, 파울 선은 넘지 않게 → 뒤에서 시작」): 어프로치 전체를 SLIDE만큼 뒤로 물리고, 드라이브→릴리스 구간에서 그만큼 더 미끄러져요(릴리스 자리는 그대로)
+  const SLIDE = 12 * KS;   // 어프로치 길이, 발목→발끝, 파울 선과 발끝 사이 최소 간격
   const SHOE_TIP = 2.3;   // 트리포 모델 신발 앞끝은 뼈대 발끝(j.toe)보다 2.05인치 앞(스킨 메시 꼭짓점으로 잼) + 여유
   const j = {};
   let root = null, anchor = null, fallback = [], ready = false, glb = null;
@@ -1198,7 +1200,7 @@ const BOWLER = (() => {
       B.style = st;
       const bx = B.phase === 'aim' ? ballX : 0;
       const off = relOff(st, hand);
-      x = bx - off.x; const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS;
+      x = bx - off.x; const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS + SLIDE, zW = -APPROACH * KS;   // zW = 걷는 거리(슬라이드 뺀 스텝)
       const breathe = Math.sin(B.t * 2.2) * 0.02;
       if (B.phase === 'idle') { pose = mix(IDLE, P({ lean: breathe }), 0.5); pose.lean += breathe; z = zSt; }
       else if (B.pick) {
@@ -1215,14 +1217,14 @@ const BOWLER = (() => {
           const arm = backPose(PS, s.cur + Math.max(0, s.cur - 1) * 0.3), legs = backPose(PS, s.depth);
           pose = legsOf(arm.pose, legs.pose);
           B.prTop = legs.pr; B.depthTop = Math.max(0.08, s.depth);
-          z = zSt + (zRel - zSt) * legs.pr;
+          z = zSt + zW * legs.pr;
         } else {
           // 포워드 스윙: (당긴 곳) → 드라이브(슬라이드 시작) → 릴리스
           const dTop = B.depthTop || Math.max(0.08, s.depth);
           const u = clamp(1 - s.cur / dTop, 0, 1);
           const start = backPose(PS, dTop), from = start.pose, prFrom = B.prTop || start.pr;
-          if (u < 0.55) { const e = ease(u / 0.55); pose = mix(from, PS.drive, e); z = zSt + (zRel - zSt) * (prFrom + (PR.drive - prFrom) * e); }
-          else { const e = ease((u - 0.55) / 0.45); pose = mix(PS.drive, PS.release, e); z = zSt + (zRel - zSt) * (PR.drive + (1 - PR.drive) * e); }
+          if (u < 0.55) { const e = ease(u / 0.55); pose = mix(from, PS.drive, e); z = zSt + zW * (prFrom + (PR.drive - prFrom) * e); }
+          else { const e0 = (u - 0.55) / 0.45, zD = zSt + zW * PR.drive; pose = mix(PS.drive, PS.release, ease(e0)); z = zD + (zRel - zD) * easeOut(e0); }   // 슬라이드: 처음 빠르고 점점 느려지며 릴리스 자리에 멈춰요
           if (st === 'cranker') flickFwd(pose, u);
         }
       } else {
