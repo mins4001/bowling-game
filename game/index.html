@@ -932,6 +932,43 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .cl-md{display:flex;gap:calc(3px*var(--u));margin-top:calc(2px*var(--u))}
 .cl-md i{width:calc(10px*var(--u));height:calc(10px*var(--u));border-radius:50%;border:calc(1.5px*var(--u)) solid #1b1026}
 .cl-md .m1{background:#ffd23a}.cl-md .m2{background:#dfe6f0}.cl-md .m3{background:#e0904a}
+/* 메달 모으기·대회 진열장(내 정보 「대회」 탭) */
+.cup-rew .cup-ms{flex-basis:100%;text-align:center;font-style:normal;font-size:calc(12.5px*var(--u));color:#c9f0ff}
+.ttl-chip{justify-self:start;font-style:normal;font-size:calc(10.5px*var(--u));font-weight:900;color:#1b1026;background:linear-gradient(#ffe680,#f3b22a);border:calc(2px*var(--u)) solid var(--ink2);border-radius:999px;padding:calc(1px*var(--u)) calc(8px*var(--u))}
+.ccase{gap:calc(12px*var(--u))}
+.ccase h4{margin:0 0 calc(6px*var(--u));font-size:calc(12px*var(--u));color:var(--muted);font-weight:800}
+.cc-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px*var(--u))}
+.cc-sum span{display:grid;justify-items:center;gap:calc(1px*var(--u));background:#2a1f44;border:1px solid #3d3160;border-radius:calc(12px*var(--u));padding:calc(8px*var(--u)) 0 calc(6px*var(--u))}
+.cc-sum img{width:calc(40px*var(--u));height:calc(40px*var(--u))}
+.cc-sum b{font-family:var(--font-display);font-weight:400;font-size:calc(20px*var(--u));color:var(--ink);line-height:1}
+.cc-sum small{font-size:calc(10.5px*var(--u));color:var(--muted);font-weight:700}
+.cc-ph{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(12.5px*var(--u));color:var(--ink)}
+.cc-ph span{font-size:calc(11.5px*var(--u));color:var(--muted);font-weight:700}.cc-ph span b{color:#ffd84a;font-size:calc(14px*var(--u))}
+.cc-bar{position:relative;height:calc(10px*var(--u));margin:calc(8px*var(--u)) calc(4px*var(--u)) calc(10px*var(--u));background:#140e22;border:1px solid #3d3160;border-radius:999px}
+.cc-bar i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:999px;background:linear-gradient(90deg,#f0a868,#dfe6f0,#ffd84a)}
+.cc-bar s{position:absolute;top:50%;left:var(--at);width:calc(14px*var(--u));height:calc(14px*var(--u));margin:calc(-7px*var(--u)) 0 0 calc(-7px*var(--u));border-radius:50%;background:#2a1f44;border:calc(2px*var(--u)) solid #6b5a92}
+.cc-bar s.on{background:#ffd84a;border-color:#1b1026}
+.cc-ms{list-style:none;margin:0;padding:0;display:grid;gap:calc(5px*var(--u))}
+.cc-ms li{display:grid;grid-template-columns:calc(40px*var(--u)) 1fr auto;align-items:center;gap:calc(8px*var(--u));padding:calc(7px*var(--u)) calc(10px*var(--u));background:#2a1f44;border:1px solid #3d3160;border-radius:calc(10px*var(--u));font-size:calc(12px*var(--u));color:var(--ink)}
+.cc-ms li b{font-family:var(--font-display);font-weight:400;font-size:calc(14px*var(--u));color:#c9b6ff}
+.cc-ms li span{font-weight:700;line-height:1.3;word-break:keep-all}
+.cc-ms li em{font-style:normal;font-size:calc(11px*var(--u));font-weight:800;color:var(--muted);white-space:nowrap}
+.cc-ms li.got{background:#3a2d17;border-color:#8a6a2a}.cc-ms li.got b{color:#ffd84a}.cc-ms li.got em{color:#ffd84a}
+.cc-done{margin:calc(6px*var(--u)) 0 0;text-align:center;font-size:calc(11.5px*var(--u));color:#ffd84a;font-weight:800}
+.cc-ttl p{margin:0;font-size:calc(11.5px*var(--u));color:var(--muted)}
+.cc-tl{display:flex;flex-wrap:wrap;gap:calc(6px*var(--u))}
+.cc-tl button{font:inherit;font-size:calc(12px*var(--u));font-weight:800;color:var(--ink);background:#2a1f44;border:calc(2px*var(--u)) solid #3d3160;border-radius:999px;padding:calc(5px*var(--u)) calc(12px*var(--u))}
+.cc-tl button[aria-pressed="true"]{color:#1b1026;background:linear-gradient(#ffe680,#f3b22a);border-color:#1b1026}
+.cc-grid{display:grid;gap:calc(4px*var(--u))}
+.cc-row{display:flex;justify-content:space-between;align-items:center;gap:calc(8px*var(--u));padding:calc(4px*var(--u)) calc(8px*var(--u));background:#2a1f44;border:1px solid #3d3160;border-radius:calc(10px*var(--u))}
+.cc-row.lock{opacity:.5}
+.cc-lv{display:flex;align-items:center;gap:calc(8px*var(--u));min-width:0;font-size:calc(12px*var(--u));color:var(--ink)}
+.cc-lv i{flex:none;display:grid;place-items:center;width:calc(22px*var(--u));height:calc(22px*var(--u));border-radius:50%;background:#140e22;font-style:normal;font-family:var(--font-display);font-size:calc(12px*var(--u));color:#c9b6ff}
+.cc-lv b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-it{flex:none;display:flex;gap:calc(2px*var(--u))}
+.cc-it img{width:calc(34px*var(--u));height:calc(34px*var(--u))}
+.cc-it img.off{filter:grayscale(1) brightness(.35);opacity:.45}
+.cc-note{margin:0;text-align:center;font-size:calc(10.5px*var(--u));color:var(--muted)}
 /* 36 등급 배지 · 등급 상승 연출 · 연습 투구 · 서는 위치(끌 때 큰 보드 숫자) */
 .gbadge{--gc:#9a95a8;position:relative;display:inline-grid;place-items:center;width:calc(64px*var(--u));height:calc(72px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#0b0614;flex:none}
 .gbadge::before{content:'';position:absolute;inset:calc(4px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff 0%,var(--gc) 30%,color-mix(in srgb,var(--gc) 52%,#12081f) 100%)}
@@ -7638,6 +7675,7 @@ function cupFinish(score) {
       else { G[me.rank] = Date.now(); rw.item = CUP_ITEM(C.lv, me.rank); if (me.rank === 1) { meta.cupBalls = meta.cupBalls || []; if (!meta.cupBalls.includes('cup' + C.lv)) meta.cupBalls.push('cup' + C.lv); } } }
     if (rw.coins && !ECON.on) { meta.coins += rw.coins; refreshCoinUI(); }
     rw.local = !ECON.on;
+    const ms = cupMsGrant(); if (ms.length) rw.ms = ms;
     M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up, rw };
     M.cur = null;
     if (me.rank === 1) newsPost(`${C.lv}단계 ${CUP_NAMES[C.lv - 1]}에서 우승했어요! (${me.tot}점)`);
@@ -7672,8 +7710,8 @@ function cupShow(C, fin) {
   if (fin) cupRankShow(me.rank, C, !!(L && L.up)); else audio.ding();
 }
 function cupRewHtml(rw) {
-  if (!rw.coins && !rw.item) return '';
-  return `<p class="cup-rew">${rw.item ? `<b>${rw.item}</b>` : ''}${rw.coins ? `<span class="coin">${COIN}+${rw.coins}</span>` : ''}${rw.swap ? `<small>이미 받은 순위 보상은 코인 ${rw.swap}으로</small>` : ''}${rw.coins && !rw.local ? '<small>로그인 중엔 코인이 아직 들어오지 않아요</small>' : ''}</p>`;
+  if (!rw.coins && !rw.item && !rw.ms) return '';
+  return `<p class="cup-rew">${rw.item ? `<b>${rw.item}</b>` : ''}${rw.coins ? `<span class="coin">${COIN}+${rw.coins}</span>` : ''}${rw.swap ? `<small>이미 받은 순위 보상은 코인 ${rw.swap}으로</small>` : ''}${rw.coins && !rw.local ? '<small>로그인 중엔 코인이 아직 들어오지 않아요</small>' : ''}${rw.ms ? rw.ms.map(t => `<em class="cup-ms">메달 보상 · ${t}</em>`).join('') : ''}</p>`;
 }
 function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
 $('#cupRes').addEventListener('click', e => {
@@ -7799,6 +7837,55 @@ function cupRankShow(rank, C, up) {
 }
 function cupRankClose() { const el = $('#cupRank'); if (!el || el.hidden) return; clearInterval(crTimer); audio.tick(); el.hidden = true; el.innerHTML = ''; el.className = ''; }
 $('#cupRank').addEventListener('click', () => cupRankClose());
+
+/* 메달 모으기·대회 진열장(2026-12-09 대표님 「메달은 무슨 쓸모야?」 → 세아 추천안 「좋아」)
+   은·동메달(단계마다 2위 1개·3위 1개, 모두 20개)을 모은 수만큼 상점에 없는 보상: 3개 칭호 「입상자」 · 6개 대회 실버 유니폼 · 10개 대회 골드 유니폼 · 20개 칭호 「대회의 단골」+코인 2,000.
+   받은 기록 meta.cup.ms(받은 개수 기준), 칭호 meta.titles / meta.titleOn. 내 정보 「대회」 탭 = 진열장(단계별 트로피·은·동) + 모으기 진행 + 칭호 고르기 */
+const CUP_MS = [
+  { n: 3, title: '입상자' },
+  { n: 6, uni: 'cupsilver' },
+  { n: 10, uni: 'cupgold' },
+  { n: 20, title: '대회의 단골', coins: 2000 },
+];
+const cupMsName = m => [m.title ? `칭호 「${m.title}」` : '', m.uni ? `${UNI[m.uni].name} 유니폼` : '', m.coins ? `코인 ${m.coins.toLocaleString()}` : ''].filter(Boolean).join(' + ');
+const cupMedalN = M => { let n = 0; for (let lv = 1; lv <= 10; lv++) { const G = M.got[lv] || {}; if (G[2]) n++; if (G[3]) n++; } return n; };
+// 모은 수에 닿았는데 아직 안 준 보상을 줘요(대회가 끝날 때 · 진열장을 열 때 — 예전에 받은 메달도 소급). 준 보상 이름 목록을 돌려줘요
+function cupMsGrant() {
+  const M = cupMeta(), n = cupMedalN(M), out = [];
+  if (!Array.isArray(M.ms)) M.ms = [];
+  if (!Array.isArray(meta.titles)) meta.titles = [];
+  for (const m of CUP_MS) {
+    if (n < m.n || M.ms.includes(m.n)) continue;
+    M.ms.push(m.n);
+    if (m.title && !meta.titles.includes(m.title)) { meta.titles.push(m.title); meta.titleOn = m.title; }
+    if (m.uni && !meta.cos.includes('uni:' + m.uni)) meta.cos.push('uni:' + m.uni);
+    if (m.coins && !ECON.on) { meta.coins += m.coins; refreshCoinUI(); }
+    out.push(`메달 ${m.n}개 · ${cupMsName(m)}${m.coins && ECON.on ? '(코인은 로그인 중엔 아직)' : ''}`);
+  }
+  if (out.length) saveMeta();
+  return out;
+}
+const titleChip = () => meta.titleOn && Array.isArray(meta.titles) && meta.titles.includes(meta.titleOn) ? `<i class="ttl-chip">${esc(meta.titleOn)}</i>` : '';
+function cupCaseHtml() {
+  const M = cupMeta(); cupMsGrant();
+  const n = cupMedalN(M), cups = Object.values(M.got).filter(G => G[1]).length, img = (k, on, t) => `<img class="${on ? '' : 'off'}" src="assets/ui/cup-${k}.webp" alt="${t}${on ? '' : ' (아직)'}" title="${t}" draggable="false">`;
+  const next = CUP_MS.find(m => n < m.n), max = CUP_MS[CUP_MS.length - 1].n;
+  const ms = CUP_MS.map(m => { const got = (M.ms || []).includes(m.n);
+    return `<li class="${got ? 'got' : ''}" style="--at:${m.n / max * 100}%"><b>${m.n}개</b><span>${cupMsName(m)}</span><em>${got ? '받음' : `${m.n - n}개 남음`}</em></li>`; }).join('');
+  const rows = CUP_NAMES.map((nm, i) => { const lv = i + 1, G = M.got[lv] || {}, open = lv <= M.open;
+    return `<div class="cc-row${open ? '' : ' lock'}"><span class="cc-lv"><i>${lv}</i><b>${open ? nm : '잠김'}</b></span><span class="cc-it">${img('trophy', G[1], '우승 트로피')}${img('silver', G[2], '은메달')}${img('bronze', G[3], '동메달')}</span></div>`; }).join('');
+  const T = Array.isArray(meta.titles) ? meta.titles : [];
+  const titles = `<div class="cc-ttl"><h4>칭호</h4>${T.length ? `<div class="cc-tl">${T.map(t => `<button data-ttl="${esc(t)}" aria-pressed="${meta.titleOn === t}">${esc(t)}</button>`).join('')}<button data-ttl="" aria-pressed="${!meta.titleOn}">안 달기</button></div>` : '<p>메달 3개를 모으면 첫 칭호를 받아요</p>'}</div>`;
+  return `<div class="icard ccase" id="ccase"><div class="cc-sum"><span>${img('trophy', 1, '')}<b>${cups}</b><small>우승</small></span><span>${img('silver', 1, '')}<b>${Object.values(M.got).filter(G => G[2]).length}</b><small>2위</small></span><span>${img('bronze', 1, '')}<b>${Object.values(M.got).filter(G => G[3]).length}</b><small>3위</small></span></div>`
+    + `<div class="cc-prog"><div class="cc-ph"><b>메달 모으기</b><span>은·동메달 <b>${n}</b> / ${max}</span></div><div class="cc-bar"><i style="--p:${Math.min(100, n / max * 100)}%"></i>${CUP_MS.map(m => `<s class="${n >= m.n ? 'on' : ''}" style="--at:${m.n / max * 100}%"></s>`).join('')}</div>`
+    + `<ul class="cc-ms">${ms}</ul>${next ? '' : '<p class="cc-done">모든 메달 보상을 받았어요</p>'}</div>`
+    + titles + `<div class="cc-grid"><h4>진열장</h4>${rows}</div><p class="cc-note">유니폼은 꾸미기에서 입을 수 있어요 · 상점에서는 살 수 없어요</p></div>`;
+}
+function cupCaseClick(e) {
+  const b = e.target.closest('[data-ttl]'); if (!b) return;
+  meta.titleOn = b.dataset.ttl || ''; saveMeta(); audio.pick(); renderInfo();
+  toast(meta.titleOn ? `칭호 「${meta.titleOn}」를 달았어요` : '칭호를 뗐어요');
+}
 
 /* 파워 게이지 */
 function showGauge(on) {
@@ -8387,18 +8474,21 @@ function renderInfo() {
     body = `<div class="igrp"><h4>혼자하기</h4><div class="igrid">${big('평균', avg, `${meta.games}경기`)}${big('최고', meta.best || '-', '10프레임')}${big('신속 최고', meta.quick.best || '-', `${meta.quick.games}경기`)}</div></div>`
       + `<div class="igrp"><h4>실력</h4><div class="igrid">${big('스트라이크', pct(meta.strikes, meta.strikeOpp))}${big('스페어', pct(meta.spares, meta.spareOpp))}${big('포켓 히트', pct(meta.pocket, meta.throws))}</div></div>`
       + `<div class="igrp"><h4>온라인</h4><div class="igrid">${big('랭크 전적', `${meta.rankWins}승 ${meta.ranked - meta.rankWins}패`)}${big('온라인 경기', meta.online)}${big('온라인 승률', pct(meta.onlineWins, meta.online))}</div></div>`;
+  } else if (infoTab === 'cup') {
+    body = cupCaseHtml();
   } else if (infoTab === 'pf') {
     body = profileTabHtml();
   } else {
     body = `<div class="icard"><p class="pdesc2" id="ifBagNote">${bagNote()}</p><div id="ifCats">${bagCatsHtml()}</div><div class="ballrow" id="ifBag">${ballTiles(null, bagFiltered())}</div></div>`;
   }
-  $('#ifBody').innerHTML = `<div class="iprof"><button class="ip-av" data-t2="pf" aria-label="프로필 바꾸기">${avatarHtml(myAvatar(), 'lg')}</button><div class="ip-l"><input id="nickIn" maxlength="12" value="${esc(meta.nick)}" aria-label="닉네임"><span>${S.name}등급 · ${COIN}${meta.coins.toLocaleString()}</span></div><div class="ip-r"><b>${meta.rating}</b><em>${rankTier(meta.rating)}</em></div></div>`
-    + `<div class="seg tabs" id="ifTabs"><button data-t="rec" aria-pressed="${infoTab === 'rec'}">기록</button><button data-t="bag" aria-pressed="${infoTab === 'bag'}">가방</button><button data-t="grow" aria-pressed="${infoTab === 'grow'}">성장</button><button data-t="pf" aria-pressed="${infoTab === 'pf'}">프로필</button></div>` + body;
+  $('#ifBody').innerHTML = `<div class="iprof"><button class="ip-av" data-t2="pf" aria-label="프로필 바꾸기">${avatarHtml(myAvatar(), 'lg')}</button><div class="ip-l"><input id="nickIn" maxlength="12" value="${esc(meta.nick)}" aria-label="닉네임">${titleChip()}<span>${S.name}등급 · ${COIN}${meta.coins.toLocaleString()}</span></div><div class="ip-r"><b>${meta.rating}</b><em>${rankTier(meta.rating)}</em></div></div>`
+    + `<div class="seg tabs" id="ifTabs"><button data-t="rec" aria-pressed="${infoTab === 'rec'}">기록</button><button data-t="bag" aria-pressed="${infoTab === 'bag'}">가방</button><button data-t="grow" aria-pressed="${infoTab === 'grow'}">성장</button><button data-t="cup" aria-pressed="${infoTab === 'cup'}">대회</button><button data-t="pf" aria-pressed="${infoTab === 'pf'}">프로필</button></div>` + body;
   const ni = $('#nickIn');
   ni.addEventListener('change', () => { const v = ni.value.trim().slice(0, 12); if (!v) { ni.value = meta.nick; return; } meta.nick = v; saveMeta(); syncRating(); toast('닉네임을 바꿨어요'); });
   ni.addEventListener('keydown', e => { if (e.key === 'Enter') ni.blur(); });
   $('#ifTabs').addEventListener('click', e => { const t = e.target.dataset && e.target.dataset.t; if (!t) return; infoTab = t; audio.tick(); renderInfo(); });
   $('.ip-av').addEventListener('click', () => { infoTab = 'pf'; audio.tick(); renderInfo(); });
+  if ($('#ccase')) $('#ccase').addEventListener('click', cupCaseClick);
   if ($('#ifHand')) $('#ifHand').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; setHand(+v); syncHandUI(); });
   if ($('#ifBag')) $('#ifBag').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const msg = toggleBag(b.dataset.b); if (msg) toast(msg); audio.tick(); $('#ifBag').innerHTML = ballTiles(null, bagFiltered()); $('#ifCats').innerHTML = bagCatsHtml(); bagCatsReveal($('#ifCats')); $('#ifBagNote').textContent = bagNote(); });
   if ($('#ifCats')) bagCatsReveal($('#ifCats'));
@@ -8426,6 +8516,8 @@ const UNI = {
   purple: { name: '퍼플', shirt: '#6b3e9b', sleeve: '#4b1e7a', trim: '#4fd3ff', shorts: '#241a33' },
   pink: { name: '네온 핑크', shirt: '#ff3d9a', sleeve: '#d92f82', trim: '#f2f2f2', shorts: '#2a1f33' },
   gray: { name: '그레이', shirt: '#8a8d96', sleeve: '#70737c', trim: '#1b1026', shorts: '#3a3f52' },
+  cupsilver: { name: '대회 실버', shirt: '#c9ced8', sleeve: '#a9b0bd', trim: '#4fd3ff', shorts: '#2a2f3a', cup: true },
+  cupgold: { name: '대회 골드', shirt: '#e0a91f', sleeve: '#c08d14', trim: '#ff5a4e', shorts: '#1b1026', cup: true },
 };
 const HAIRS = [['std', '기본 짧은 머리'], ['twoblock', '투블럭'], ['bob', '단발'], ['long', '사이드뱅 장발'], ['straight', '긴 생머리'], ['hime', '히메컷'], ['part', '가르마펌'], ['regent', '리젠트'], ['bun', '번'], ['pony', '하이 포니테일'], ['lowpony', '로우 포니테일'], ['wolf', '울프컷'], ['wave', '웨이브 장발'], ['twin', '양갈래'], ['braid', '땋은 머리'], ['spike', '스파이크'], ['mohawk', '모히칸'], ['bowl', '바가지'], ['dumpling', '쌍경단'], ['topknot', '닌자 상투'], ['afro', '뭉게구름'], ['bald', '반짝 민머리'], ['thunder', '천둥 날개'], ['pompadour', '로큰롤'], ['drill', '공주 드릴'], ['alch', '연금술사 웨이브']];
 const COS_PRICE = 0;   // 일단 전부 무료(대표님 2026-12-05)
@@ -8438,7 +8530,7 @@ const uniArt = k => `<img src="assets/ui/uni/${k}.webp" alt="" loading="lazy" dr
 function cosHtml() {
   const tile = (key, art, name) => { const own = meta.cos.includes(key), on = key === 'uni:' + meta.look.kit || key === 'hair:' + meta.look.hair;
     return `<div class="costile ${on ? 'on' : ''}"><span class="cos-art">${art}</span><b>${name}</b>${on ? '<span class="pbadge own">착용 중</span>' : `<button class="pbuy" data-cos="${key}">${own ? '착용' : COS_PRICE ? COIN + COS_PRICE : '무료'}</button>`}</div>`; };
-  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')}</div>`;
+  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).filter(k => !UNI[k].cup).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')}</div>`;
   if (shopFilter === 'hair') return `<div class="cosgrid">${HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('')}</div>`;
   return '';
 }
@@ -8785,7 +8877,7 @@ function renderCloset() {
   document.querySelectorAll('#clTabs [data-cl]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cl === CL.tab)));
   const tile = (key, art, name) => { const [kind, id] = key.split(':'), sel = (kind === 'uni' ? t.kit : t.hair) === id, worn = (kind === 'uni' ? meta.look.kit : meta.look.hair) === id;
     return `<button class="cl-it${sel ? ' sel' : ''}" data-clk="${key}" aria-pressed="${sel}"><span class="cl-art">${art}</span><b>${name}</b>${worn ? '<i class="cl-tag on">착용 중</i>' : own(key) ? '<i class="cl-tag">보유</i>' : `<i class="cl-tag free">${COS_PRICE ? coinTxt(COS_PRICE) : '무료'}</i>`}</button>`; };
-  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')
+  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).filter(k => !UNI[k].cup || own('uni:' + k)).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')
     : HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('');
   const U = UNI[t.kit], hn = (HAIRS.find(h => h[0] === t.hair) || HAIRS[0])[1];
   $('#clNow').innerHTML = `<span><i style="--k:${U.shirt};--t:${U.trim}"></i>${U.name} 유니폼</span><span><img src="assets/ui/hair.webp" alt="" draggable="false">${hn}</span>`;
@@ -8793,6 +8885,7 @@ function renderCloset() {
   const w = $('#clWear'); w.disabled = !changed;
   w.innerHTML = !changed ? '착용 중' : need.length ? (COS_PRICE ? `받고 착용 · ${coinTxt(COS_PRICE * need.length)}` : '무료로 받고 착용') : '착용하기';
   $('#clReset').disabled = !changed;
+  const ui = $('#clTabs [data-cl="uni"] i'); if (ui) ui.textContent = Object.keys(UNI).filter(k => !UNI[k].cup || own('uni:' + k)).length;
 }
 function openCloset() {
   CL.try = { kit: meta.look.kit, hair: meta.look.hair };

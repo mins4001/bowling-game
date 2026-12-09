@@ -1594,5 +1594,24 @@ rep("  const c = e.target.closest('[data-cat]'); if (c) { BP.cat = c.dataset.cat
     "  const lk = e.target.closest('[data-lockb]'); if (lk) { const B = BALLS[lk.dataset.lockb]; toast(`${B.cup}단계 「${CUP_NAMES[B.cup - 1]}」 1위 보상 공이에요 · 상점에서는 살 수 없어요`); audio.tick(); return; }")
 rep("#bpick[hidden]{display:none}\n", "#bpick[hidden]{display:none}\n.balltile.cuplock{opacity:1}.balltile.cuplock em{display:flex;align-items:center;gap:2px;opacity:.9;color:#c9b6ff}.balltile.cuplock em svg{width:1em;height:1em}\n")
 
+# 45) 메달 모으기·대회 진열장(2026-12-09 대표님 「메달은 무슨 쓸모야?」 → 세아 추천안 「좋아」, 코드 tools/p37/cup.js 끝·cup.css 끝)
+#   대회 전용 유니폼 2벌(cupsilver·cupgold, cup: true) = 상점에는 안 나오고, 꾸미기에는 받은 뒤에만 나와요
+#   내 정보에 「대회」 탭(진열장·메달 모으기·칭호), 프로필 위에 단 칭호
+rep("  gray: { name: '그레이', shirt: '#8a8d96', sleeve: '#70737c', trim: '#1b1026', shorts: '#3a3f52' },\n",
+    "  gray: { name: '그레이', shirt: '#8a8d96', sleeve: '#70737c', trim: '#1b1026', shorts: '#3a3f52' },\n"
+    "  cupsilver: { name: '대회 실버', shirt: '#c9ced8', sleeve: '#a9b0bd', trim: '#4fd3ff', shorts: '#2a2f3a', cup: true },\n"
+    "  cupgold: { name: '대회 골드', shirt: '#e0a91f', sleeve: '#c08d14', trim: '#ff5a4e', shorts: '#1b1026', cup: true },\n")
+rep("""  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).map(k =>""",
+    """  if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).filter(k => !UNI[k].cup).map(k =>""")
+rep("""  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).map(k =>""",
+    """  $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).filter(k => !UNI[k].cup || own('uni:' + k)).map(k =>""")
+rep("""<button data-t="pf" aria-pressed="${infoTab === 'pf'}">프로필</button></div>""",
+    """<button data-t="cup" aria-pressed="${infoTab === 'cup'}">대회</button><button data-t="pf" aria-pressed="${infoTab === 'pf'}">프로필</button></div>""")
+rep("  } else if (infoTab === 'pf') {", "  } else if (infoTab === 'cup') {\n    body = cupCaseHtml();\n  } else if (infoTab === 'pf') {")
+rep("<span>${S.name}등급 · ${COIN}${meta.coins.toLocaleString()}</span>", "${titleChip()}<span>${S.name}등급 · ${COIN}${meta.coins.toLocaleString()}</span>")
+rep("  $('#clReset').disabled = !changed;\n}", "  $('#clReset').disabled = !changed;\n  const ui = $('#clTabs [data-cl=\"uni\"] i'); if (ui) ui.textContent = Object.keys(UNI).filter(k => !UNI[k].cup || own('uni:' + k)).length;\n}")
+rep("$('.ip-av').addEventListener('click', () => { infoTab = 'pf'; audio.tick(); renderInfo(); });",
+    "$('.ip-av').addEventListener('click', () => { infoTab = 'pf'; audio.tick(); renderInfo(); });\n  if ($('#ccase')) $('#ccase').addEventListener('click', cupCaseClick);")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

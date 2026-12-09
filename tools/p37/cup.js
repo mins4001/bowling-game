@@ -103,6 +103,7 @@ function cupFinish(score) {
       else { G[me.rank] = Date.now(); rw.item = CUP_ITEM(C.lv, me.rank); if (me.rank === 1) { meta.cupBalls = meta.cupBalls || []; if (!meta.cupBalls.includes('cup' + C.lv)) meta.cupBalls.push('cup' + C.lv); } } }
     if (rw.coins && !ECON.on) { meta.coins += rw.coins; refreshCoinUI(); }
     rw.local = !ECON.on;
+    const ms = cupMsGrant(); if (ms.length) rw.ms = ms;
     M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up, rw };
     M.cur = null;
     if (me.rank === 1) newsPost(`${C.lv}단계 ${CUP_NAMES[C.lv - 1]}에서 우승했어요! (${me.tot}점)`);
@@ -137,8 +138,8 @@ function cupShow(C, fin) {
   if (fin) cupRankShow(me.rank, C, !!(L && L.up)); else audio.ding();
 }
 function cupRewHtml(rw) {
-  if (!rw.coins && !rw.item) return '';
-  return `<p class="cup-rew">${rw.item ? `<b>${rw.item}</b>` : ''}${rw.coins ? `<span class="coin">${COIN}+${rw.coins}</span>` : ''}${rw.swap ? `<small>이미 받은 순위 보상은 코인 ${rw.swap}으로</small>` : ''}${rw.coins && !rw.local ? '<small>로그인 중엔 코인이 아직 들어오지 않아요</small>' : ''}</p>`;
+  if (!rw.coins && !rw.item && !rw.ms) return '';
+  return `<p class="cup-rew">${rw.item ? `<b>${rw.item}</b>` : ''}${rw.coins ? `<span class="coin">${COIN}+${rw.coins}</span>` : ''}${rw.swap ? `<small>이미 받은 순위 보상은 코인 ${rw.swap}으로</small>` : ''}${rw.coins && !rw.local ? '<small>로그인 중엔 코인이 아직 들어오지 않아요</small>' : ''}${rw.ms ? rw.ms.map(t => `<em class="cup-ms">메달 보상 · ${t}</em>`).join('') : ''}</p>`;
 }
 function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
 $('#cupRes').addEventListener('click', e => {
@@ -264,3 +265,52 @@ function cupRankShow(rank, C, up) {
 }
 function cupRankClose() { const el = $('#cupRank'); if (!el || el.hidden) return; clearInterval(crTimer); audio.tick(); el.hidden = true; el.innerHTML = ''; el.className = ''; }
 $('#cupRank').addEventListener('click', () => cupRankClose());
+
+/* 메달 모으기·대회 진열장(2026-12-09 대표님 「메달은 무슨 쓸모야?」 → 세아 추천안 「좋아」)
+   은·동메달(단계마다 2위 1개·3위 1개, 모두 20개)을 모은 수만큼 상점에 없는 보상: 3개 칭호 「입상자」 · 6개 대회 실버 유니폼 · 10개 대회 골드 유니폼 · 20개 칭호 「대회의 단골」+코인 2,000.
+   받은 기록 meta.cup.ms(받은 개수 기준), 칭호 meta.titles / meta.titleOn. 내 정보 「대회」 탭 = 진열장(단계별 트로피·은·동) + 모으기 진행 + 칭호 고르기 */
+const CUP_MS = [
+  { n: 3, title: '입상자' },
+  { n: 6, uni: 'cupsilver' },
+  { n: 10, uni: 'cupgold' },
+  { n: 20, title: '대회의 단골', coins: 2000 },
+];
+const cupMsName = m => [m.title ? `칭호 「${m.title}」` : '', m.uni ? `${UNI[m.uni].name} 유니폼` : '', m.coins ? `코인 ${m.coins.toLocaleString()}` : ''].filter(Boolean).join(' + ');
+const cupMedalN = M => { let n = 0; for (let lv = 1; lv <= 10; lv++) { const G = M.got[lv] || {}; if (G[2]) n++; if (G[3]) n++; } return n; };
+// 모은 수에 닿았는데 아직 안 준 보상을 줘요(대회가 끝날 때 · 진열장을 열 때 — 예전에 받은 메달도 소급). 준 보상 이름 목록을 돌려줘요
+function cupMsGrant() {
+  const M = cupMeta(), n = cupMedalN(M), out = [];
+  if (!Array.isArray(M.ms)) M.ms = [];
+  if (!Array.isArray(meta.titles)) meta.titles = [];
+  for (const m of CUP_MS) {
+    if (n < m.n || M.ms.includes(m.n)) continue;
+    M.ms.push(m.n);
+    if (m.title && !meta.titles.includes(m.title)) { meta.titles.push(m.title); meta.titleOn = m.title; }
+    if (m.uni && !meta.cos.includes('uni:' + m.uni)) meta.cos.push('uni:' + m.uni);
+    if (m.coins && !ECON.on) { meta.coins += m.coins; refreshCoinUI(); }
+    out.push(`메달 ${m.n}개 · ${cupMsName(m)}${m.coins && ECON.on ? '(코인은 로그인 중엔 아직)' : ''}`);
+  }
+  if (out.length) saveMeta();
+  return out;
+}
+const titleChip = () => meta.titleOn && Array.isArray(meta.titles) && meta.titles.includes(meta.titleOn) ? `<i class="ttl-chip">${esc(meta.titleOn)}</i>` : '';
+function cupCaseHtml() {
+  const M = cupMeta(); cupMsGrant();
+  const n = cupMedalN(M), cups = Object.values(M.got).filter(G => G[1]).length, img = (k, on, t) => `<img class="${on ? '' : 'off'}" src="assets/ui/cup-${k}.webp" alt="${t}${on ? '' : ' (아직)'}" title="${t}" draggable="false">`;
+  const next = CUP_MS.find(m => n < m.n), max = CUP_MS[CUP_MS.length - 1].n;
+  const ms = CUP_MS.map(m => { const got = (M.ms || []).includes(m.n);
+    return `<li class="${got ? 'got' : ''}" style="--at:${m.n / max * 100}%"><b>${m.n}개</b><span>${cupMsName(m)}</span><em>${got ? '받음' : `${m.n - n}개 남음`}</em></li>`; }).join('');
+  const rows = CUP_NAMES.map((nm, i) => { const lv = i + 1, G = M.got[lv] || {}, open = lv <= M.open;
+    return `<div class="cc-row${open ? '' : ' lock'}"><span class="cc-lv"><i>${lv}</i><b>${open ? nm : '잠김'}</b></span><span class="cc-it">${img('trophy', G[1], '우승 트로피')}${img('silver', G[2], '은메달')}${img('bronze', G[3], '동메달')}</span></div>`; }).join('');
+  const T = Array.isArray(meta.titles) ? meta.titles : [];
+  const titles = `<div class="cc-ttl"><h4>칭호</h4>${T.length ? `<div class="cc-tl">${T.map(t => `<button data-ttl="${esc(t)}" aria-pressed="${meta.titleOn === t}">${esc(t)}</button>`).join('')}<button data-ttl="" aria-pressed="${!meta.titleOn}">안 달기</button></div>` : '<p>메달 3개를 모으면 첫 칭호를 받아요</p>'}</div>`;
+  return `<div class="icard ccase" id="ccase"><div class="cc-sum"><span>${img('trophy', 1, '')}<b>${cups}</b><small>우승</small></span><span>${img('silver', 1, '')}<b>${Object.values(M.got).filter(G => G[2]).length}</b><small>2위</small></span><span>${img('bronze', 1, '')}<b>${Object.values(M.got).filter(G => G[3]).length}</b><small>3위</small></span></div>`
+    + `<div class="cc-prog"><div class="cc-ph"><b>메달 모으기</b><span>은·동메달 <b>${n}</b> / ${max}</span></div><div class="cc-bar"><i style="--p:${Math.min(100, n / max * 100)}%"></i>${CUP_MS.map(m => `<s class="${n >= m.n ? 'on' : ''}" style="--at:${m.n / max * 100}%"></s>`).join('')}</div>`
+    + `<ul class="cc-ms">${ms}</ul>${next ? '' : '<p class="cc-done">모든 메달 보상을 받았어요</p>'}</div>`
+    + titles + `<div class="cc-grid"><h4>진열장</h4>${rows}</div><p class="cc-note">유니폼은 꾸미기에서 입을 수 있어요 · 상점에서는 살 수 없어요</p></div>`;
+}
+function cupCaseClick(e) {
+  const b = e.target.closest('[data-ttl]'); if (!b) return;
+  meta.titleOn = b.dataset.ttl || ''; saveMeta(); audio.pick(); renderInfo();
+  toast(meta.titleOn ? `칭호 「${meta.titleOn}」를 달았어요` : '칭호를 뗐어요');
+}
