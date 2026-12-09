@@ -1383,11 +1383,11 @@ rep("const TRAITS = {", r"""Object.assign(BALLS, {
   soAngle:  B_('solid', '솔리드 앵글', 0.025, 0.245, 2.48, 0.051, '#6a2fd0', 1100, '보드를 비스듬히 가로지를수록 더 강하게 돌아와요. 바깥으로 크게 던지는 라인용', '곧게 세워 던지면 평범해요'),
   soDual:   B_('solid', '듀얼 코어 솔리드', 0.021, 0.235, 2.52, 0.049, '#4b1f8a', 1000, '스페어(두 번째 공)에서는 꺾임이 절반 아래로 줄어 공 하나로 두 공을 다 쳐요', '첫 공 성능은 무난한 정도예요'),
   peFast:   B_('pearl', '펄 스피드', 0.011, 0.250, 2.53, 0.050, '#ff6fa8', 1000, '빠르게 던질수록 뒤에서 더 세게 꺾여요. 속도가 빠른 볼러용', '느리게 던지면 힘이 빠져 얇게 들어가요'),
-  peSoft:   B_('pearl', '펄 소프트', 0.012, 0.235, 2.55, 0.047, '#ffc2e2', 850, '회전이 적어도 크게 휘어요. 클래식 스타일에 잘 맞아요', '회전이 많으면 오히려 덜 휘어요'),
+  peSoft:   B_('pearl', '펄 소프트', 0.012, 0.235, 2.55, 0.047, '#ff5aa5', 850, '회전이 적어도 크게 휘어요. 클래식 스타일에 잘 맞아요', '회전이 많으면 오히려 덜 휘어요'),
   peGrip:   B_('pearl', '펄 그립', 0.010, 0.265, 2.50, 0.054, '#d0208a', 1300, '공과 핀의 마찰이 2.5배라 맞은 핀이 휘감겨 돌며 옆 핀을 건드려요', '핀에 더 끌려 공이 많이 꺾여 나가요'),
 });
 Object.assign(BALL_NAMES, { plRocket: '레드 로켓', plRail: '실버 레일', plSlam: '골드 슬래머', ureBoom: '부메랑', ureTempo: '템포', ureGuard: '가디언', hyMid: '미드 리더', hySponge: '스펀지', hySpin: '스핀 부스터', soFeather: '페더 스톰', soAngle: '앵글 헌터', soDual: '듀얼 코어', peFast: '썬더볼트', peSoft: '소프트 터치', peGrip: '스핀 크래커' });
-for (const [k, acc] of [['plRocket', '#ffd84a'], ['plRail', '#4aa3ff'], ['plSlam', '#ff5a4e'], ['ureBoom', '#ffd0a0'], ['ureTempo', '#5a3a20'], ['ureGuard', '#e8c9a0'], ['hyMid', '#0f5f58'], ['hySponge', '#f4ff9a'], ['hySpin', '#b9fff0'], ['soFeather', '#ffffff'], ['soAngle', '#ffd84a'], ['soDual', '#27e1ff'], ['peFast', '#ffd84a'], ['peSoft', '#ffffff'], ['peGrip', '#1b1026']]) { const B = BALLS[k]; B.title = B.name; B.name = BALL_NAMES[k]; B.accent = acc; }
+for (const [k, acc] of [['plRocket', '#ffd84a'], ['plRail', '#4aa3ff'], ['plSlam', '#ff5a4e'], ['ureBoom', '#ffd0a0'], ['ureTempo', '#5a3a20'], ['ureGuard', '#e8c9a0'], ['hyMid', '#0f5f58'], ['hySponge', '#f4ff9a'], ['hySpin', '#b9fff0'], ['soFeather', '#ffffff'], ['soAngle', '#ffd84a'], ['soDual', '#27e1ff'], ['peFast', '#ffd84a'], ['peSoft', '#ff9fcd'], ['peGrip', '#1b1026']]) { const B = BALLS[k]; B.title = B.name; B.name = BALL_NAMES[k]; B.accent = acc; }
 const TRAITS = {""")
 rep("  pbJack:     { n: '호박 폭탄', d: '일찍 둥글게 꺾이고 맞은 핀이 크게 튀어요', fx: { oilMul: 1.15, blast: 0.18 } },\n};",
     "  pbJack:     { n: '호박 폭탄', d: '일찍 둥글게 꺾이고 맞은 핀이 크게 튀어요', fx: { oilMul: 1.15, blast: 0.18 } },\n"
@@ -1626,6 +1626,11 @@ rep("function ballTexOf(id) { return BALL_TEX[id] || (BALL_TEX[id] = canvasTex(5
 rep("  ballMat = glossMat(TM({}));", "  ballMat = BMAT();")
 rep("function setGloss(m, id) {", "function setGloss(m, id) {\n  if (m && m.isMeshPhysicalMaterial) { const f = BALL_FINISH[(BALLS[id] || {}).type] || BALL_FINISH.solid; m.roughness = f[0]; m.clearcoat = f[1]; m.clearcoatRoughness = f[2]; return; }")
 rep('family=Bungee&family=IBM+Plex+Sans+KR', 'family=Bungee&family=Russo+One&family=Racing+Sans+One&family=Audiowide&family=Bebas+Neue&family=IBM+Plex+Sans+KR')
+
+# 47) 인게임 공 외곽선(2026-12-09 대표님 「인게임에서 볼링공 외곽선이 너무 진해, 자연스럽게」): 공 반지름의 7% 검은 선 → 3% 반투명 먹보라
+#   내 공·리턴기 받침 공·옆 레인 공이 모두 outlineBallMat을 같이 써요. 썸네일 외곽선(ballImg, 0.045)은 그대로
+rep("outlineBallMat = makeOutline(0.07);",
+    "outlineBallMat = makeOutline(0.03); outlineBallMat.uniforms.color.value.set(0x2a1d36); outlineBallMat.transparent = true; outlineBallMat.fragmentShader = 'uniform vec3 color; void main(){ gl_FragColor = vec4(color, 0.55); }';")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
