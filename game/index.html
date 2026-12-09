@@ -1056,7 +1056,7 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .cl-now i{width:calc(16px*var(--u));height:calc(16px*var(--u));border-radius:50%;background:var(--k);box-shadow:0 0 0 calc(2px*var(--u)) var(--t),0 0 0 calc(3.5px*var(--u)) #0b0614}
 .cl-now img{width:calc(18px*var(--u));height:calc(18px*var(--u));object-fit:contain}
 .cl-hint{position:absolute;right:calc(12px*var(--u));top:calc(12px*var(--u));z-index:2;font-size:calc(10.5px*var(--u));font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
-.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
+.cl-tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--u))}
 .cl-tabs button{all:unset;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(5px*var(--u));padding:calc(6px*var(--u)) 0;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(13.5px*var(--u));color:var(--ink2);background:var(--paper2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
 .cl-tabs button img{width:calc(22px*var(--u));height:calc(22px*var(--u));object-fit:contain;opacity:.7}
 .cl-tabs button i{font-style:normal;font-size:calc(10px*var(--u));font-weight:900;padding:0 calc(6px*var(--u));border-radius:999px;color:#fff;background:var(--ink2)}
@@ -1976,6 +1976,19 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
 .bagsum .bs-cta,.onbox .bagsum .bs-cta{color:#d8453b}
 .onbox .bagsum{margin-top:calc(8px*var(--u))}
 .onbox .bagsum{justify-self:stretch;width:100%}
+/* 50 상점 카테고리 상자 2×2 · 신발 그림 */
+#shList{grid-template-columns:minmax(0,1fr)}   /* 이벤트 카드 글자 폭이 칸을 382px로 늘려 390px 화면에서 오른쪽이 잘렸음 */
+.shcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12px*var(--u))}
+.shcat{all:unset;cursor:pointer;box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:calc(5px*var(--u));aspect-ratio:1/.9;padding:calc(10px*var(--u));border-radius:calc(18px*var(--u));border:calc(3px*var(--u)) solid var(--ink2);box-shadow:0 calc(5px*var(--u)) 0 var(--ink2);background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 45%,#fff),var(--cc));color:var(--ink2);-webkit-tap-highlight-color:transparent}
+.shcat:active{transform:translateY(calc(3px*var(--u)));box-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.shcat.c-ball{--cc:#3fb4ff}.shcat.c-shoe{--cc:#ff7a5a}.shcat.c-uni{--cc:#ffd84a}.shcat.c-hair{--cc:#b98bff}
+.shcat .sca{display:grid;place-items:center;width:calc(78px*var(--u));height:calc(78px*var(--u));border-radius:50%;background:rgba(255,255,255,.6);border:calc(2.5px*var(--u)) solid var(--ink2)}
+.shcat .sca img,.shcat .sca svg{width:80%;height:80%;min-width:0;object-fit:contain}
+.shcat b{font-size:calc(18px*var(--u));font-weight:900;line-height:1.1}
+.shcat small{font-size:calc(11px*var(--u));font-weight:800;opacity:.78}
+.shsec{font-weight:900;font-size:calc(13px*var(--u));color:#fff;margin:calc(4px*var(--u)) calc(2px*var(--u)) calc(-4px*var(--u))}
+.cos-art .shoesvg,.cl-art .shoesvg{width:88%;height:88%}
+.cl-tabs button svg{width:calc(22px*var(--u));height:calc(22px*var(--u))}
 </style>
 </head><body><div id="app">
   <div id="stage">
@@ -2089,7 +2102,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
     <section class="overlay" id="closet" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="clBack" aria-label="뒤로">←</button><h2>CUSTOMIZE</h2></div><div class="shopStats"><span class="coin" id="clCoins"></span></div></div>
       <div class="cl-stage"><canvas id="clCv" aria-label="내 볼러 미리보기"></canvas><div class="cl-now" id="clNow"></div><span class="cl-hint">↻ 끌어서 돌려 보기</span></div>
-      <div class="cl-tabs" id="clTabs" role="tablist"><button data-cl="uni" role="tab"><img src="assets/ui/shirt.webp" alt="" draggable="false">유니폼<i>13</i></button><button data-cl="hair" role="tab"><img src="assets/ui/hair.webp" alt="" draggable="false">헤어<i>26</i></button></div>
+      <div class="cl-tabs" id="clTabs" role="tablist"><button data-cl="uni" role="tab"><img src="assets/ui/shirt.webp" alt="" draggable="false">유니폼<i>13</i></button><button data-cl="hair" role="tab"><img src="assets/ui/hair.webp" alt="" draggable="false">헤어<i>26</i></button><button data-cl="shoe" role="tab"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 43 L11 21 Q13 16 19 18 L27 23 Q31 26 35 30 L50 33 Q58 35 58 41 L58 45 L9 45 Z" fill="#ff6a5a" stroke="#1b1026" stroke-width="4" stroke-linejoin="round"/><rect x="6" y="44" width="55" height="9" rx="4" fill="#fff" stroke="#1b1026" stroke-width="4"/></svg>신발<i>11</i></button></div>
       <div class="cl-grid" id="clGrid"></div>
       <div class="cl-bar"><button class="cl-btn2" id="clReset">되돌리기</button><button class="cl-btn1" id="clWear">착용하기</button></div>
     </section>
@@ -2101,8 +2114,8 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
 
     <section class="overlay" id="shop" hidden>
       <div class="awning"></div>
-      <div class="shtop"><div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="shBack" aria-label="뒤로">←</button><h2>BALL SHOP</h2></div><div class="shopStats"><span class="coin" id="shCoins"></span></div></div>
-      <div class="seg tabs" id="shTabs"><button data-f="event">이벤트</button><button data-f="uni"><img class="tbico" src="assets/ui/shirt.webp" alt="" draggable="false">유니폼</button><button data-f="hair"><img class="tbico" src="assets/ui/hair.webp" alt="" draggable="false">헤어</button><button data-f="plastic">하드</button><button data-f="urethane">우레탄</button><button data-f="hybrid">하이브리드</button><button data-f="solid">솔리드</button><button data-f="pearl">펄</button></div></div>
+      <div class="shtop"><div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="shBack" aria-label="뒤로">←</button><h2 id="shTitle">SHOP</h2></div><div class="shopStats"><span class="coin" id="shCoins"></span></div></div>
+      <div class="seg tabs" id="shTabs"><button data-f="plastic">하드</button><button data-f="urethane">우레탄</button><button data-f="hybrid">하이브리드</button><button data-f="solid">솔리드</button><button data-f="pearl">펄</button></div></div>
             <div id="shCompare" hidden><div class="shead"><span>포켓 라인으로 비교 · 하우스 패턴, 27km/h, 공마다 보통 회전</span></div><canvas id="shCmpCanvas"></canvas><div class="cmptable" id="shCmpTable"></div></div>
       <div id="shList"></div>
       <div class="cmpbar" id="shCmpBar" hidden></div>
@@ -5203,7 +5216,7 @@ const BOWLER = (() => {
      옷 색은 맞드라이브 기본 유니폼 t8(888TTC KOREA: 검정 상의, 흰 테두리, 반바지 #3a3f52 — 맞드라이브 partsSet 규칙 그대로) */
   // 2026-12-05 대표님 「유니폼 색깔별·맞드라이브 머리스타일 상점 출시」: 게임이 setLook 으로 KIT 을 바꿔요(모델 오기 전이면 KIT 만 바꿔 두고, 오면 그 값으로 칠해요)
   let lookRU = null, lookHair = null;
-  const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#f2f2f4', skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
+  const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#2c2f3d', shoeA: '#2c2f3d', shoeS: '#ece8f0', shoeX: 0, skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
   const ramp = (() => { const d = new Uint8Array([205, 205, 205, 255, 232, 232, 232, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
   function clothShade(sh) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
@@ -5216,6 +5229,8 @@ const BOWLER = (() => {
   // 2026-12-03 대표님 「머리 스타일 맞드라이브처럼」: 볼링장 조명(따뜻한 스포트·반구광)이 캐릭터에 그대로 먹어 머리가 갈색으로 번져 보였어요
   //   → 캐릭터 재질만 맞드라이브 선수 화면처럼 흰 주광 한 개 + 3단 툰(.8 · .91 · 1)으로 칠해요. 옷 2단 명암·머리 그늘(INKSH)도 같은 빛 방향(카메라 기준 왼쪽 위 앞)
   const MD_KEY = 'normalize(vec3(-.35, .55, .75))';
+  // 신발(2026-12-10 상점 신발): 이 모델은 신발이 반바지와 같은 보라 칸이라 반바지 색으로 칠해졌어요 → 신발선 아래는 언제나 신발 칸(흰 칸 분기)으로 보내 신발 색 · 밑창 · 포인트 띠를 받게
+  const shoeFix = sh => { sh.fragmentShader = sh.fragmentShader.replace('if (s > .3 && h > .62 && h < .92)', 'if (uShoeY > -1e8 && vY < uShoeY) { s = 0.; lum = uWhtL; }\n    if (s > .3 && h > .62 && h < .92)'); };
   const mdLit = f => sh => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float kd = dot(normalize(normal), ${MD_KEY}); outgoingLight = diffuseColor.rgb * (kd < -.05 ? .8 : (kd < .35 ? .91 : 1.)); }\n#include <opaque_fragment>`);
     if (f) f(sh);
@@ -5267,7 +5282,7 @@ const BOWLER = (() => {
     for (let i = 0; i < n; i++) { let bw = -1, bb = 0, hw = 0; for (let c = 0; c < 4; c++) { const w = ga.skinWeight.getComponent(i, c), jj = ga.skinIndex.getComponent(i, c); if (w > bw) { bw = w; bb = jj; } if (jj === hi) hw += w; } part[i] = cls[bb] || 0; if (hw > .5) hv.push(i); }
     o.geometry.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
     try { const im = o.material.map && o.material.map.image; if (im) { const h = PM.hemSplit(THREE, o.geometry, o.bindMatrix, im); if (h != null) { RU.uHem.value = h; innerShade(o, h); } } } catch (e) { }
-    try { const sl = PM.shoeLine(THREE, o.geometry, o.bindMatrix); RU.uShoeY.value = sl == null ? -1e9 : sl; } catch (e) { RU.uShoeY.value = -1e9; }
+    try { const sl = PM.shoeLine(THREE, o.geometry, o.bindMatrix); RU.uShoeY.value = sl == null ? -1e9 : sl; if (sl != null && PM.shoeLine.f0 < sl) RU.uShoeB.value = PM.shoeLine.f0; /* 신발 바닥 높이(밑창·띠 위치) — 안 넣으면 0이라 신발 전체가 밑창 색이었음 */ } catch (e) { RU.uShoeY.value = -1e9; }
     if (hi < 0 || hv.length < 20) return null;
     const HS_ = PM.headFit(THREE, hv.map(i => new V3().fromBufferAttribute(ga.position, i).applyMatrix4(o.bindMatrix))); if (!HS_) return null;
     const { c, r } = HS_, ci = c.clone().applyMatrix4(o.bindMatrixInverse), p = new V3();
@@ -5291,12 +5306,12 @@ const BOWLER = (() => {
       if (!o.isSkinnedMesh) return;
       const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace;
       o.material = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
-      o.material.onBeforeCompile = mdLit(sh => { clothShade(sh); recolor(sh); inShade(sh); }); o.material.customProgramCacheKey = () => 'bwBody';
+      o.material.onBeforeCompile = mdLit(sh => { clothShade(sh); recolor(sh); shoeFix(sh); inShade(sh); }); o.material.customProgramCacheKey = () => 'bwBody';
       try { HM = mdBody(o, PM, RU); if (map && map.image) BASEC = PM.texStats(map.image); } catch (e) { HM = null; console.warn('bowler look', String(e && e.stack || e)); }
     });
     if (BASEC) {
       RU.uShirt.value.set(KIT.shirt); RU.uSleeve.value.set(KIT.sleeve); RU.uTrim.value.set(KIT.trim); RU.uShorts.value.set(KIT.shorts);
-      RU.uShoe.value.set(KIT.shoe); RU.uSkin.value.set(KIT.skin);
+      RU.uShoe.value.set(KIT.shoe); RU.uShoeA.value.set(KIT.shoeA); RU.uShoeS.value.set(KIT.shoeS); RU.uShoeX.value = KIT.shoeX; RU.uSkin.value.set(KIT.skin);
       RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
     }
     bodyLook = { PM, RU }; if (BASEC) lookRU = RU;   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
@@ -5645,8 +5660,9 @@ const BOWLER = (() => {
     // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
     preview,   // 꾸미기 창: preview(canvas)로 켜고 preview(null)로 꺼요
     setLook(k = {}) {
-      for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId']) if (k[n]) KIT[n] = k[n];
-      if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); }
+      for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId', 'shoe', 'shoeA', 'shoeS']) if (k[n]) KIT[n] = k[n];
+      if (k.shoeX != null) KIT.shoeX = k.shoeX;   // 신발(2026-12-10 상점 신발): 본색 · 포인트 띠(shoeA, shoeX 1이면 보임) · 밑창(shoeS)
+      if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); lookRU.uShoe.value.set(KIT.shoe); lookRU.uShoeA.value.set(KIT.shoeA); lookRU.uShoeS.value.set(KIT.shoeS); lookRU.uShoeX.value = KIT.shoeX; }
       if (lookHair) lookHair(KIT.hairId);
     },
     init() {
@@ -8175,13 +8191,13 @@ document.querySelector('#menu').addEventListener('click', e => {
   else if (m === 'rank') startRanked();
   else if (m === 'normal' || m === 'oquick') { const k = m === 'oquick' ? 'quick' : m; onlineView({ st: 'connecting', kind: k }); netQueue(k); }
   else if (m === 'friend') onlineView({ st: 'friendMenu', kind: 'friend' });
-  else if (m === 'shop') openShop();
+  else if (m === 'shop') { shopFilter = 'home'; openShop(); }
   else if (m === 'info') openInfo();
   else if (m === 'closet') openCloset();
   else if (m === 'rankboard') openRank();
   else if (m === 'pass') openPass();
   else if (m === 'chat') openChat();
-  else if (m === 'pkg') { shopFilter = 'event'; openShop(); }   // 패키지 = 상점 이벤트 탭(3볼백·이모티콘 팩 묶음)
+  else if (m === 'pkg') { shopFilter = 'home'; openShop(); }   // 패키지 = 상점 이벤트 탭(3볼백·이모티콘 팩 묶음)
   else if (m === 'crazy') openSetup('crazy');
   else if (m === 'rec' || m === 'grow' || m === 'bag' || m === 'profile') { infoTab = m === 'profile' ? 'pf' : m; openInfo(); }
 });
@@ -8621,7 +8637,8 @@ function renderInfo() {
 $('#ifClose').addEventListener('click', () => { audio.tick(); openMenu(); });
 
 /* ================= 상점 ================= */
-let shopFilter = 'event', compare = [];
+let shopFilter = 'home', shopBallT = 'plastic', compare = [];
+const SHOP_BT = ['plastic', 'urethane', 'hybrid', 'solid', 'pearl'];
 const specBars = B => {
   const m = (k, v, lo, hi) => `<div class="mtr"><span>${k}</span><i style="--p:${clamp((v - lo) / (hi - lo), 0.06, 1) * 100}%"></i></div>`;
   return `<div class="spec2">${m('마찰', B.muDry, 0.04, 0.3)}${m('오일 버팀', 0.055 - B.muOil, 0, 0.047)}${m('꺾임', B.diff, 0, 0.06)}${m('반응 속도', 2.7 - B.rg, 0, 0.26)}</div>`;
@@ -8649,12 +8666,36 @@ if (!meta.look || !UNI[meta.look.kit]) meta.look = { kit: 'black', hair: (meta.l
 if (!HAIRS.some(h => h[0] === meta.look.hair)) meta.look.hair = 'std';
 if (!Array.isArray(meta.cos)) meta.cos = [];
 for (const k of ['uni:black', 'hair:std']) if (!meta.cos.includes(k)) meta.cos.push(k);
-function wearLook() { try { const U = UNI[meta.look.kit]; BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + meta.look.hair }); } catch (e) { console.warn('look', e); } }
+/* 신발(2026-12-10 대표님 「상점에 공/신발/유니폼/헤어스타일 카테고리 박스」): 캐릭터 신발 셰이더의 본색 · 포인트 띠(acc, band 1이면 보임) · 밑창(sole)을 바꿔요 */
+const SHOES = {
+  basic: { name: '기본 블랙', shoe: '#2c2f3d', acc: '#2c2f3d', sole: '#ece8f0', band: 0 },   // 예전 신발(반바지 색으로 칠해진 짙은 남색)과 비슷하게
+  white: { name: '화이트', shoe: '#f2f2f4', acc: '#f2f2f4', sole: '#ffffff', band: 0 },
+  black: { name: '올블랙', shoe: '#1e1d24', acc: '#4a4956', sole: '#2a2930', band: 0 },
+  red: { name: '레드', shoe: '#e8383d', acc: '#ffffff', sole: '#ffffff', band: 1 },
+  navy: { name: '네이비', shoe: '#1c2b55', acc: '#ffd23a', sole: '#f2f2f4', band: 1 },
+  sky: { name: '스카이', shoe: '#6fc0ff', acc: '#ffffff', sole: '#ffffff', band: 1 },
+  mint: { name: '민트', shoe: '#4fd8b8', acc: '#1b1026', sole: '#ffffff', band: 1 },
+  yellow: { name: '옐로', shoe: '#ffd23a', acc: '#1b1026', sole: '#1b1026', band: 1 },
+  pink: { name: '핑크', shoe: '#ff6fb0', acc: '#ffffff', sole: '#fff0f6', band: 1 },
+  purple: { name: '퍼플', shoe: '#7b4bd8', acc: '#27e1ff', sole: '#ffffff', band: 1 },
+  retro: { name: '레트로 볼링화', shoe: '#c0392b', acc: '#f4ead5', sole: '#5a3a20', band: 1 },
+};
+const shoeArt = k => { const S = SHOES[k] || SHOES.basic, ink = '#1b1026';
+  return `<svg viewBox="0 0 64 64" class="shoesvg" aria-hidden="true"><path d="M9 43 L11 21 Q13 16 19 18 L27 23 Q31 26 35 30 L50 33 Q58 35 58 41 L58 45 L9 45 Z" fill="${S.shoe}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
+    + (S.band ? `<path d="M13 37 Q30 31 49 38" fill="none" stroke="${S.acc}" stroke-width="4.5" stroke-linecap="round"/>` : '')
+    + `<path d="M23 25 l5 -3 M28 29 l5 -3" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><rect x="6" y="44" width="55" height="9" rx="4" fill="${S.sole}" stroke="${ink}" stroke-width="3"/></svg>`; };
+if (!SHOES[meta.look.shoe]) meta.look.shoe = 'basic';
+if (!meta.cos.includes('shoe:basic')) meta.cos.push('shoe:basic');
+const lookOf = t => { const U = UNI[t.kit], S = SHOES[t.shoe] || SHOES.basic; return { shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + t.hair, shoe: S.shoe, shoeA: S.acc, shoeS: S.sole, shoeX: S.band }; };
+const COS_F = { uni: 'kit', hair: 'hair', shoe: 'shoe' };   // 꾸미기 키 종류 → meta.look 칸
+const cosName = (kind, id) => kind === 'uni' ? UNI[id].name + ' 유니폼' : kind === 'shoe' ? SHOES[id].name + ' 신발' : HAIRS.find(h => h[0] === id)[1];
+function wearLook() { try { BOWLER.setLook(lookOf(meta.look)); } catch (e) { console.warn('look', e); } }
 const uniArt = k => `<img src="assets/ui/uni/${k}.webp" alt="" loading="lazy" draggable="false">`;   // 실제 볼러가 입은 모습(tools/s_costhumb.js, 흰 배경)
 function cosHtml() {
-  const tile = (key, art, name) => { const own = meta.cos.includes(key), on = key === 'uni:' + meta.look.kit || key === 'hair:' + meta.look.hair;
+  const tile = (key, art, name) => { const own = meta.cos.includes(key), [kd, kid] = key.split(':'), on = meta.look[COS_F[kd]] === kid;
     return `<div class="costile ${on ? 'on' : ''}"><span class="cos-art">${art}</span><b>${name}</b>${on ? '<span class="pbadge own">착용 중</span>' : `<button class="pbuy" data-cos="${key}">${own ? '착용' : COS_PRICE ? COIN + COS_PRICE : '무료'}</button>`}</div>`; };
   if (shopFilter === 'uni') return `<div class="cosgrid">${Object.keys(UNI).filter(k => !UNI[k].cup).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')}</div>`;
+  if (shopFilter === 'shoe') return `<div class="cosgrid">${Object.keys(SHOES).map(k => tile('shoe:' + k, shoeArt(k), SHOES[k].name)).join('')}</div>`;
   if (shopFilter === 'hair') return `<div class="cosgrid">${HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('')}</div>`;
   return '';
 }
@@ -8662,28 +8703,35 @@ $('#shop').addEventListener('click', e => {
   const c = e.target.closest('[data-cos]'); if (!c) return;
   const key = c.dataset.cos, [kind, id] = key.split(':');
   if (!meta.cos.includes(key)) meta.cos.push(key);
-  if (kind === 'uni') meta.look.kit = id; else meta.look.hair = id;
+  meta.look[COS_F[kind]] = id;
   saveMeta(); wearLook(); audio.pick(); renderShop();
-  toast(`착용했어요 · ${kind === 'uni' ? UNI[id].name + ' 유니폼' : HAIRS.find(h => h[0] === id)[1]}`);
+  toast(`착용했어요 · ${cosName(kind, id)}`);
 });
 function openShop() { renderShop(); showOnly('#shop'); $('#shop').scrollTop = 0; }
 function renderShop() {
   $('#shCoins').innerHTML = coinTxt(meta.coins);
   $('#shTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === shopFilter)));
+  const bt = SHOP_BT.includes(shopFilter); if (bt) shopBallT = shopFilter;
+  $('#shTabs').style.display = bt ? '' : 'none';
+  $('#shTitle').textContent = bt ? 'BALL SHOP' : { shoe: 'SHOES', uni: 'UNIFORM', hair: 'HAIR' }[shopFilter] || 'SHOP';
+  const nb = Object.keys(BALLS).filter(b => !BALLS[b].pass && !BALLS[b].cup), nc = k => meta.cos.filter(c => c.startsWith(k + ':')).length;
+  const cats = [['ball', ballIcon('asymPearl'), '공', nb.length, nb.filter(ownsBall).length], ['shoe', shoeArt('red'), '신발', Object.keys(SHOES).length, nc('shoe')],
+    ['uni', '<img src="assets/ui/shirt.webp" alt="" draggable="false">', '유니폼', Object.keys(UNI).filter(k => !UNI[k].cup).length, nc('uni')], ['hair', '<img src="assets/ui/hair.webp" alt="" draggable="false">', '헤어스타일', HAIRS.length, nc('hair')]];
+  const homeHtml = `<div class="shcats">${cats.map(([k, a, n, t, o]) => `<button class="shcat c-${k}" data-cat="${k}"><span class="sca">${a}</span><b>${n}</b><small>${t}종 · 보유 ${o}</small></button>`).join('')}</div><div class="shsec">이벤트 · 패키지</div>`;
   const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter && !BALLS[b].pass && !BALLS[b].cup);
   const bagCard = `<div class="shopcard bagcard ${meta.bag3 ? 'isown' : ''}"><div class="sc-head"><span class="orb2"><svg viewBox="0 0 64 64" class="bagsvg" aria-hidden="true"><path d="M22 20c0-7 4-11 10-11s10 4 10 11" fill="none" stroke="#1b1026" stroke-width="5" stroke-linecap="round"/><path d="M22 20c0-7 4-11 10-11s10 4 10 11" fill="none" stroke="#8a6ad8" stroke-width="2" stroke-linecap="round"/><rect x="8" y="20" width="48" height="36" rx="12" fill="#a04bff" stroke="#1b1026" stroke-width="3.2"/><path d="M8 34h48" stroke="#1b1026" stroke-width="2.4"/><path d="M14 27h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="21" cy="45" r="6" fill="#1b1026"/><circle cx="32" cy="45" r="6" fill="#1b1026"/><circle cx="43" cy="45" r="6" fill="#ffd84a" stroke="#1b1026" stroke-width="2"/><text x="43" y="48.5" text-anchor="middle" font-size="9" font-weight="900" fill="#1b1026" font-family="system-ui,sans-serif">+</text></svg></span><div class="sc-t"><span class="chiprow"><span class="tchip">가방</span>${meta.bag3 ? '' : '<span class="salechip">50% 할인</span>'}</span><b>3볼백</b><small class="ttl">「가방 업그레이드」</small></div>${meta.bag3 ? '<span class="pbadge own">보유</span>' : `<div class="saleprice"><s>${BAG_LIST.toLocaleString()}</s><button class="pbuy ${meta.coins < BAG_PRICE ? 'poor' : ''}" data-bag="1">${COIN}${BAG_PRICE.toLocaleString()}</button></div>`}</div><p class="good">경기에 공을 3개까지 들고 갈 수 있어요. 스트라이크용·스페어용·변한 레인용을 함께 챙겨요</p><p class="bagnow">지금: ${meta.bag3 ? '3볼백' : '2볼백 (공 2개)'}</p></div>`;
   const emoCards = Object.keys(EMO_PACKS).filter(p => !EMO_PACKS[p].pass).map(p => {
     const P = EMO_PACKS[p], own = meta.owned.includes(p);
     return `<div class="shopcard emocard ${own ? 'isown' : ''}"><div class="sc-head"><span class="orb2 emoorb">${EMO[P.keys[2]].svg}</span><div class="sc-t"><span class="chiprow"><span class="tchip">이모티콘</span>${own || !P.list ? '' : `<span class="salechip">${Math.round((1 - P.price / P.list) * 100)}% 할인</span>`}</span><b>${P.name}</b><small class="ttl">「${P.title}」</small></div>${own ? '<span class="pbadge own">보유</span>' : `<div class="saleprice">${P.list ? `<s>${P.list.toLocaleString()}</s>` : ''}<button class="pbuy ${meta.coins < P.price ? 'poor' : ''}" data-emopack="${p}">${COIN}${P.price.toLocaleString()}</button></div>`}</div><div class="emogrid">${P.keys.map(k => `<figure>${EMO[k].svg}<figcaption>${EMO[k].name}</figcaption></figure>`).join('')}</div><p class="bagnow">${own ? '온라인 경기·채팅의 이모티콘 창에서 바로 쓸 수 있어요' : '사면 온라인 경기·채팅에서 쓸 수 있어요'}</p></div>`;
   }).join('');
-  $('#shList').innerHTML = (shopFilter === 'event' ? bagCard + emoCards : '') + cosHtml() + list.map(b => {
+  $('#shList').innerHTML = (shopFilter === 'home' ? homeHtml + bagCard + emoCards : '') + cosHtml() + list.map(b => {
     const B = BALLS[b], own = ownsBall(b), base = B.price === 0, cmp = compare.includes(b), inBag = meta.bag.includes(b);
     const price = own ? `<span class="pbadge own">${inBag ? '가방 속' : '보유'}</span>` : base ? `<span class="pbadge lock">${LOCK}${unlockStageOf('balls', b)}</span>` : `<button class="pbuy ${meta.coins < B.price ? 'poor' : ''}" data-buy="${b}">${COIN}${B.price.toLocaleString()}</button>`;
     return `<div class="shopcard t-${B.type} ${cmp ? 'cmp' : ''} ${own ? 'isown' : ''}"><div class="sc-head" data-info="${b}"><span class="orb2">${ballIcon(b)}</span><div class="sc-t"><span class="tchip">${B.cover}</span><b>${B.name}</b>${B.title ? `<small class="ttl">「${B.title}」</small>` : ''}</div>${price}</div>${specBars(B)}${traitHtml(B)}<p class="good">${B.good}</p><p class="weak2">${B.weak}</p><div class="sc-foot"><button class="cmpbtn" data-cmp="${b}" aria-pressed="${cmp}">${cmp ? '✓ 비교 중' : '+ 비교'}</button><button class="trybtn" data-try="${b}">▶ 체험</button><em>RG ${B.rg.toFixed(2)} · 디퍼렌셜 ${B.diff.toFixed(3)}</em></div></div>`;
   }).join('');
   const cb = $('#shCompare');
-  cb.hidden = compare.length < 2;
-  $('#shCmpBar').hidden = compare.length === 0;
+  cb.hidden = !bt || compare.length < 2;
+  $('#shCmpBar').hidden = !bt || compare.length === 0;
   $('#shCmpBar').innerHTML = `<span>비교 ${compare.length}/3</span><button class="hbtn" id="shCmpGo" ${compare.length < 2 ? 'disabled' : ''}>포켓 라인으로 비교</button><button class="hbtn" id="shCmpClear">비우기</button>`;
 }
 $('#shTabs').addEventListener('click', e => { const f = e.target.dataset && e.target.dataset.f; if (!f) return; shopFilter = f; audio.tick(); renderShop(); });
@@ -8968,7 +9016,8 @@ async function startRanked() {
   if (!ok) { onlineView({ st: 'error', kind: 'rank', msg: '랭크 서버에 연결하지 못했어요.\n' + (NET.stats.rank || ''), retry: false }); return; }
   netQueue('rank');
 }
-$('#shBack').addEventListener('click', () => { audio.tick(); openMenu(); });
+$('#shBack').addEventListener('click', () => { audio.tick(); if (shopFilter !== 'home') { shopFilter = 'home'; renderShop(); $('#shop').scrollTop = 0; return; } openMenu(); });   // 카테고리 안 → 상점 첫 화면(50)
+$('#shList').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; audio.tick(); shopFilter = c.dataset.cat === 'ball' ? shopBallT : c.dataset.cat; renderShop(); $('#shop').scrollTop = 0; });
 /* 36 등급 상승 연출: 옛 등급 배지가 떨리다 터지고 → 번쩍 → 새 배지가 돌며 튀어나와요(빛줄기·고리·꽃가루) */
 function gradeUpShow() {
   const G = meta.gradeUp; if (!G || $('#menu').hidden || !$('#gradeUp').hidden) return;
@@ -8992,27 +9041,29 @@ function gradeUpShow() {
 function gradeUpClose() { const el = $('#gradeUp'); if (el.hidden) return; audio.tick(); el.hidden = true; el.innerHTML = ''; el.classList.remove('go'); renderHome(); }
 $('#gradeUp').addEventListener('click', e => { if (e.target.closest('#guOk')) gradeUpClose(); });
 
-/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장 */
+/* 35 꾸미기 창: 칸을 누르면 바로 입어 보고(CL.try), 「착용하기」로 저장. 탭 = 유니폼 · 헤어 · 신발(50) */
 const CL = { tab: 'uni', try: null };
-function closetWear() { const t = CL.try, U = UNI[t.kit]; try { BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + t.hair }); } catch (e) { console.warn('look', e); } }
+function closetWear() { try { BOWLER.setLook(lookOf(CL.try)); } catch (e) { console.warn('look', e); } }
+const clKeys = t => ['uni:' + t.kit, 'hair:' + t.hair, 'shoe:' + t.shoe];
 function renderCloset() {
   const t = CL.try, own = k => meta.cos.includes(k);
   $('#clCoins').innerHTML = coinTxt(meta.coins);
   document.querySelectorAll('#clTabs [data-cl]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cl === CL.tab)));
-  const tile = (key, art, name) => { const [kind, id] = key.split(':'), sel = (kind === 'uni' ? t.kit : t.hair) === id, worn = (kind === 'uni' ? meta.look.kit : meta.look.hair) === id;
+  const tile = (key, art, name) => { const [kind, id] = key.split(':'), f = COS_F[kind], sel = t[f] === id, worn = meta.look[f] === id;
     return `<button class="cl-it${sel ? ' sel' : ''}" data-clk="${key}" aria-pressed="${sel}"><span class="cl-art">${art}</span><b>${name}</b>${worn ? '<i class="cl-tag on">착용 중</i>' : own(key) ? '<i class="cl-tag">보유</i>' : `<i class="cl-tag free">${COS_PRICE ? coinTxt(COS_PRICE) : '무료'}</i>`}</button>`; };
   $('#clGrid').innerHTML = CL.tab === 'uni' ? Object.keys(UNI).filter(k => !UNI[k].cup || own('uni:' + k)).map(k => tile('uni:' + k, uniArt(k), UNI[k].name)).join('')
+    : CL.tab === 'shoe' ? Object.keys(SHOES).map(k => tile('shoe:' + k, shoeArt(k), SHOES[k].name)).join('')
     : HAIRS.map(([k, n]) => tile('hair:' + k, `<img src="assets/ui/hair/${k}.webp" alt="" loading="lazy" draggable="false">`, n)).join('');
-  const U = UNI[t.kit], hn = (HAIRS.find(h => h[0] === t.hair) || HAIRS[0])[1];
-  $('#clNow').innerHTML = `<span><i style="--k:${U.shirt};--t:${U.trim}"></i>${U.name} 유니폼</span><span><img src="assets/ui/hair.webp" alt="" draggable="false">${hn}</span>`;
-  const changed = t.kit !== meta.look.kit || t.hair !== meta.look.hair, need = ['uni:' + t.kit, 'hair:' + t.hair].filter(k => !own(k));
+  const U = UNI[t.kit], hn = (HAIRS.find(h => h[0] === t.hair) || HAIRS[0])[1], S = SHOES[t.shoe] || SHOES.basic;
+  $('#clNow').innerHTML = `<span><i style="--k:${U.shirt};--t:${U.trim}"></i>${U.name} 유니폼</span><span><img src="assets/ui/hair.webp" alt="" draggable="false">${hn}</span><span><i style="--k:${S.shoe};--t:${S.band ? S.acc : S.sole}"></i>${S.name} 신발</span>`;
+  const changed = clKeys(t).join() !== clKeys(meta.look).join(), need = clKeys(t).filter(k => !own(k));
   const w = $('#clWear'); w.disabled = !changed;
   w.innerHTML = !changed ? '착용 중' : need.length ? (COS_PRICE ? `받고 착용 · ${coinTxt(COS_PRICE * need.length)}` : '무료로 받고 착용') : '착용하기';
   $('#clReset').disabled = !changed;
   const ui = $('#clTabs [data-cl="uni"] i'); if (ui) ui.textContent = Object.keys(UNI).filter(k => !UNI[k].cup || own('uni:' + k)).length;
 }
 function openCloset() {
-  CL.try = { kit: meta.look.kit, hair: meta.look.hair };
+  CL.try = { kit: meta.look.kit, hair: meta.look.hair, shoe: meta.look.shoe };
   renderCloset(); showOnly('#closet'); $('#clGrid').scrollTop = 0;
   try { BOWLER.preview($('#clCv')); } catch (e) { console.warn('preview', e); }
 }
@@ -9021,18 +9072,18 @@ $('#closet').addEventListener('click', e => {
   const tb = e.target.closest('[data-cl]');
   if (tb) { audio.tick(); CL.tab = tb.dataset.cl; renderCloset(); $('#clGrid').scrollTop = 0; return; }
   const it = e.target.closest('[data-clk]');
-  if (it && CL.try) { audio.pick(); const [kind, id] = it.dataset.clk.split(':'); if (kind === 'uni') CL.try.kit = id; else CL.try.hair = id; closetWear(); renderCloset(); }
+  if (it && CL.try) { audio.pick(); const [kind, id] = it.dataset.clk.split(':'); CL.try[COS_F[kind]] = id; closetWear(); renderCloset(); }
 });
 $('#clWear').addEventListener('click', () => {
   const t = CL.try; if (!t) return;
-  const need = ['uni:' + t.kit, 'hair:' + t.hair].filter(k => !meta.cos.includes(k)), cost = COS_PRICE * need.length;
+  const need = clKeys(t).filter(k => !meta.cos.includes(k)), cost = COS_PRICE * need.length;
   if (cost > meta.coins) { toast('코인이 부족해요'); return; }
   if (cost) meta.coins -= cost;
   for (const k of need) meta.cos.push(k);
-  meta.look.kit = t.kit; meta.look.hair = t.hair; saveMeta(); wearLook(); audio.pick(); renderCloset();
-  toast(`착용했어요 · ${UNI[t.kit].name} 유니폼 · ${HAIRS.find(h => h[0] === t.hair)[1]}`);
+  meta.look.kit = t.kit; meta.look.hair = t.hair; meta.look.shoe = t.shoe; saveMeta(); wearLook(); audio.pick(); renderCloset();
+  toast(`착용했어요 · ${UNI[t.kit].name} 유니폼 · ${HAIRS.find(h => h[0] === t.hair)[1]} · ${SHOES[t.shoe].name} 신발`);
 });
-$('#clReset').addEventListener('click', () => { if (!CL.try) return; audio.tick(); CL.try = { kit: meta.look.kit, hair: meta.look.hair }; closetWear(); renderCloset(); });
+$('#clReset').addEventListener('click', () => { if (!CL.try) return; audio.tick(); CL.try = { kit: meta.look.kit, hair: meta.look.hair, shoe: meta.look.shoe }; closetWear(); renderCloset(); });
 $('#clBack').addEventListener('click', () => { audio.tick(); closeCloset(); });
 document.addEventListener('click', e => { const g = e.target.closest('[data-set]'); if (!g) return; audio.tick(); syncSettingsUI(); $('#settings').hidden = false; });
 $('#ifBack').addEventListener('click', () => { audio.tick(); openMenu(); });
@@ -9053,7 +9104,7 @@ $('#homeStage').addEventListener('click', e => { if (e.target.closest('#avatarOp
 
 /* 상점: 옆으로 밀어서 탭 넘기기 */
 (() => {
-  const TABS = ['event', 'uni', 'hair', 'plastic', 'urethane', 'hybrid', 'solid', 'pearl'];
+  const TABS = SHOP_BT;   // 밀어서 넘기기는 공 종류 탭끼리만(50)
   let sx = 0, sy = 0, st = 0, on = false;
   const el = $('#shop');
   el.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest('#shTabs,#shCompare,.cmpbar')) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true });
@@ -9061,7 +9112,8 @@ $('#homeStage').addEventListener('click', e => { if (e.target.closest('#avatarOp
     if (!on) return; on = false;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700) return;
-    const i = TABS.indexOf(shopFilter), j = clamp(i + (dx < 0 ? 1 : -1), 0, TABS.length - 1);
+    const i = TABS.indexOf(shopFilter); if (i < 0) return;
+    const j = clamp(i + (dx < 0 ? 1 : -1), 0, TABS.length - 1);
     if (j === i) return;
     shopFilter = TABS[j]; audio.tick(); renderShop();
     const list = $('#shList'); list.classList.remove('swl', 'swr'); void list.offsetWidth; list.classList.add(dx < 0 ? 'swl' : 'swr');

@@ -1669,5 +1669,54 @@ for a, b in [
 rep("'#c9f0ff', 300,", "'#7fe3ff', 300,")
 rep("'#c7d0dc', 450,", "'#a3a9b3', 450,")
 
+# 50) 상점 카테고리 상자 · 신발(2026-12-10 대표님 「상점에 공/신발/유니폼/헤어스타일로 카테고리 박스를 나누어줘. 박스를 2x2로 배치」)
+#   상점 첫 화면(shopFilter 'home') = 2×2 상자 + 아래 이벤트·패키지(3볼백·이모티콘). 공 상자 → 종류 탭(하드~펄)만 있는 예전 목록, ←는 첫 화면으로
+#   신발은 새로 만듦(tools/p50/shoes.js SHOES 11종, 캐릭터 신발 셰이더의 본색·포인트 띠·밑창 색 — bowler.js setLook shoe·shoeA·shoeS·shoeX). 꾸미기 창에도 신발 탭(p50/closet.js)
+_P50 = lambda n: open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'p50', n), encoding='utf-8').read().rstrip('\n')
+repx('<div class="seg tabs" id="shTabs">', '<button data-f="pearl">펄</button></div>',
+     '<div class="seg tabs" id="shTabs"><button data-f="plastic">하드</button><button data-f="urethane">우레탄</button><button data-f="hybrid">하이브리드</button><button data-f="solid">솔리드</button><button data-f="pearl">펄</button></div>')
+rep('<h2>BALL SHOP</h2>', '<h2 id="shTitle">SHOP</h2>')
+rep("let shopFilter = 'event', compare = [];", "let shopFilter = 'home', shopBallT = 'plastic', compare = [];\nconst SHOP_BT = ['plastic', 'urethane', 'hybrid', 'solid', 'pearl'];")
+rep("shopFilter = 'event'; openShop(); }", "shopFilter = 'home'; openShop(); }")
+rep("  else if (m === 'shop') openShop();", "  else if (m === 'shop') { shopFilter = 'home'; openShop(); }")
+rep("function wearLook() { try { const U = UNI[meta.look.kit]; BOWLER.setLook({ shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + meta.look.hair }); } catch (e) { console.warn('look', e); } }", _P50('shoes.js'))
+rep("const own = meta.cos.includes(key), on = key === 'uni:' + meta.look.kit || key === 'hair:' + meta.look.hair;", "const own = meta.cos.includes(key), [kd, kid] = key.split(':'), on = meta.look[COS_F[kd]] === kid;")
+rep("  if (shopFilter === 'hair') return", "  if (shopFilter === 'shoe') return `<div class=\"cosgrid\">${Object.keys(SHOES).map(k => tile('shoe:' + k, shoeArt(k), SHOES[k].name)).join('')}</div>`;\n  if (shopFilter === 'hair') return")
+rep("  if (kind === 'uni') meta.look.kit = id; else meta.look.hair = id;", "  meta.look[COS_F[kind]] = id;")
+rep("  toast(`착용했어요 · ${kind === 'uni' ? UNI[id].name + ' 유니폼' : HAIRS.find(h => h[0] === id)[1]}`);", "  toast(`착용했어요 · ${cosName(kind, id)}`);")
+rep("  $('#shTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === shopFilter)));\n",
+    "  $('#shTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === shopFilter)));\n"
+    "  const bt = SHOP_BT.includes(shopFilter); if (bt) shopBallT = shopFilter;\n"
+    "  $('#shTabs').style.display = bt ? '' : 'none';\n"
+    "  $('#shTitle').textContent = bt ? 'BALL SHOP' : { shoe: 'SHOES', uni: 'UNIFORM', hair: 'HAIR' }[shopFilter] || 'SHOP';\n"
+    "  const nb = Object.keys(BALLS).filter(b => !BALLS[b].pass && !BALLS[b].cup), nc = k => meta.cos.filter(c => c.startsWith(k + ':')).length;\n"
+    "  const cats = [['ball', ballIcon('asymPearl'), '공', nb.length, nb.filter(ownsBall).length], ['shoe', shoeArt('red'), '신발', Object.keys(SHOES).length, nc('shoe')],\n"
+    "    ['uni', '<img src=\"assets/ui/shirt.webp\" alt=\"\" draggable=\"false\">', '유니폼', Object.keys(UNI).filter(k => !UNI[k].cup).length, nc('uni')], ['hair', '<img src=\"assets/ui/hair.webp\" alt=\"\" draggable=\"false\">', '헤어스타일', HAIRS.length, nc('hair')]];\n"
+    "  const homeHtml = `<div class=\"shcats\">${cats.map(([k, a, n, t, o]) => `<button class=\"shcat c-${k}\" data-cat=\"${k}\"><span class=\"sca\">${a}</span><b>${n}</b><small>${t}종 · 보유 ${o}</small></button>`).join('')}</div><div class=\"shsec\">이벤트 · 패키지</div>`;\n")
+rep("$('#shList').innerHTML = (shopFilter === 'event' ? bagCard + emoCards : '')", "$('#shList').innerHTML = (shopFilter === 'home' ? homeHtml + bagCard + emoCards : '')")
+rep("  cb.hidden = compare.length < 2;\n  $('#shCmpBar').hidden = compare.length === 0;", "  cb.hidden = !bt || compare.length < 2;\n  $('#shCmpBar').hidden = !bt || compare.length === 0;")
+rep("$('#shBack').addEventListener('click', () => { audio.tick(); openMenu(); });",
+    "$('#shBack').addEventListener('click', () => { audio.tick(); if (shopFilter !== 'home') { shopFilter = 'home'; renderShop(); $('#shop').scrollTop = 0; return; } openMenu(); });   // 카테고리 안 → 상점 첫 화면(50)\n"
+    "$('#shList').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; audio.tick(); shopFilter = c.dataset.cat === 'ball' ? shopBallT : c.dataset.cat; renderShop(); $('#shop').scrollTop = 0; });")
+rep("  const TABS = ['event', 'uni', 'hair', 'plastic', 'urethane', 'hybrid', 'solid', 'pearl'];", "  const TABS = SHOP_BT;   // 밀어서 넘기기는 공 종류 탭끼리만(50)")
+rep("    const i = TABS.indexOf(shopFilter), j = clamp(i + (dx < 0 ? 1 : -1), 0, TABS.length - 1);", "    const i = TABS.indexOf(shopFilter); if (i < 0) return;\n    const j = clamp(i + (dx < 0 ? 1 : -1), 0, TABS.length - 1);")
+rep('헤어<i>26</i></button></div>', '헤어<i>26</i></button><button data-cl="shoe" role="tab"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M9 43 L11 21 Q13 16 19 18 L27 23 Q31 26 35 30 L50 33 Q58 35 58 41 L58 45 L9 45 Z" fill="#ff6a5a" stroke="#1b1026" stroke-width="4" stroke-linejoin="round"/><rect x="6" y="44" width="55" height="9" rx="4" fill="#fff" stroke="#1b1026" stroke-width="4"/></svg>신발<i>11</i></button></div>')
+rep('.cl-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;', '.cl-tabs{flex:none;display:grid;grid-template-columns:repeat(3,1fr);')
+repx("/* 35 꾸미기 창: 칸을 누르면", "CL.try = { kit: meta.look.kit, hair: meta.look.hair }; closetWear(); renderCloset(); });", _P50('closet.js'))
+rep('</style>', """/* 50 상점 카테고리 상자 2×2 · 신발 그림 */
+#shList{grid-template-columns:minmax(0,1fr)}   /* 이벤트 카드 글자 폭이 칸을 382px로 늘려 390px 화면에서 오른쪽이 잘렸음 */
+.shcats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12px*var(--u))}
+.shcat{all:unset;cursor:pointer;box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:calc(5px*var(--u));aspect-ratio:1/.9;padding:calc(10px*var(--u));border-radius:calc(18px*var(--u));border:calc(3px*var(--u)) solid var(--ink2);box-shadow:0 calc(5px*var(--u)) 0 var(--ink2);background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 45%,#fff),var(--cc));color:var(--ink2);-webkit-tap-highlight-color:transparent}
+.shcat:active{transform:translateY(calc(3px*var(--u)));box-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.shcat.c-ball{--cc:#3fb4ff}.shcat.c-shoe{--cc:#ff7a5a}.shcat.c-uni{--cc:#ffd84a}.shcat.c-hair{--cc:#b98bff}
+.shcat .sca{display:grid;place-items:center;width:calc(78px*var(--u));height:calc(78px*var(--u));border-radius:50%;background:rgba(255,255,255,.6);border:calc(2.5px*var(--u)) solid var(--ink2)}
+.shcat .sca img,.shcat .sca svg{width:80%;height:80%;min-width:0;object-fit:contain}
+.shcat b{font-size:calc(18px*var(--u));font-weight:900;line-height:1.1}
+.shcat small{font-size:calc(11px*var(--u));font-weight:800;opacity:.78}
+.shsec{font-weight:900;font-size:calc(13px*var(--u));color:#fff;margin:calc(4px*var(--u)) calc(2px*var(--u)) calc(-4px*var(--u))}
+.cos-art .shoesvg,.cl-art .shoesvg{width:88%;height:88%}
+.cl-tabs button svg{width:calc(22px*var(--u));height:calc(22px*var(--u))}
+</style>""")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

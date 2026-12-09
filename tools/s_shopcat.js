@@ -1,0 +1,24 @@
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+module.exports = async (p, out) => {
+  await p.evaluate(() => document.querySelector('#startBtn').click()); await sleep(1500);
+  await p.evaluate(() => document.fonts.ready); await sleep(800);
+  const shot = n => p.screenshot({ path: out.replace('.png', `_${n}.png`) });
+  const log = [];
+  await p.evaluate(() => document.querySelector('[data-m="shop"]').click()); await sleep(1500); await shot('home');
+  log.push(await p.evaluate(() => ({ f: __sh.f, title: document.querySelector('#shTitle').textContent, tabs: getComputedStyle(document.querySelector('#shTabs')).display, cats: document.querySelectorAll('.shcat').length })));
+  await p.evaluate(() => document.querySelector('[data-cat="shoe"]').click()); await sleep(600); await shot('shoe');
+  await p.evaluate(() => document.querySelector('[data-cos="shoe:retro"]').click()); await sleep(400);
+  log.push(await p.evaluate(() => ({ f: __sh.f, title: document.querySelector('#shTitle').textContent, look: __sh.meta.look, tiles: document.querySelectorAll('.costile').length })));
+  await p.evaluate(() => document.querySelector('#shBack').click()); await sleep(400);
+  await p.evaluate(() => document.querySelector('[data-cat="ball"]').click()); await sleep(1500); await shot('ball');
+  log.push(await p.evaluate(() => ({ f: __sh.f, title: document.querySelector('#shTitle').textContent, tabs: getComputedStyle(document.querySelector('#shTabs')).display, cards: document.querySelectorAll('.shopcard').length })));
+  await p.evaluate(() => document.querySelector('#shBack').click()); await sleep(400);
+  log.push(await p.evaluate(() => ({ f: __sh.f })));
+  await p.evaluate(() => document.querySelector('#shBack').click()); await sleep(600);
+  log.push(await p.evaluate(() => ({ shopHidden: document.querySelector('#shop').hidden })));
+  await p.evaluate(() => { __sh.openCloset(); }); await sleep(2500);
+  await p.evaluate(() => document.querySelector('[data-cl="shoe"]').click()); await sleep(400);
+  await p.evaluate(() => document.querySelector('[data-clk="shoe:yellow"]').click()); await sleep(3000); await shot('closet');
+  log.push(await p.evaluate(() => ({ try: __sh.CL.try, wear: document.querySelector('#clWear').textContent })));
+  console.log(JSON.stringify(log));
+};

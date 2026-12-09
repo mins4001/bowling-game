@@ -946,7 +946,7 @@ const BOWLER = (() => {
      옷 색은 맞드라이브 기본 유니폼 t8(888TTC KOREA: 검정 상의, 흰 테두리, 반바지 #3a3f52 — 맞드라이브 partsSet 규칙 그대로) */
   // 2026-12-05 대표님 「유니폼 색깔별·맞드라이브 머리스타일 상점 출시」: 게임이 setLook 으로 KIT 을 바꿔요(모델 오기 전이면 KIT 만 바꿔 두고, 오면 그 값으로 칠해요)
   let lookRU = null, lookHair = null;
-  const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#f2f2f4', skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
+  const KIT = { shirt: '#0d0d0f', sleeve: '#141416', trim: '#f2f2f2', shorts: '#3a3f52', shoe: '#2c2f3d', shoeA: '#2c2f3d', shoeS: '#ece8f0', shoeX: 0, skin: '#fffaf2', hair: '#2a211e', hairId: 'hair:std', band: '#f2f2f2' };
   const ramp = (() => { const d = new Uint8Array([205, 205, 205, 255, 232, 232, 232, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
   function clothShade(sh) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
@@ -959,6 +959,8 @@ const BOWLER = (() => {
   // 2026-12-03 대표님 「머리 스타일 맞드라이브처럼」: 볼링장 조명(따뜻한 스포트·반구광)이 캐릭터에 그대로 먹어 머리가 갈색으로 번져 보였어요
   //   → 캐릭터 재질만 맞드라이브 선수 화면처럼 흰 주광 한 개 + 3단 툰(.8 · .91 · 1)으로 칠해요. 옷 2단 명암·머리 그늘(INKSH)도 같은 빛 방향(카메라 기준 왼쪽 위 앞)
   const MD_KEY = 'normalize(vec3(-.35, .55, .75))';
+  // 신발(2026-12-10 상점 신발): 이 모델은 신발이 반바지와 같은 보라 칸이라 반바지 색으로 칠해졌어요 → 신발선 아래는 언제나 신발 칸(흰 칸 분기)으로 보내 신발 색 · 밑창 · 포인트 띠를 받게
+  const shoeFix = sh => { sh.fragmentShader = sh.fragmentShader.replace('if (s > .3 && h > .62 && h < .92)', 'if (uShoeY > -1e8 && vY < uShoeY) { s = 0.; lum = uWhtL; }\n    if (s > .3 && h > .62 && h < .92)'); };
   const mdLit = f => sh => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float kd = dot(normalize(normal), ${MD_KEY}); outgoingLight = diffuseColor.rgb * (kd < -.05 ? .8 : (kd < .35 ? .91 : 1.)); }\n#include <opaque_fragment>`);
     if (f) f(sh);
@@ -1010,7 +1012,7 @@ const BOWLER = (() => {
     for (let i = 0; i < n; i++) { let bw = -1, bb = 0, hw = 0; for (let c = 0; c < 4; c++) { const w = ga.skinWeight.getComponent(i, c), jj = ga.skinIndex.getComponent(i, c); if (w > bw) { bw = w; bb = jj; } if (jj === hi) hw += w; } part[i] = cls[bb] || 0; if (hw > .5) hv.push(i); }
     o.geometry.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
     try { const im = o.material.map && o.material.map.image; if (im) { const h = PM.hemSplit(THREE, o.geometry, o.bindMatrix, im); if (h != null) { RU.uHem.value = h; innerShade(o, h); } } } catch (e) { }
-    try { const sl = PM.shoeLine(THREE, o.geometry, o.bindMatrix); RU.uShoeY.value = sl == null ? -1e9 : sl; } catch (e) { RU.uShoeY.value = -1e9; }
+    try { const sl = PM.shoeLine(THREE, o.geometry, o.bindMatrix); RU.uShoeY.value = sl == null ? -1e9 : sl; if (sl != null && PM.shoeLine.f0 < sl) RU.uShoeB.value = PM.shoeLine.f0; /* 신발 바닥 높이(밑창·띠 위치) — 안 넣으면 0이라 신발 전체가 밑창 색이었음 */ } catch (e) { RU.uShoeY.value = -1e9; }
     if (hi < 0 || hv.length < 20) return null;
     const HS_ = PM.headFit(THREE, hv.map(i => new V3().fromBufferAttribute(ga.position, i).applyMatrix4(o.bindMatrix))); if (!HS_) return null;
     const { c, r } = HS_, ci = c.clone().applyMatrix4(o.bindMatrixInverse), p = new V3();
@@ -1034,12 +1036,12 @@ const BOWLER = (() => {
       if (!o.isSkinnedMesh) return;
       const map = o.material.map; if (map) map.colorSpace = THREE.SRGBColorSpace;
       o.material = new THREE.MeshToonMaterial({ map, gradientMap: ramp });
-      o.material.onBeforeCompile = mdLit(sh => { clothShade(sh); recolor(sh); inShade(sh); }); o.material.customProgramCacheKey = () => 'bwBody';
+      o.material.onBeforeCompile = mdLit(sh => { clothShade(sh); recolor(sh); shoeFix(sh); inShade(sh); }); o.material.customProgramCacheKey = () => 'bwBody';
       try { HM = mdBody(o, PM, RU); if (map && map.image) BASEC = PM.texStats(map.image); } catch (e) { HM = null; console.warn('bowler look', String(e && e.stack || e)); }
     });
     if (BASEC) {
       RU.uShirt.value.set(KIT.shirt); RU.uSleeve.value.set(KIT.sleeve); RU.uTrim.value.set(KIT.trim); RU.uShorts.value.set(KIT.shorts);
-      RU.uShoe.value.set(KIT.shoe); RU.uSkin.value.set(KIT.skin);
+      RU.uShoe.value.set(KIT.shoe); RU.uShoeA.value.set(KIT.shoeA); RU.uShoeS.value.set(KIT.shoeS); RU.uShoeX.value = KIT.shoeX; RU.uSkin.value.set(KIT.skin);
       RU.uPurL.value = BASEC.p.l; RU.uOrgL.value = BASEC.o.l; RU.uWhtL.value = BASEC.w.l; RU.uRc.value = 1;
     }
     bodyLook = { PM, RU }; if (BASEC) lookRU = RU;   // 다른 레인 볼러의 유니폼 색을 다시 칠할 때 같은 값을 써요
@@ -1388,8 +1390,9 @@ const BOWLER = (() => {
     // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
     preview,   // 꾸미기 창: preview(canvas)로 켜고 preview(null)로 꺼요
     setLook(k = {}) {
-      for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId']) if (k[n]) KIT[n] = k[n];
-      if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); }
+      for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId', 'shoe', 'shoeA', 'shoeS']) if (k[n]) KIT[n] = k[n];
+      if (k.shoeX != null) KIT.shoeX = k.shoeX;   // 신발(2026-12-10 상점 신발): 본색 · 포인트 띠(shoeA, shoeX 1이면 보임) · 밑창(shoeS)
+      if (lookRU) { lookRU.uShirt.value.set(KIT.shirt); lookRU.uSleeve.value.set(KIT.sleeve); lookRU.uTrim.value.set(KIT.trim); lookRU.uShorts.value.set(KIT.shorts); lookRU.uShoe.value.set(KIT.shoe); lookRU.uShoeA.value.set(KIT.shoeA); lookRU.uShoeS.value.set(KIT.shoeS); lookRU.uShoeX.value = KIT.shoeX; }
       if (lookHair) lookHair(KIT.hairId);
     },
     init() {
