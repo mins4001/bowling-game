@@ -895,6 +895,7 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .cr-mid>span{grid-area:1/1}
 .cr-ico{display:grid;place-items:center;opacity:0;filter:drop-shadow(0 0 calc(20px*var(--u)) var(--rc))}
 .cr-ico svg{width:calc(132px*var(--u));height:calc(132px*var(--u))}
+.cr-ico .cr-img{display:block;width:calc(150px*var(--u));height:calc(150px*var(--u));object-fit:contain;-webkit-user-drag:none}
 #cupRank.land .cr-ico{animation:guNew .8s cubic-bezier(.18,1.45,.4,1) forwards}
 #cupRank.t1.land .cr-ico{animation:guNew .9s cubic-bezier(.18,1.45,.4,1) forwards,crFloat 2.4s .9s ease-in-out infinite}
 @keyframes crFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-6px*var(--u)))}}
@@ -7590,6 +7591,7 @@ function cupRows(C, n) {
   return rows;
 }
 async function cupStart(lv) {
+  crPreload();
   const M = cupMeta(); if (lv > M.open) { toast(`${lv - 1}단계에서 ${CUP_CUT}위 안에 들면 열려요`); return; }
   if (M.cur && !await pcConfirm({ title: '진행 중인 대회를 그만둘까요?', msg: `${M.cur.lv}단계 대회가 아직 ${M.cur.gi + 1}게임째예요.\n새 대회를 시작하면 지금 대회는 기권 처리돼요.`, ok: '새로 시작', cancel: '취소', danger: true })) return;
   const fee = CUP_FEE[lv - 1], G = cupGot(M, lv), wallet = !ECON.on;
@@ -7753,13 +7755,17 @@ const CR_ICON = {
   medal: c => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M38 8h18l10 34H48zM82 8H64L54 42h18z" fill="#4aa3ff" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="74" r="34" fill="${c}" stroke="#1b1026" stroke-width="5"/><circle cx="60" cy="74" r="24" fill="none" stroke="rgba(27,16,38,.35)" stroke-width="3"/><path d="M44 62c4-8 10-12 18-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg>`,
   ribbon: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 70l-12 40 16-8 10 14 8-38M80 70l12 40-16-8-10 14-8-38" fill="#ff5a4e" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="52" r="38" fill="#4ad6ff" stroke="#1b1026" stroke-width="5"/><circle cx="60" cy="52" r="28" fill="#fff" stroke="#1b1026" stroke-width="4"/><text x="60" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="26" fill="#1b1026">10</text></svg>',
 };
+/* 트로피·은·동메달 = 다은 그림(2026-12-09, assets/ui/cup-*.webp). 못 불러오면 위 SVG로 바꿔 끼움. 대회 시작 때 미리 받아 둠 */
+const CR_IMG = (n, svg) => `<img class="cr-img" src="assets/ui/cup-${n}.webp" alt="" draggable="false" data-svg="${encodeURIComponent(svg)}" onerror="this.outerHTML=decodeURIComponent(this.dataset.svg)">`;
+let crPre = 0;
+const crPreload = () => { if (crPre) return; crPre = 1; for (const n of ['trophy', 'silver', 'bronze']) new Image().src = `assets/ui/cup-${n}.webp`; };
 let crTimer = 0;
 function cupRankShow(rank, C, up) {
   const el = $('#cupRank'); if (!el) return;
   const tier = CUP_TIER(rank), still = reduceMotion;
   const ttl = tier === 1 ? 'CHAMPION' : tier === 2 ? (rank === 2 ? '2ND PLACE' : '3RD PLACE') : tier === 3 ? 'TOP 10' : 'FINISH';
   const col = tier === 1 ? '#ffd84a' : tier === 2 ? (rank === 2 ? '#dfe6f0' : '#f0a868') : tier === 3 ? '#4ad6ff' : tier === 4 ? '#c7b3ff' : '#9d93b5';
-  const icon = tier === 1 ? CR_ICON.trophy : tier === 2 ? CR_ICON.medal(col) : tier === 3 ? CR_ICON.ribbon : '';
+  const icon = tier === 1 ? CR_IMG('trophy', CR_ICON.trophy) : tier === 2 ? CR_IMG(rank === 2 ? 'silver' : 'bronze', CR_ICON.medal(col)) : tier === 3 ? CR_ICON.ribbon : '';
   const nConf = still ? 0 : [0, 80, 40, 16, 0, 0][tier], cc = tier === 1 ? ['#ffd84a', '#fff3b8', '#ff5a4e', '#ffffff', '#f3b22a'] : ['#ff3d9a', '#27e1ff', '#ffd23a', '#a46bff', '#ffffff'];
   const conf = Array.from({ length: nConf }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(Math.random() * (tier === 1 ? 1.6 : 1)).toFixed(2)}s;--r:${Math.round(Math.random() * 900 - 450)}deg;--c:${cc[i % 5]};--s:${(0.6 + Math.random() * 0.8).toFixed(2)}"></i>`).join('');
   const spark = tier === 3 && !still ? Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--d:${(i * 0.05).toFixed(2)}s"></i>`).join('') : '';

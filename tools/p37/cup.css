@@ -94,6 +94,7 @@
 .cr-mid>span{grid-area:1/1}
 .cr-ico{display:grid;place-items:center;opacity:0;filter:drop-shadow(0 0 calc(20px*var(--u)) var(--rc))}
 .cr-ico svg{width:calc(132px*var(--u));height:calc(132px*var(--u))}
+.cr-ico .cr-img{display:block;width:calc(150px*var(--u));height:calc(150px*var(--u));object-fit:contain;-webkit-user-drag:none}
 #cupRank.land .cr-ico{animation:guNew .8s cubic-bezier(.18,1.45,.4,1) forwards}
 #cupRank.t1.land .cr-ico{animation:guNew .9s cubic-bezier(.18,1.45,.4,1) forwards,crFloat 2.4s .9s ease-in-out infinite}
 @keyframes crFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-6px*var(--u)))}}
