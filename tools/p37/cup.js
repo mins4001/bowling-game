@@ -88,12 +88,11 @@ function cupTable(C, n) {
 }
 let CUP_VIEW = null;
 function cupShow(C, fin) {
-  const n = Math.min(C.gi, CUP_G), { rows, html } = cupTable(C, n), me = rows.find(r => r.me), top = rows[0], cut = rows[CUP_CUT - 1];
+  const n = Math.min(C.gi, CUP_G), { rows, html } = cupTable(C, n), me = rows.find(r => r.me);
   CUP_VIEW = { fin };
   $('#crTitle').textContent = fin ? 'FINAL STANDINGS' : `GAME ${n} RESULT`;
-  const gap = me.rank <= CUP_CUT ? `10위 안 · 11위와 ${me.tot - rows[CUP_CUT].tot}점 차` : `10위까지 ${cut.tot - me.tot}점`;
   const head = `<section class="cup-me ${fin && me.rank <= CUP_CUT ? 'top' : ''}"><div class="cm-l"><em>${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><b>${fin ? '최종' : `${n}게임 뒤`} <span>${me.rank}</span>위 <small>/ ${CUP_N}명</small></b>`
-    + `<p>이번 게임 <b>${C.my[n - 1]}</b>점 · 합계 <b>${me.tot}</b> · 에버 <b>${me.avg.toFixed(1)}</b></p><p class="cm-sub">1위 ${esc(top.name)} ${top.tot}점(에버 ${top.avg.toFixed(1)}) · ${gap}</p></div></section>`;
+    + `</div></section>`;   // 아래 점수 문구(이번 게임·합계·에버·1위·10위 차)는 2026-12-09 대표님 지시로 뺌 — 표에 다 있어요
   const M = cupMeta(), L = M.last;
   const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>` : '';
   const btns = fin ? `<div class="cup-btns"><button class="cup-b2" id="crHome">대회 화면</button><button class="cup-b1" id="crAgain">같은 단계 다시</button></div>`
@@ -102,7 +101,7 @@ function cupShow(C, fin) {
   ['#menu', '#tour', '#results'].forEach(s => $(s).hidden = true);
   $('#cupRes').hidden = false; $('#cupRes').scrollTop = 0;
   const meRow = $('#crBody tr.me'); if (meRow) setTimeout(() => { const w = $('#crBody .cup-tw'); if (w) w.scrollTop = Math.max(0, meRow.offsetTop - w.clientHeight / 2); }, 30);
-  if (fin && me.rank <= 3) audio.strike(); else audio.ding();
+  if (fin) cupRankShow(me.rank, C, !!(L && L.up)); else audio.ding();
 }
 function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
 $('#cupRes').addEventListener('click', e => {
@@ -147,12 +146,102 @@ $('#tourBody').addEventListener('click', async e => {
 const cupMeUp = () => !!swing || (mode === 'roll' && rollT < 1.5);
 let cupWaitToast = 0;
 function cupCourtesyBlock() {
-  if (!session || !session.cup || !BOWLER.neighborUp) return false;
+  if (!session || !session.cup) return false;
+  if (BOWLER.courtBack > 0.1) return true;   // 어드레스 줄 뒤에서 앞으로 돌아오는 중
+  if (session.courtSkip || !BOWLER.neighborUp) return false;
   if (Date.now() - cupWaitToast > 1800) { cupWaitToast = Date.now(); toast('커티시: 옆 레인이 던지고 나면 올라가요'); }
   haptic([6, 30, 6]); return true;
 }
+/* 레인 교대·커티시 대기(2026-12-09 대표님 「나 순간이동 할 때 봇 캐릭터도 같이 순간이동 하지 않고 뷰를 살짝 뒤로 빼서 봇 투구 및 핀세팅 될 때까지 대기. 화면 터치하면 스킵」
+   「커티시도 화면 터치하면 스킵. 커티시 대기할 때도 뷰를 살짝 뒤로 빼서 어드레스 라인 뒤에서 대기」)
+   레인 교대: 핀세터가 끝나 다음 레인으로 옮길 차례인데 리그 상대(짝 레인)가 아직 그 레인에서 프레임을 치는 중이면, 옮기지 않고(sweep 그대로) 기다려요.
+   카메라는 두 레인 가운데 뒤에서 상대 레인을 봐요. 상대가 다 던지고 핀이 세워지면 그때 옮기고(상대는 걸어서 내 옛 레인으로), 화면을 누르면 바로 옮겨요 */
+function cupLaneWait() {
+  const S = session; if (!S || !S.cup || mode !== 'sweep') return false;
+  const LN = laneNow(S);
+  if (!LN || laneSideSess !== S || laneSideNo == null || LN.no === laneSideNo) return false;
+  if (BOWLER.pairReady) { if (S.lwait) { S.lwait = null; S.lwaitCam = true; } return false; }
+  if (!S.lwait) S.lwait = { t0: performance.now() };
+  return true;
+}
+const cupCourtOn = () => !!session && !!session.cup && mode === 'aim' && !swing && !BOWLER.busy && !session.courtSkip && BOWLER.neighborUp;
+// 화면 누르기: 레인 교대 대기면 바로 옮기고, 커티시 대기면 이번 투구는 기다리지 않아요
+function cupTap() {
+  const S = session; if (!S || !S.cup) return false;
+  if (mode === 'sweep' && S.lwait) { S.lwait = null; S.lwaitCam = true; audio.tick(); startRoll(); return true; }
+  if (cupCourtOn()) { S.courtSkip = true; audio.tick(); return true; }
+  return false;
+}
+// 대기 화면 카메라: 커티시 = 조준 구도에서 뒤로 조금 · 레인 교대 = 두 레인 가운데 뒤에서 상대 레인
+const CUPV = { c: 0 };
+function cupCam(rdt, pos, look, fov, k) {
+  const S = session;
+  CUPV.c += ((cupCourtOn() || BOWLER.courtBack > 0.05 && mode === 'aim' && !swing ? 1 : 0) - CUPV.c) * Math.min(1, rdt * 2.6);
+  if (CUPV.c > 0.002 && mode === 'aim') { pos = pos.clone(); pos.z += 64 * CUPV.c; pos.y += 12 * CUPV.c; fov *= 1 + 0.08 * CUPV.c; k = Math.min(k, 6); }
+  if (S && S.cup && S.lwait && mode === 'sweep') {
+    const rs = BOWLER.retSide, b = CAM_BACK + 90, h = CAM_H + 22;
+    pos = T3(rs * PAIR_D * 0.5, -b, h); look = T3(rs * PAIR_D * 0.85, 600, CAM_LOOK_Z(b, h)); fov = rig.vfovBase * AIM_ZOOM * 1.08; k = 4;
+  }
+  return { pos, look, fov, k };
+}
 function cupHudTick() {
   const el = $('#courtesy'); if (!el) return;
-  const on = !!session && !!session.cup && mode === 'aim' && !swing && BOWLER.neighborUp;
-  if (el.hidden === on) el.hidden = !on;
+  const S = session, lw = !!S && !!S.cup && mode === 'sweep' && !!S.lwait, co = !lw && cupCourtOn();
+  BOWLER.courtWait(co);
+  const st = lw ? 'l' : co ? 'c' : '';
+  if (el.dataset.st !== st) {
+    el.dataset.st = st;
+    if (st) el.innerHTML = (st === 'l' ? '레인 교대 · <b>옆 레인 투구·핀 정리 중</b>' : '커티시 · <b>옆 레인 투구 중</b>') + '<small>화면을 누르면 건너뛰어요</small>';
+  }
+  if (el.hidden === !!st) el.hidden = !st;
 }
+
+/* 최종 순위 연출(2026-12-09 대표님 「대회 끝났을 때 순위 애니메이션(등수별로 화려함 차등)」)
+   순위 숫자가 60에서 내 순위까지 굴러 내려온 뒤 등수에 따라: 1위 = 금 트로피·빛줄기·꽃가루 가득·번쩍 / 2·3위 = 은·동 메달·빛줄기·꽃가루 /
+   4~10위 = TOP 10 리본·반짝이 / 11~30위 = 배지만 / 31위 아래 = 담백하게. 화면(또는 버튼)을 누르면 순위표 */
+const CUP_TIER = r => r === 1 ? 1 : r <= 3 ? 2 : r <= CUP_CUT ? 3 : r <= 30 ? 4 : 5;
+const CR_ICON = {
+  trophy: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 18h60v14c0 26-12 42-30 46-18-4-30-20-30-46z" fill="#ffd84a" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><path d="M30 26H14c0 18 8 28 20 30M90 26h16c0 18-8 28-20 30" fill="none" stroke="#1b1026" stroke-width="5" stroke-linecap="round"/><path d="M52 78h16l3 16H49z" fill="#f3b22a" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><rect x="34" y="94" width="52" height="14" rx="4" fill="#ff5a4e" stroke="#1b1026" stroke-width="5"/><path d="M44 28c0 18 5 30 12 36" fill="none" stroke="#fff6c2" stroke-width="5" stroke-linecap="round"/><path d="M60 36l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/></svg>',
+  medal: c => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M38 8h18l10 34H48zM82 8H64L54 42h18z" fill="#4aa3ff" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="74" r="34" fill="${c}" stroke="#1b1026" stroke-width="5"/><circle cx="60" cy="74" r="24" fill="none" stroke="rgba(27,16,38,.35)" stroke-width="3"/><path d="M44 62c4-8 10-12 18-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg>`,
+  ribbon: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 70l-12 40 16-8 10 14 8-38M80 70l12 40-16-8-10 14-8-38" fill="#ff5a4e" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="52" r="38" fill="#4ad6ff" stroke="#1b1026" stroke-width="5"/><circle cx="60" cy="52" r="28" fill="#fff" stroke="#1b1026" stroke-width="4"/><text x="60" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="26" fill="#1b1026">10</text></svg>',
+};
+let crTimer = 0;
+function cupRankShow(rank, C, up) {
+  const el = $('#cupRank'); if (!el) return;
+  const tier = CUP_TIER(rank), still = reduceMotion;
+  const ttl = tier === 1 ? 'CHAMPION' : tier === 2 ? (rank === 2 ? '2ND PLACE' : '3RD PLACE') : tier === 3 ? 'TOP 10' : 'FINISH';
+  const col = tier === 1 ? '#ffd84a' : tier === 2 ? (rank === 2 ? '#dfe6f0' : '#f0a868') : tier === 3 ? '#4ad6ff' : tier === 4 ? '#c7b3ff' : '#9d93b5';
+  const icon = tier === 1 ? CR_ICON.trophy : tier === 2 ? CR_ICON.medal(col) : tier === 3 ? CR_ICON.ribbon : '';
+  const nConf = still ? 0 : [0, 80, 40, 16, 0, 0][tier], cc = tier === 1 ? ['#ffd84a', '#fff3b8', '#ff5a4e', '#ffffff', '#f3b22a'] : ['#ff3d9a', '#27e1ff', '#ffd23a', '#a46bff', '#ffffff'];
+  const conf = Array.from({ length: nConf }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(Math.random() * (tier === 1 ? 1.6 : 1)).toFixed(2)}s;--r:${Math.round(Math.random() * 900 - 450)}deg;--c:${cc[i % 5]};--s:${(0.6 + Math.random() * 0.8).toFixed(2)}"></i>`).join('');
+  const spark = tier === 3 && !still ? Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--d:${(i * 0.05).toFixed(2)}s"></i>`).join('') : '';
+  const sub = up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : tier === 1 ? `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} 우승!` : tier === 2 ? `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} ${rank}위 입상` : tier === 3 ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`;
+  el.style.setProperty('--rc', col);
+  el.className = `t${tier}${still ? ' still' : ''}`;
+  el.innerHTML = `${tier <= 2 ? '<div class="cr-rays"></div>' : ''}<div class="cr-conf">${conf}</div><div class="cr-box">`
+    + `<em class="cr-lv">${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><div class="cr-ttl">${ttl}</div>`
+    + `<div class="cr-mid">${icon ? `<span class="cr-ico">${icon}</span>` : ''}${spark ? `<span class="cr-spk">${spark}</span>` : ''}<span class="cr-ring"></span><span class="cr-ring r2"></span></div>`
+    + `<div class="cr-rank"><b id="crNum">${still ? rank : CUP_N}</b><span>위</span><small>/ ${CUP_N}명</small></div>`
+    + `<p class="cr-sub">${sub}</p><button class="gu-ok" id="crOk">순위표 보기</button></div>`;
+  el.hidden = false; void el.offsetWidth; el.classList.add('go');
+  clearInterval(crTimer);
+  const num = $('#crNum'), T0 = performance.now(), DUR = still ? 0 : tier === 1 ? 1700 : tier <= 3 ? 1400 : 1000;
+  let last = CUP_N;
+  const land = () => {
+    num.textContent = rank; el.classList.add('land');
+    if (tier === 1) { audio.strike(); haptic([40, 50, 140]); setTimeout(() => !el.hidden && audio.ding(), 380); }
+    else if (tier === 2) { audio.strike(); haptic([30, 40, 80]); }
+    else if (tier === 3) { audio.ding(); haptic(30); }
+    else audio.tick(0.5);
+  };
+  if (!DUR) { land(); return; }
+  crTimer = setInterval(() => {
+    if (el.hidden) { clearInterval(crTimer); return; }
+    const u = Math.min(1, (performance.now() - T0) / DUR), v = Math.round(CUP_N - (CUP_N - rank) * (1 - Math.pow(1 - u, 3)));
+    if (v !== last) { last = v; num.textContent = v; audio.tick(0.15 + 0.35 * u); }
+    if (u >= 1) { clearInterval(crTimer); land(); }
+  }, 40);
+  $('#crOk').focus({ preventScroll: true });
+}
+function cupRankClose() { const el = $('#cupRank'); if (!el || el.hidden) return; clearInterval(crTimer); audio.tick(); el.hidden = true; el.innerHTML = ''; el.className = ''; }
+$('#cupRank').addEventListener('click', () => cupRankClose());

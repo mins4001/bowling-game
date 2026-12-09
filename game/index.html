@@ -841,6 +841,62 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 #courtesy{position:absolute;left:50%;top:calc(108px*var(--u));transform:translateX(-50%);z-index:6;pointer-events:none;padding:calc(6px*var(--u)) calc(14px*var(--u));border-radius:calc(10px*var(--u));font-weight:900;font-size:calc(12.5px*var(--u));color:var(--ink2);background:var(--paper);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);white-space:nowrap}
 #courtesy[hidden]{display:none}
 #courtesy b{color:#ff5a4e}
+#courtesy small{display:block;margin-top:calc(2px*var(--u));font-size:calc(10.5px*var(--u));font-weight:800;opacity:.6;text-align:center}
+/* 최종 순위 연출: 등수가 높을수록 화려하게(1위 금 트로피·빛줄기·꽃가루 가득 / 2·3위 메달 / 4~10위 리본·반짝이 / 그 아래 담백) */
+#cupRank{position:fixed;inset:0;z-index:96;display:grid;place-items:center;overflow:hidden;isolation:isolate;opacity:0;cursor:pointer;background:radial-gradient(70% 50% at 50% 42%,color-mix(in srgb,var(--rc) 26%,#2a1546),#110a1d 72%)}
+#cupRank[hidden]{display:none}
+#cupRank.go{animation:guFade .3s ease-out forwards}
+#cupRank.t4,#cupRank.t5{background:radial-gradient(70% 50% at 50% 42%,#2a1f3c,#110a1d 72%)}
+#cupRank::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+#cupRank.t1.land::after{animation:guFlash .7s ease-out}
+#cupRank.t2.land::after{animation:crFlash2 .5s ease-out}
+@keyframes crFlash2{0%{opacity:0}15%{opacity:.45}100%{opacity:0}}
+.cr-rays{position:absolute;left:50%;top:42%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 48%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 6%,transparent 62%);mask:radial-gradient(closest-side,#000 6%,transparent 62%);opacity:0;z-index:-1}
+#cupRank.land .cr-rays{animation:guIn .8s ease-out forwards,guSpin 18s linear infinite}
+#cupRank.t2 .cr-rays{-webkit-mask:radial-gradient(closest-side,#000 4%,transparent 45%);mask:radial-gradient(closest-side,#000 4%,transparent 45%)}
+.cr-conf{position:absolute;inset:0;pointer-events:none;z-index:2}
+.cr-conf i{position:absolute;top:-6vh;left:var(--x);width:calc(8px*var(--u)*var(--s));height:calc(15px*var(--u)*var(--s));background:var(--c);border-radius:2px;opacity:0}
+#cupRank.land .cr-conf i{animation:guConf 2.8s var(--d) cubic-bezier(.25,.6,.45,1) forwards}
+#cupRank.t1.land .cr-conf i{animation-duration:3.4s;animation-iteration-count:2}
+.cr-box{position:relative;z-index:1;display:grid;justify-items:center;gap:calc(8px*var(--u));width:min(88vw,calc(340px*var(--u)));text-align:center;color:#fff}
+.cr-lv{font-style:normal;font-size:calc(12px*var(--u));font-weight:900;letter-spacing:.04em;padding:calc(3px*var(--u)) calc(12px*var(--u));border-radius:999px;background:rgba(12,6,24,.7);border:calc(1.5px*var(--u)) solid color-mix(in srgb,var(--rc) 60%,transparent);opacity:0}
+#cupRank.go .cr-lv{animation:guUp .4s .1s forwards}
+.cr-ttl{font:italic 900 calc(42px*var(--u))/1 system-ui,"Arial Black",sans-serif;letter-spacing:.04em;padding:0 .1em;color:var(--rc);filter:drop-shadow(0 calc(3px*var(--u)) 0 #0b0614);opacity:0;transform:scale(.4)}
+#cupRank.t1 .cr-ttl{font-size:calc(48px*var(--u));background:linear-gradient(100deg,#fff6c2,#ffd84a 40%,#f39a1a 70%,#fff3b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cupRank.t4 .cr-ttl,#cupRank.t5 .cr-ttl{font-size:calc(32px*var(--u))}
+#cupRank.land .cr-ttl{animation:guPop .55s cubic-bezier(.2,1.7,.4,1) forwards}
+#cupRank.t5.land .cr-ttl{animation:guUp .45s forwards}
+.cr-mid{position:relative;display:grid;place-items:center;width:calc(150px*var(--u));height:calc(150px*var(--u))}
+#cupRank.t4 .cr-mid,#cupRank.t5 .cr-mid{display:none}
+.cr-mid>span{grid-area:1/1}
+.cr-ico{display:grid;place-items:center;opacity:0;filter:drop-shadow(0 0 calc(20px*var(--u)) var(--rc))}
+.cr-ico svg{width:calc(132px*var(--u));height:calc(132px*var(--u))}
+#cupRank.land .cr-ico{animation:guNew .8s cubic-bezier(.18,1.45,.4,1) forwards}
+#cupRank.t1.land .cr-ico{animation:guNew .9s cubic-bezier(.18,1.45,.4,1) forwards,crFloat 2.4s .9s ease-in-out infinite}
+@keyframes crFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-6px*var(--u)))}}
+.cr-ring{position:absolute;left:50%;top:50%;width:calc(130px*var(--u));height:calc(130px*var(--u));margin:calc(-65px*var(--u)) 0 0 calc(-65px*var(--u));border-radius:50%;border:calc(5px*var(--u)) solid var(--rc);box-shadow:0 0 calc(16px*var(--u)) var(--rc);opacity:0;pointer-events:none}
+#cupRank.t1.land .cr-ring,#cupRank.t2.land .cr-ring{animation:guRing 1s .05s ease-out forwards}
+#cupRank.t1.land .cr-ring.r2{animation-delay:.35s}
+#cupRank.t2 .cr-ring.r2,#cupRank.t3 .cr-ring{display:none}
+.cr-spk{position:absolute;inset:0;pointer-events:none}
+.cr-spk i{position:absolute;left:50%;top:50%;width:calc(10px*var(--u));height:calc(10px*var(--u));margin:calc(-5px*var(--u));background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;transform:rotate(var(--a)) translateY(0)}
+#cupRank.land .cr-spk i{animation:crSpark .9s var(--d) ease-out forwards}
+@keyframes crSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-86px*var(--u))) scale(1.2)}}
+.cr-rank{display:flex;align-items:baseline;gap:calc(4px*var(--u));font-weight:900;opacity:0}
+#cupRank.go .cr-rank{animation:guUp .35s .2s forwards}
+.cr-rank b{font-family:var(--font-display);font-size:calc(76px*var(--u));line-height:1;color:#fff;-webkit-text-stroke:calc(2px*var(--u)) #0b0614;paint-order:stroke fill;font-variant-numeric:tabular-nums;min-width:1.3ch;display:inline-block}
+#cupRank.land .cr-rank b{color:var(--rc);animation:crNum .5s cubic-bezier(.2,1.8,.4,1)}
+#cupRank.t5.land .cr-rank b{color:#fff;animation:none}
+@keyframes crNum{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+.cr-rank span{font-size:calc(26px*var(--u))}
+.cr-rank small{font-size:calc(14px*var(--u));opacity:.6;margin-left:calc(4px*var(--u))}
+.cr-sub{margin:0;font-size:calc(14px*var(--u));font-weight:900;color:#f6efe3;opacity:0}
+#cupRank.t1 .cr-sub,#cupRank.t2 .cr-sub,#cupRank.t3 .cr-sub{color:var(--rc)}
+#cupRank .gu-ok{opacity:0;margin-top:calc(6px*var(--u))}
+#cupRank.land .cr-sub{animation:guUp .4s .35s forwards}
+#cupRank.land .gu-ok{animation:guUp .4s .55s forwards}
+#cupRank.still .cr-lv,#cupRank.still .cr-ttl,#cupRank.still .cr-ico,#cupRank.still .cr-rank,#cupRank.still .cr-sub,#cupRank.still .gu-ok,#cupRank.still .cr-rays{animation:none!important;opacity:1;transform:none}
+#cupRank.still::after,#cupRank.still .cr-ring,#cupRank.still .cr-conf,#cupRank.still .cr-spk{display:none}
 /* 36 등급 배지 · 등급 상승 연출 · 연습 투구 · 서는 위치(끌 때 큰 보드 숫자) */
 .gbadge{--gc:#9a95a8;position:relative;display:inline-grid;place-items:center;width:calc(64px*var(--u));height:calc(72px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#0b0614;flex:none}
 .gbadge::before{content:'';position:absolute;inset:calc(4px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff 0%,var(--gc) 30%,color-mix(in srgb,var(--gc) 52%,#12081f) 100%)}
@@ -1910,6 +1966,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="crBack" aria-label="뒤로">←</button><h2 id="crTitle">RESULT</h2></div></div>
       <div id="crBody"></div>
     </section>
+    <div id="cupRank" hidden role="dialog" aria-label="최종 순위"></div>
     <section class="overlay" id="tour" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="tourBack" aria-label="뒤로">←</button><h2>TOURNAMENT</h2></div></div>
       <div id="tourBody"></div>
@@ -2205,6 +2262,12 @@ const PHYS = (() => {
       let mu = (mo + (md - mo) * Math.pow(1 - Math.min(1, oil), X.snap || 1.6)) * (1 + 5 * B.diff);
       if (X.late) mu *= d / FT < X.late[0] ? X.late[1] : X.late[2];
       if (X.rev) mu *= Math.pow(clampN(sim.rpm / 330, 0.4, 1.5), X.rev);
+      if (X.edge && Math.abs(x) > LANE_W / 2 - 8 * BOARD) mu *= X.edge;   // 바깥 8보드
+      if (X.mid && d / FT >= X.mid[0] && d / FT < X.mid[1]) mu *= X.mid[2];
+      if (X.spMul && sim.spareShot) mu *= X.spMul;
+      const vb = sim.vb;
+      if (vb && X.spd) mu *= Math.pow(clampN(7.5 / Math.max(0.5, Math.hypot(vb.x, vb.z)), 0.6, 1.7), X.spd);   // 속도 반응(초속 7.5m 기준)
+      if (vb && X.ang) mu *= 1 + X.ang * clampN(Math.abs(vb.x) / Math.max(0.3, Math.abs(vb.z)) / 0.12, 0, 1);   // 비스듬히(약 7°까지) 갈수록
       return mu;
     };
 
@@ -2253,14 +2316,14 @@ const PHYS = (() => {
         const sx = vv.x + w.z * BALL_R, sz = vv.z - w.x * BALL_R;
         const sl = Math.hypot(sx, sz);
         if (sl > 1e-5) {
-          const mu = B.state === 'gutter' ? 0.2 : sim.mu(t2.x, -t2.z);
+          sim.vb = vv; const mu = B.state === 'gutter' ? 0.2 : sim.mu(t2.x, -t2.z);
           const need = sl / (1 / B.m + BALL_R * BALL_R / B.I);
           const J = Math.min(need, mu * B.m * G * DT);
           b.applyImpulseAtPoint({ x: -sx / sl * J, y: 0, z: -sz / sl * J }, { x: t2.x, y: t2.y - BALL_R, z: t2.z }, true);
         }
         // 레인 가장자리 기울기(스페어 투구만): 끝 6보드 안에서는 바깥으로 조금씩 흘러요. 가장자리를 따라 곧게 굴리면 내내 흘러서
         // 아주 정확해야 하고, 반대편에서 대각선으로 들어오면 그 구간을 잠깐만 지나 영향이 작아요. 첫 공(스트라이크)에는 없음
-        if (sim.edgeSide && B.state === 'lane' && Math.sign(t2.x) === sim.edgeSide) {
+        if (sim.edgeSide && B.state === 'lane' && Math.sign(t2.x) === sim.edgeSide && !(sim.ballDef.fx && sim.ballDef.fx.noEdge)) {
           const edge = LANE_W / 2 - EDGE.boards * BOARD, depth = Math.abs(t2.x) - edge, dd = -t2.z;
           if (depth > 0 && dd > 0.6 && dd < LANE_L) { const vv2 = b.linvel(), par = Math.max(0, 1 - Math.abs(vv2.x / (vv2.z || -1)) / EDGE.ang); if (par > 0) b.setLinvel({ x: vv2.x + Math.sign(t2.x) * EDGE.k * par * depth * DT, y: vv2.y, z: vv2.z }, true); }   // 보드와 나란히(직선) 갈수록 크게, 대각선이면 거의 없음
         }
@@ -2334,7 +2397,7 @@ const PHYS = (() => {
       // 하드볼(플라스틱) 초구만: 훅이 없어 핀을 덜 섞어요 → 맞은 자리에서 흔히 남는 핀이 다른 핀에 맞아도 기울지 않고 밀리기만 해요(벽처럼 고정하지 않음).
       // 공이 직접 맞히거나 가까이 오면 바로 풀려 물리 그대로 쓰러지고, 공이 피트에 들어가 0.8초 뒤에는 모두 풀어요. 공 속도·무게는 건드리지 않아요
       if (!sim.firstBallRack || D.type !== 'plastic' || sim.noCarry || (typeof window !== 'undefined' && window.__noCarry)) return;
-      if (sim.carryRng() < TUNE.plasticCarry) return;
+      if (sim.carryRng() < ((D.fx && D.fx.pc) || TUNE.plasticCarry)) return;
       let w = sim.carryRng() * Z[3].reduce((a, x) => a + x[1], 0), pick = Z[3][0][0];
       for (const [ids, wt] of Z[3]) { if ((w -= wt) <= 0) { pick = ids; break; } }
       if (H !== 1) pick = pick.map(i => MIRROR[i]);
@@ -2359,7 +2422,7 @@ const PHYS = (() => {
   function fillOil(grid, pat) {
     for (let r = 0; r < OIL_ROWS; r++) for (let c = 0; c < OIL_COLS; c++) {
       const board = c + 1, ft = r + 0.5;
-      let a = pat.amount(board);
+      let a = pat.amount(board, ft);
       const taper = Math.min(1, Math.max(0, (pat.len - ft) / 4));     // 끝 4ft 서서히 줄어듦
       grid[r * OIL_COLS + c] = ft > pat.len ? 0 : a * taper;
     }
@@ -2403,6 +2466,10 @@ const PATTERNS = {
   short:  { name: '숏 플랫', len: 35, diff: '보통', d: '35피트, 보드 전체가 고르게. 일찍 꺾이니 바깥 라인과 적은 회전이 유리해요.', amount: () => 0.85 },
   medium: { name: '미디엄 플랫', len: 41, diff: '어려움', d: '41피트, 보드 전체가 고르게. 보정이 없어 보드 하나 차이가 그대로 결과에 나타나요.', amount: () => 0.9 },
   long:   { name: '롱 플랫', len: 47, diff: '어려움', d: '47피트, 오일이 많고 길어요. 늦게 조금만 꺾이니 안쪽 라인과 마찰이 강한 공이 필요해요.', amount: () => 1.0 },
+  // 2026-12-09 대표님 예시 패턴 3장: 블록(가운데 넓고 바깥이 벽처럼 마름) · 크라운(가운데가 산처럼, 뒤로 갈수록 가운데만) · 테이퍼(앞이 가장 많고 뒤로 갈수록 얇아짐)
+  block:  { name: '미디엄 블록', len: 44, diff: '보통', d: '44피트. 가운데 10~30보드에 오일이 두껍고 바깥은 벽처럼 확 말라 있어요. 바깥으로 나간 공이 강하게 돌아와 실수를 많이 받아줘요.', amount: (b, ft = 10) => { const d = Math.abs(b - 20), w = ft < 25 ? 10 : ft < 35 ? 10 - (ft - 25) * 0.5 : 5, v = ft < 30 ? 1 : ft < 35 ? 0.8 : 0.55; return v * (d <= w ? 1 : d <= w + 3 ? 1 - 0.65 * (d - w) / 3 : Math.max(0.2, 0.35 - 0.02 * (d - w - 3))); } },
+  crown:  { name: '미디엄 크라운', len: 44, diff: '보통', d: '44피트. 가운데가 산처럼 가장 두껍고 바깥으로 갈수록 서서히 얇아져요. 뒤로 갈수록 가운데만 남아 한 보드 차이가 조금씩 결과를 바꿔요.', amount: (b, ft = 10) => { const d = Math.abs(b - 20), w = ft < 22 ? 6 : ft < 36 ? 6 - (ft - 22) * 4 / 14 : 2, v = ft < 28 ? 1 : ft < 36 ? 1 - (ft - 28) * 0.35 / 8 : 0.65 - (ft - 36) * 0.3 / 8; return v * (d <= w ? 1 : Math.max(0.12, 1 - 0.85 * (d - w) / 12)); } },
+  taper:  { name: '롱 테이퍼', len: 46, diff: '어려움', d: '46피트. 앞쪽에 오일이 가장 많고 뒤로 갈수록 점점 얇아져요. 길게 가다 부드럽게 꺾이지만, 늦게 꺾이는 공은 핀까지 힘이 모자라요.', amount: (b, ft = 5) => { const d = Math.abs(b - 20), v = ft < 10 ? 1 : ft < 18 ? 0.92 : ft < 27 ? 0.82 : ft < 35 ? 0.72 : ft < 40 ? 0.6 : 0.48; return v * (d <= 5 ? 1 : Math.max(0.35, 1 - 0.65 * (d - 5) / 11)); } },
 };
 /* ================= 볼링공 ================= */
 const BALL_TYPES = { plastic: '플라스틱', urethane: '우레탄', hybrid: '하이브리드', solid: '솔리드 리액티브', pearl: '펄 리액티브' };
@@ -2449,6 +2516,25 @@ for (const [k, acc] of [['pbJack', '#1b1026'], ['pbGhost', '#a07bff'], ['pbWitch
    fx: oilMul 오일 위 마찰 배수 · dryMul 마른 곳 마찰 배수 · snap 오일→마른 전환 날카로움(기본 1.6)
        tame 마른 곳 과반응 줄임(0~1) · late [ft, 앞 배수, 뒤 배수] 지점 전/후 마찰 · rev 회전수에 따른 꺾임 증폭
        keep 꺾인 뒤에도 계속 휨 · blast 공에 맞은 핀이 더 세게 튐 · mass 무게(kg) · carry 플라스틱 힘 유지 · aim 조준 오차 배수 */
+Object.assign(BALLS, {
+  plRocket: B_('plastic', '스피드 스페어', 0.016, 0.055, 2.70, 0.006, '#ff4a3d', 400, '손에서 6% 더 빠르게 나가 휘기 전에 핀에 닿아요. 먼 모서리 핀도 본 각도 그대로', '빠른 만큼 조준이 조금만 어긋나도 그대로 빗나가요'),
+  plRail:   B_('plastic', '엣지 스페어', 0.021, 0.068, 2.64, 0.009, '#c7d0dc', 450, '레인 가장자리 기울기를 받지 않아 7번·10번을 가장자리 따라 곧게 노릴 수 있어요', '가운데 스페어에서는 다른 하드볼과 차이가 없어요'),
+  plSlam:   B_('plastic', '스트라이크 플라스틱', 0.024, 0.085, 2.60, 0.014, '#ffc93a', 700, '하드볼인데 포켓에 맞으면 핀이 물리대로 쓰러질 확률이 두 배예요', '훅이 없어 포켓 각도는 여전히 작아요. 정면에 맞으면 스플릿'),
+  ureBoom:  B_('urethane', '우레탄 리커버리', 0.033, 0.185, 2.56, 0.033, '#e0663a', 600, '바깥 8보드 안으로 나간 공이 강하게 돌아와요. 바깥 라인에서 실수를 받아줘요', '가운데 라인에서는 평범한 우레탄이에요'),
+  ureTempo: B_('urethane', '우레탄 템포', 0.037, 0.165, 2.53, 0.028, '#c79a5e', 550, '느리게 던지면 크게, 빠르게 던지면 곧게 — 속도로 꺾임을 조절해요', '속도가 들쭉날쭉하면 꺾임도 들쭉날쭉해요'),
+  ureGuard: B_('urethane', '우레탄 가드', 0.042, 0.175, 2.57, 0.027, '#8f5f36', 500, '오일을 거의 걷어 내지 않아 레인이 오래 처음 그대로예요', '레인이 마르며 생기는 길을 쓸 수 없어요', 0.2),
+  hyMid:    B_('hybrid', '하이브리드 미드', 0.021, 0.215, 2.50, 0.043, '#35cfc0', 800, '레인 중간(18~32ft)에서 먼저 읽어 일찍 부드럽게 휘기 시작해요. 긴 패턴에서 길이를 줄여줘요', '숏 패턴에서는 너무 일찍 힘을 써요'),
+  hySponge: B_('hybrid', '하이브리드 흡수', 0.023, 0.200, 2.56, 0.041, '#86d94a', 700, '오일을 가장 많이 걷어 내 같은 줄을 다시 던질수록 점점 더 꺾여요', '레인이 빨리 변해 몇 프레임마다 서는 곳을 옮겨야 해요', 1.3),
+  hySpin:   B_('hybrid', '하이브리드 스핀', 0.016, 0.205, 2.47, 0.046, '#1fa397', 950, '같은 동작으로 던져도 회전이 15% 더 붙어 더 크게 휘어요', '회전이 많은 스타일(투핸드·덤리스)은 과하게 꺾일 수 있어요'),
+  soFeather: B_('solid', '라이트 솔리드', 0.019, 0.255, 2.51, 0.053, '#b48cff', 900, '13파운드대로 가벼워 손에서 4% 더 빨리 나가요. 길게 가서 뒤에서 힘을 써요', '가벼워서 핀에 맞으면 더 밀려나요(10번 핀이 잘 남아요)'),
+  soAngle:  B_('solid', '솔리드 앵글', 0.025, 0.245, 2.48, 0.051, '#6a2fd0', 1100, '보드를 비스듬히 가로지를수록 더 강하게 돌아와요. 바깥으로 크게 던지는 라인용', '곧게 세워 던지면 평범해요'),
+  soDual:   B_('solid', '듀얼 코어 솔리드', 0.021, 0.235, 2.52, 0.049, '#4b1f8a', 1000, '스페어(두 번째 공)에서는 꺾임이 절반 아래로 줄어 공 하나로 두 공을 다 쳐요', '첫 공 성능은 무난한 정도예요'),
+  peFast:   B_('pearl', '펄 스피드', 0.011, 0.250, 2.53, 0.050, '#ff6fa8', 1000, '빠르게 던질수록 뒤에서 더 세게 꺾여요. 속도가 빠른 볼러용', '느리게 던지면 힘이 빠져 얇게 들어가요'),
+  peSoft:   B_('pearl', '펄 소프트', 0.012, 0.235, 2.55, 0.047, '#ffc2e2', 850, '회전이 적어도 크게 휘어요. 클래식 스타일에 잘 맞아요', '회전이 많으면 오히려 덜 휘어요'),
+  peGrip:   B_('pearl', '펄 그립', 0.010, 0.265, 2.50, 0.054, '#d0208a', 1300, '공과 핀의 마찰이 2.5배라 맞은 핀이 휘감겨 돌며 옆 핀을 건드려요', '핀에 더 끌려 공이 많이 꺾여 나가요'),
+});
+Object.assign(BALL_NAMES, { plRocket: '레드 로켓', plRail: '실버 레일', plSlam: '골드 슬래머', ureBoom: '부메랑', ureTempo: '템포', ureGuard: '가디언', hyMid: '미드 리더', hySponge: '스펀지', hySpin: '스핀 부스터', soFeather: '페더 스톰', soAngle: '앵글 헌터', soDual: '듀얼 코어', peFast: '썬더볼트', peSoft: '소프트 터치', peGrip: '스핀 크래커' });
+for (const [k, acc] of [['plRocket', '#ffd84a'], ['plRail', '#4aa3ff'], ['plSlam', '#ff5a4e'], ['ureBoom', '#ffd0a0'], ['ureTempo', '#5a3a20'], ['ureGuard', '#e8c9a0'], ['hyMid', '#0f5f58'], ['hySponge', '#f4ff9a'], ['hySpin', '#b9fff0'], ['soFeather', '#ffffff'], ['soAngle', '#ffd84a'], ['soDual', '#27e1ff'], ['peFast', '#ffd84a'], ['peSoft', '#ffffff'], ['peGrip', '#1b1026']]) { const B = BALLS[k]; B.title = B.name; B.name = BALL_NAMES[k]; B.accent = acc; }
 const TRAITS = {
   spare:      { n: '스페어 마스터', d: '스페어 투구에서 조준 오차가 30% 줄어요', fx: { aimSp: 0.7 } },
   clearSpare: { n: '레이저', d: '조준 오차가 60% 줄어 보고 던진 곳에 그대로 가요', fx: { aim: 0.4 } },
@@ -2477,9 +2563,24 @@ const TRAITS = {
   sparklePearl: { n: '별똥별', d: '꺾인 뒤에도 조금씩 계속 휘어요', fx: { keep: 0.6 } },
   pbGhost:    { n: '유령 미끄럼', d: '40ft까지 미끄러지다 순간 꺾여요', fx: { late: [40, 0.45, 1.3] } },
   pbJack:     { n: '호박 폭탄', d: '일찍 둥글게 꺾이고 맞은 핀이 크게 튀어요', fx: { oilMul: 1.15, blast: 0.18 } },
+  plRocket:   { n: '로켓', d: '던진 속도가 6% 빨라요', fx: { speed: 1.06 } },
+  plRail:     { n: '레일', d: '레인 가장자리 기울기를 받지 않아요(스페어)', fx: { noEdge: 1 } },
+  plSlam:     { n: '슬래머', d: '포켓에 맞으면 핀이 물리대로 쓰러질 확률 30% → 60%', fx: { pc: 0.6 } },
+  ureBoom:    { n: '리커버리', d: '바깥 8보드 안에서 마찰이 1.4배', fx: { edge: 1.4 } },
+  ureTempo:   { n: '템포', d: '느릴수록 더, 빠를수록 덜 꺾여요', fx: { spd: 0.9 } },
+  ureGuard:   { n: '레인 보호', d: '오일을 걷어 내는 양이 보통 우레탄의 1/3', fx: { absorb: 0.2 } },
+  hyMid:      { n: '미드 리드', d: '18~32ft 구간에서 마찰이 1.8배', fx: { mid: [18, 32, 1.8] } },
+  hySponge:   { n: '스펀지', d: '오일을 걷어 내는 양이 보통 하이브리드의 1.5배', fx: { absorb: 1.3 } },
+  hySpin:     { n: '스핀 부스터', d: '손을 떠날 때 회전수가 15% 더 붙어요', fx: { rpmMul: 1.15 } },
+  soFeather:  { n: '페더', d: '13.4파운드(6.1kg)로 가볍고 던진 속도가 4% 빨라요', fx: { mass: 6.1, speed: 1.04 } },
+  soAngle:    { n: '앵글 헌터', d: '비스듬히 갈수록 마찰이 최대 1.9배', fx: { ang: 0.9 } },
+  soDual:     { n: '듀얼 코어', d: '스페어 투구에서는 마찰이 45%로 줄어요', fx: { spMul: 0.45 } },
+  peFast:     { n: '썬더', d: '빠를수록 더, 느릴수록 덜 꺾여요', fx: { spd: -0.8 } },
+  peSoft:     { n: '소프트 터치', d: '회전이 적을수록 더 꺾여요', fx: { rev: -1.3 } },
+  peGrip:     { n: '스핀 크래커', d: '공과 핀 사이 마찰이 2.5배', fx: { pinFric: 0.3 } },
 };
 const traitHtml = B => B.trait ? `<p class="trait"><b>${B.trait.n}</b><span>${B.trait.d}</span></p>` : '';
-for (const k in TRAITS) { const B = BALLS[k]; if (!B) continue; B.trait = TRAITS[k]; B.fx = TRAITS[k].fx; if (B.fx.mass) B.mass = B.fx.mass; }
+for (const k in TRAITS) { const B = BALLS[k]; if (!B) continue; B.trait = TRAITS[k]; B.fx = TRAITS[k].fx; if (B.fx.mass) B.mass = B.fx.mass; if (B.fx.absorb) B.absorb = B.fx.absorb; if (B.fx.pinFric) B.pinFric = B.fx.pinFric; }
 const SHOP_BALLS = Object.keys(BALLS).filter(k => BALLS[k].price > 0);
 /* ================= 스페어 연습 배치 ================= */
 const SPARES = [
@@ -2503,7 +2604,7 @@ const STAGES = [
   { name: 'E', learn: '스트라이크 감 잡기', tasks: [
       { id: 'g130', name: '10프레임 경기 130점 이상', need: 1 },
       { id: 'strikes', name: '스트라이크 10회', need: 10 }],
-    unlock: {} },
+    unlock: { patterns: ['block'] } },
   { name: 'D', learn: '훅, 포켓 진입각, 회전', tasks: [
       { id: 'pocket4', name: '진입각 3.5° 이상으로 포켓 히트 5회', need: 5 },
       { id: 'turkey', name: '스트라이크 3연속', need: 1 }],
@@ -2511,14 +2612,14 @@ const STAGES = [
   { name: 'C', learn: '스페어 마무리와 안정된 점수', tasks: [
       { id: 'g160', name: '10프레임 경기 160점 이상', need: 1 },
       { id: 'spares', name: '스페어 처리 15회', need: 15 }],
-    unlock: {} },
+    unlock: { patterns: ['crown'] } },
   { name: 'B', learn: '패턴과 공 특성에 맞춘 조정', tasks: [
       { id: 'p180', name: '서로 다른 패턴 3개에서 180점 이상', need: 3 }],
     unlock: { balls: [], patterns: ['long'] } },
   { name: 'A', learn: '레인 변화와 상대 전략', tasks: [
       { id: 'g220', name: '10프레임 경기 220점 이상', need: 1 },
       { id: 'five', name: '스트라이크 5연속', need: 1 }],
-    unlock: {} },
+    unlock: { patterns: ['taper'] } },
   { name: 'S', learn: '최고 등급', tasks: [], unlock: {} },
 ];
 const GRADE_COL = { F: '#9a95a8', E: '#3fc98a', D: '#38b6ff', C: '#5a7bff', B: '#b25cff', A: '#ff8a2a', S: '#ffd23a' };
@@ -2539,6 +2640,9 @@ let meta = {
 const META0 = JSON.stringify(meta);   // 처음 상태(새 계정을 처음부터 시작할 때 써요)
 try { const m = JSON.parse(localStorage.getItem('pincrash5-meta') || '{}'); Object.assign(meta, m); } catch (e) {}
 migGrade(meta);
+// 지난 등급에서 열렸어야 할 패턴(나중에 추가된 것 포함)을 열어요
+function syncUnlock(m) { if (!m || !Array.isArray(m.patterns)) return; for (let i = 0; i < Math.min(m.stage | 0, STAGES.length); i++) for (const p of STAGES[i].unlock.patterns || []) if (!m.patterns.includes(p)) m.patterns.push(p); }
+syncUnlock(meta);
 if (!meta.pid) meta.pid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 if (!meta.nick) meta.nick = '볼러' + Math.floor(1000 + Math.random() * 9000);
 if (window.__PID) meta.pid = window.__PID;
@@ -3904,6 +4008,7 @@ function updateCamera(dt, rdt) {
     else if (cam === 'classic') { look = deckC; fov = rig.vfovBase * 0.55; k = 8; }
   } else if (mode === 'sweep') { k = 7; z = 1; }
   else { pos = T3(0, deckMid - 150, 92); look = deckC; k = 3; }
+  ({ pos, look, fov, k } = cupCam(rdt, pos, look, fov, k));
   rig.pos.set(k, z); rig.look.set(k, z);
   rig.pos.step(pos, rdt); rig.look.step(look, rdt);
   const fk = 30, fc = 2 * Math.sqrt(fk) * 0.75;
@@ -3950,6 +4055,7 @@ const BOWLER = (() => {
   const ARM = { R: { UA: 11.28, FA: 7.70 }, L: { UA: 10.78, FA: 8.32 } };
   const APPROACH = 66, TOE = 3.6, FOUL_GAP = 1.0;
   // 슬라이드(2026-12-08 대표님 「마지막 스텝을 뒷발로 밀며 살짝 앞으로 미끄러지게, 스텝은 그대로, 파울 선은 넘지 않게 → 뒤에서 시작」): 어프로치 전체를 SLIDE만큼 뒤로 물리고, 드라이브→릴리스 구간에서 그만큼 더 미끄러져요(릴리스 자리는 그대로)
+  const CW_BACK = 30;   // 커티시 대기: 어드레스 줄 뒤로 물러서는 거리(인치)
   const SLIDE = 12 * KS;   // 어프로치 길이, 발목→발끝, 파울 선과 발끝 사이 최소 간격
   const SHOE_TIP = 2.3;   // 트리포 모델 신발 앞끝은 뼈대 발끝(j.toe)보다 2.05인치 앞(스킨 메시 꼭짓점으로 잼) + 여유
   const j = {};
@@ -4190,6 +4296,20 @@ const BOWLER = (() => {
     if (TWL.rest) { TWL.rest.position.x = RET.RX; TWL.rest.scale.x = -s; }   // 수건은 볼러 쪽 가장자리에
     if (shift) { root.position.x += shift; if (B.rel) B.rel.x += shift; B.x = (B.x || 0) + shift; }
     B.cross = !!cross;
+    if (cross && B.court) pairSwap(shift);
+  }
+  /* ---- 리그 상대의 레인 교대(2026-12-09 대표님 「나 순간이동 할 때 봇 캐릭터도 같이 순간이동 하지 않고 … 봇 투구 및 핀세팅 될 때까지 대기」)
+     짝 레인(자리 1)은 세상을 옮겨도 늘 자리 1이라, 그대로 두면 상대가 나와 같이 순간이동해요.
+     → 교대 순간 지금 서 있는 곳(세상 좌표, 옮긴 만큼 더해서)에서 리턴기 뒤로 돌아 새 레인 쪽으로 걸어가요. 아직 던지는 중이면(건너뛰기) 그 투구는 끝낸 것으로 */
+  const pairNpc = () => NPCS.find(o => o.on && o.L && o.L.k === 1);
+  function pairSwap(shift) {
+    const n = pairNpc(); if (!n) return;
+    if (n.sim || n.roll) { n.sim = null; n.roll = null; n.ball.visible = false; }
+    if (n.ps || n.S) npcPsFinish(n, 'full');
+    n.rack = null; if (!n.S) npcPinsReset(n);
+    n.fdone = false; n.park = false; n.rw = null;
+    n.xw = { fx: n.root.position.x + shift, fz: n.root.position.z, way: null };
+    n.ph = 'xret'; n.t = 0;
   }
   /* ---- 볼 타월(2026-12-03 대표님 「볼 집기 전에 볼 타올로 볼 닦는 모션」) ----
      리턴기 볼러 쪽 가장자리에 걸쳐 둔 수건(rest)을 오른손으로 집어, 고른 공을 문질러 닦고, 그 자리 가장자리에 내려놓아요.
@@ -4310,6 +4430,9 @@ const BOWLER = (() => {
   }
   const pickZ = () => (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1;   // 받침 앞에 서는 자리(z)
   const angNear = (a, ref) => a - Math.PI * 2 * Math.round((a - ref) / (Math.PI * 2));
+  // 꺾인 길 만들기: 점 [[x, z], …] → { way, segs, len } (wayAt에 넘겨요)
+  function mkWay(pts) { const segs = []; let len = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(l); len += l; } return { way: pts, segs, len }; }
+  const _wo = [0, 0, 0];
   // 꺾인 길(way) 위 거리 d의 자리 → out[x, z, 진행 방향 yaw]
   function wayAt(k, d, out) {
     for (let i = 0; i < k.segs.length; i++) {
@@ -4559,6 +4682,7 @@ const BOWLER = (() => {
       const up = S.pins.filter(p => S.pinStanding(p)).map(p => p.id).sort((a, b) => a - b);
       const first = R.n0 === 10 && !n.rack;
       n.rack = first && up.length ? up : null;   // 첫 공에 남으면 다음은 스페어, 아니면 새 10핀
+      if (!n.rack) n.fdone = true;   // 한 프레임 끝(스트라이크·두 번째 공) — 리그 상대는 레인 교대까지 기다려요
       npcPsStart(n, n.rack ? 'respot' : 'full');
     }
   }
@@ -4653,6 +4777,7 @@ const BOWLER = (() => {
     if (n.shot && npcSimOk()) { try { npcThrow(n); return; } catch (e) { console.warn('npc sim', e); n.S = null; n.shot = null; } }
     n.roll = { t: 0, xs, xp: 2.4 + (Math.random() - 0.5) * 3, T: 2.2 + Math.random() * 0.5, hit: false, d: BALL_START_Y };
     n.leave = Math.random() < 0.6 ? [] : NPC_LEAVE[Math.floor(Math.random() * NPC_LEAVE.length)];
+    n.fdone = true;   // 그림 방식은 한 번 던지면 한 프레임
   }
   function npcPinsHit(n, P, xp) {
     if (!P) return;
@@ -4686,15 +4811,37 @@ const BOWLER = (() => {
     if (n.ph === 'addr' && t >= n.wait && !n.ps && !n.sim && !npcHold(n)) go('back');   // 핀세터가 다 세울 때까지 기다려요 · 커티시(옆 레인이 먼저면 기다려요)
     if (n.ph === 'back' && t >= NT.back) go('fwd');
     if (n.ph === 'fwd' && t >= NT.fwd) { npcRelease(n, n.bx); go('after'); }
-    if (n.ph === 'after' && t >= NT.after) { n.from = { x: n.x, z: n.z }; go('ret'); }
-    if (n.ph === 'ret' && t >= NT.ret) { if (!n.S) npcPinsReset(n); go('grab'); }
+    const RXl = L.rx - L.lx, sN = Math.sign(RXl) || 1, px = RXl - sN * 17, pz = RET ? slotZ(0) - 4 : 72, faceRet = -sN * Math.PI / 2, zP = (RET ? slotZ(0) : 76) + 24;
+    // 리그 상대(짝 레인, 대회): 한 프레임을 마치면 리턴기 뒤(zP)에서 기다렸다가, 내가 레인을 옮기면 걸어서 다른 레인으로 가요(pairSwap → xret)
+    if (n.ph === 'after' && t >= NT.after) {
+      n.from = { x: n.x, z: n.z }; n.park = !!(B.court && L.k === 1 && n.fdone);
+      n.rw = n.park ? mkWay([[n.x, n.z], [px, zP], [RXl, zP]]) : null; n.retT = n.rw ? Math.max(NT.ret, n.rw.len / 55) : NT.ret;
+      go('ret');
+    }
+    if (n.ph === 'ret' && t >= (n.retT || NT.ret)) { if (!n.S) npcPinsReset(n); go(n.park ? 'park' : 'grab'); }
+    if (n.ph === 'xret' && n.xw && n.xw.T && t >= n.xw.T) { n.xw = null; go('grab'); }
     if (n.ph === 'grab' && t >= NT.grab) { n.bx = 6 + Math.random() * 9; npcPlan(n); n.wait = 1.2 + Math.random() * 3.5; go('walk'); }
     if (n.ph === 'walk' && t >= NT.walk) go('addr');
     const PS = POSES[n.st], off = relOff(n.st, 1);
     const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS, xA = n.bx - off.x;
-    const RXl = L.rx - L.lx, sN = Math.sign(RXl) || 1, px = RXl - sN * 17, pz = RET ? slotZ(0) - 4 : 72, faceRet = -sN * Math.PI / 2;
     let pose, x = xA, z = zSt, yaw = 0, hold = true;
-    if (n.ph === 'addr') { pose = Object.assign({}, PS.address); const br = Math.sin(B.t * 2.2 + n.i * 1.7) * 0.02; pose.lean += br; pose.elR += br; }
+    if (n.ph === 'park') {   // 리턴기 뒤에서 레인을 보며 기다려요(공은 리턴기에)
+      hold = false; x = RXl; z = zP;
+      pose = Object.assign({}, WATCH); const br = Math.sin(B.t * 2 + n.i * 1.3) * 0.02; pose.lean += br; pose.elR += br; pose.elL += br;
+    } else if (n.ph === 'xret') {   // 레인 교대: 지금 자리 → 리턴기 뒤로 돌아 → 새 레인 쪽 받침 앞(세상 좌표 길)
+      hold = false;
+      if (!n.xw.way) {
+        const mx = RET ? RET.RX - RET.side * 17 : 1e9, F = [n.xw.fx, n.xw.fz], tx = L.lx + px;
+        let x1 = F[0]; if (Math.abs(x1 - mx) < 16) x1 = mx + (x1 >= mx ? 16 : -16);   // 리턴기 앞에 막 선 내 볼러를 비켜 가요
+        Object.assign(n.xw, mkWay([F, [x1, Math.max(F[1], zP)], [tx, zP], [tx, pz]]));
+        n.xw.T = Math.max(1.2, n.xw.len / 50);
+      }
+      const e = clamp(t / n.xw.T, 0, 1), d = n.xw.len * ease(e), o = wayAt(n.xw, d, _wo);
+      x = o[0] - L.lx; z = o[1];
+      yaw = angNear(o[2], 0); yaw += (angNear(faceRet, yaw) - yaw) * ease(clamp((e - 0.75) / 0.25, 0, 1));
+      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+    }
+    else if (n.ph === 'addr') { pose = Object.assign({}, PS.address); const br = Math.sin(B.t * 2.2 + n.i * 1.7) * 0.02; pose.lean += br; pose.elR += br; }
     else if (n.ph === 'back') { const r = backPose(PS, ease(t / NT.back)); pose = r.pose; z = zSt + (zRel - zSt) * r.pr; }
     else if (n.ph === 'fwd') {
       const u = clamp(t / NT.fwd, 0, 1);
@@ -4710,11 +4857,17 @@ const BOWLER = (() => {
       n.x = x; n.z = z;
     } else if (n.ph === 'ret') {   // 리턴기로 걸어가요(걷는 쪽을 보다가 리턴기 쪽으로)
       hold = false;
+      if (n.rw) {   // 리그 상대가 한 프레임을 마치면: 리턴기 옆을 지나 뒤(기다리는 자리)로, 마지막엔 레인 쪽을 봐요
+        const e = ease(clamp(t / n.retT, 0, 1)), d = n.rw.len * e, o = wayAt(n.rw, d, _wo);
+        x = o[0]; z = o[1]; yaw = angNear(o[2], 0) * ease(clamp(e / 0.2, 0, 1)); yaw *= 1 - ease(clamp((e - 0.8) / 0.2, 0, 1));
+        pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+      } else {
       const f = n.from || { x: xA, z: zRel }, e = ease(clamp(t / NT.ret, 0, 1)), d = Math.hypot(px - f.x, pz - f.z) * e;
       x = f.x + (px - f.x) * e; z = f.z + (pz - f.z) * e;
       const hd = Math.atan2(-(px - f.x), -(pz - f.z)), fr = angNear(faceRet, hd);
       yaw = hd * ease(clamp(e / 0.25, 0, 1)); yaw += (fr - hd) * ease(clamp((e - 0.65) / 0.35, 0, 1)) * (e > 0.65 ? 1 : 0);
       pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+      }
       pose = mix(WATCH, pose, ease(clamp(t / 0.4, 0, 1)));
     } else if (n.ph === 'grab') {   // 숙여 두 손으로 들어 올려요
       x = px; z = pz; yaw = faceRet;
@@ -4735,7 +4888,7 @@ const BOWLER = (() => {
       anchor.getWorldPosition(_np);
       if (n.ph === 'grab' && t < 1.0 && RET) { const e = ease(clamp((t - 0.55) / 0.45, 0, 1)); _w.set(L.rx, RET.cy, slotZ(0)); _np.lerp(_w, 1 - e); }
       n.ball.position.copy(_np); n.ball.visible = true;
-    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab')) { n.ball.position.set(L.rx, RET.cy, slotZ(0)); n.ball.visible = true; }   // 돌아온 공이 받침에
+    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab' || n.ph === 'park' || n.ph === 'xret')) { n.ball.position.set(L.rx, RET.cy, slotZ(0)); n.ball.visible = true; }   // 돌아온 공이 받침에
     npcRetarget(n);
     n.root.position.copy(root.position); n.root.rotation.y = yaw; n.root.scale.setScalar(n.sz);
   }
@@ -5171,7 +5324,7 @@ const BOWLER = (() => {
         const r = pickPose(PS, x, zSt); pose = r.pose; x = r.x; z = r.z;
       }
       else if (swing && swing.phase !== 'grab') {
-        const s = swing;
+        const s = swing; B.cw = 0;
         if (s.phase === 'back') {
           // 팔·상체는 지금 당긴 만큼, 발은 가장 많이 당긴 만큼(뒤로 걷지 않게)
           const arm = backPose(PS, s.cur + Math.max(0, s.cur - 1) * 0.3), legs = backPose(PS, s.depth);
@@ -5190,6 +5343,9 @@ const BOWLER = (() => {
       } else {
         pose = Object.assign({}, PS.address); pose.lean += breathe; pose.elR += breathe; z = zSt;
         if (swing && swing.phase === 'grab') { pose.shR += 0.12; pose.elR -= 0.15; }
+        // 커티시 대기(2026-12-09 「커티시 대기할 때도 … 어드레스 라인 뒤에서 대기」): 공을 든 채 CW_BACK만큼 뒤로 물러섰다가 끝나면 다시 앞으로
+        const cw0 = B.cw || 0; B.cw = cw0 + ((B.cwOn && !swing ? 1 : 0) - cw0) * Math.min(1, rdt * 2.4);
+        if (B.cw > 0.002) { const d = B.cw * CW_BACK; z = zSt + d; walkLegs(pose, d, clamp(Math.abs(B.cw - cw0) / Math.max(rdt, 1e-3) * 1.6, 0, 1), 0); }
       }
       B.x = x; B.z = z; B.rel = { x, z: zRel };
       B.last = pose;
@@ -5279,7 +5435,15 @@ const BOWLER = (() => {
     setNpcLanes(lanes, rets) { npcLanes = lanes || []; npcRets = rets || []; },
     get npcs() { return NPCS; }, npcTick(dt) { npcTick(dt); },   // 시험용(tools/s_npc.js)
     // 대회(2026-12-09): 커티시 켜기(meUp = 내가 어프로치에 올라가 있는지), 기다리는 사람 켜기. neighborUp = 바로 옆 레인이 던지는 중
-    setCourtesy(on, meUp) { B.court = !!on; B.meUp = meUp || null; },
+    setCourtesy(on, meUp) {
+      B.court = !!on; B.meUp = meUp || null; B.cwOn = false;
+      for (const n of NPCS) { n.fdone = false; n.park = false; n.rw = null; if (n.ph === 'park' || n.ph === 'xret' || n.ph === 'ret') { n.ph = 'addr'; n.t = 0; n.xw = null; } }   // 새 게임: 리그 상대는 제 레인에서 새로
+    },
+    // 레인 교대해도 되는지: 리그 상대가 한 프레임을 다 던지고 핀세터까지 끝났어요(상대가 없으면 늘 됨)
+    get pairReady() { const n = pairNpc(); return !n || (!!n.fdone && !n.ps && !n.sim && !n.roll); },
+    // 커티시로 기다리는 중: 내 볼러가 어드레스 줄 뒤로 물러서요(courtBack 0~1 = 물러선 정도)
+    courtWait(on) { B.cwOn = !!on; },
+    get courtBack() { return B.cw || 0; },
     setCrowd(on) { B.crowd = !!on; },
     get neighborUp() { return neighborUp(); },
     setSide,
@@ -5351,7 +5515,7 @@ const LANE_KIND = [
 ];
 function laneOil(pat, c, grid) {
   const P = PATTERNS[pat];
-  PHYS.fillOil(grid, { len: P.len + c.len, amount: b => P.amount(b) * c.vol * (b <= 7 || b >= 33 ? c.out : 1) });
+  PHYS.fillOil(grid, { len: P.len + c.len, amount: (b, ft) => P.amount(b, ft) * c.vol * (b <= 7 || b >= 33 ? c.out : 1) });
   return grid;
 }
 function makeLanes(pat, n) {
@@ -5420,6 +5584,8 @@ function syncLaneSide() {
   const shift = moved ? -BOWLER.retSide * PAIR_D : 0;
   // 카메라는 옛 레인에서 미끄러져 오지 않고 바로 새 레인을 비춰요(2026-12-09 「걸어서 레인 바꾸는 애니메이션 제거」)
   if (shift) remapLanes();
+  if (shift && session && session.lwaitCam) { rig.pos.p.x += shift; rig.look.p.x += shift; }   // 레인 교대 대기 화면(두 레인 가운데에서 새 레인을 보던 카메라)에서 그대로 이어서
+  if (session) session.lwaitCam = false;
   BOWLER.setSide(rs, shift, moved);
   placeLanes(rs);
   laneSideSess = session; laneSideNo = LN ? LN.no : null;
@@ -5448,6 +5614,7 @@ function startRoll() {
   buildPinMeshes();
   makeOilMapTex();
   balls3dHide();
+  session.courtSkip = false; session.lwait = null;
   mode = 'aim'; firstContact = false; lastThrow = lastThrow;
   ballX = 0; aimOff = 0;   // 매 투구: 공은 레인 정중앙, 조준점도 정중앙에서 시작
   $('#hud').hidden = false; $('#bottomBar').hidden = false; $('#settingsBtn').hidden = false;
@@ -5462,12 +5629,12 @@ function throwBall(p) {
   const F0 = session.frames && session.frames[session.fi];
   const firstBall = session.kind === 'spare' ? false : session.kind === 'game' ? !!F0 && (F0.rolls.length === 0 || session.rack === 'full') : sim.pins.length === 10;
   const FX = BALLS[curBall].fx || {}, errK = firstBall ? FX.aim || 1 : FX.aimSp || FX.aim || 1;   // 특색: 조준 오차 줄임
-  const params = { x: x0, angle: Math.atan2(xt - x0, (ARROW_Y - BALL_START_Y) * IN) + (p.err || 0) * errK, speed: p.speed, rpm: p.rpm, axis: p.axis, hand: settings.hand, sp: firstBall ? 0 : 1 };
+  const params = { x: x0, angle: Math.atan2(xt - x0, (ARROW_Y - BALL_START_Y) * IN) + (p.err || 0) * errK, speed: p.speed * (FX.speed || 1), rpm: p.rpm * (FX.rpmMul || 1), axis: p.axis, hand: settings.hand, sp: firstBall ? 0 : 1 };
   const before = { rackSent: session.rack === 'full' && sim.pins.length === 10 ? 'full' : sim.pinState(), rack: sim.pinState(), oil: session.oil.slice(), ball: curBall, n: sim.pins.length, ids: sim.pins.map(p => p.id).sort((a, b) => a - b) };
   const spareShot = session.kind === 'spare' || sim.pins.length < 10;
   const crz = crazyRule();
   sim.throw(params, crazyBall(BALLS[curBall], crz));
-  lastThrow = { crz: crz && crz.id, params, before, perfect: p.perfect, kmh: p.speed * 3.6, rpm: Math.round(p.rpm), axis: Math.round(p.axis), thumb: p.thumb || null, ball: curBall, assist: assistOn(), spareShot, stance: boardOf(ballX), target: boardOf(ballX + aimOff), style: curStyle() };
+  lastThrow = { crz: crz && crz.id, params, before, perfect: p.perfect, kmh: params.speed * 3.6, rpm: Math.round(params.rpm), axis: Math.round(p.axis), thumb: p.thumb || null, ball: curBall, assist: assistOn(), spareShot, stance: boardOf(ballX), target: boardOf(ballX + aimOff), style: curStyle() };
   BOWLER.released(curStyle(), ballX, settings.hand);
   beginRoll(false);
   if (session.online) netThrow(lastThrow);
@@ -5771,6 +5938,7 @@ function warmEnd(skip) {
 function finishSweep() {
   const S = session, f = S && S.afterSweep;
   if (f) { S.afterSweep = null; f(); return; }
+  if (cupLaneWait()) return;   // 대회: 리그 상대가 아직 다음 레인에서 치는 중이면 기다려요(sweep 그대로, 매 프레임 다시 봐요)
   startRoll();
 }
 function gameOver() {
@@ -6204,7 +6372,7 @@ function drawSpeedGraph(d) {
 const SB_URL = 'https://lwktgxvacgvyyvwnrree.supabase.co';
 const SB_KEY = 'sb_publishable_lcH8wxhmzLhHct6ABxCNPg_i5ysmpCh';
 const NET = { kind: null, sb: null, room: null, lobby: null, q: null, qTimer: 0, match: null, connecting: null };
-const NET_V = 12;   // 물리(공 특색)가 바뀌면 올려요: 버전이 다르면 같은 투구도 결과가 달라져서 서로 매칭하지 않아요
+const NET_V = 13;   // 물리(공 특색)가 바뀌면 올려요: 버전이 다르면 같은 투구도 결과가 달라져서 서로 매칭하지 않아요
 /* 같은 기기에서 탭 두 개로 열어도 서로 다른 사람으로 보이도록 탭마다 다른 접속 ID */
 // 접속 ID: 같은 탭에서는 새로고침해도 그대로(경기에 다시 들어가려면 같은 ID여야 해요)
 const MYID = (() => { const k = 'pc-myid', base = (window.__PID || meta.pid) + '.'; try { const v = sessionStorage.getItem(k); if (v && v.startsWith(base)) return v; const n = base + Math.random().toString(36).slice(2, 6); sessionStorage.setItem(k, n); return n; } catch (e) { return base + Math.random().toString(36).slice(2, 6); } })();
@@ -7093,6 +7261,7 @@ const perfectWin = () => asst('widePerfect') ? 90 : 45;
 cv.addEventListener('pointerdown', e => {
   audio.resume();
   const p = localPt(e);
+  if (!gesture && !swing && cupTap()) return;
   if (mode !== 'aim' || gesture || swing) return;
   if (BOWLER.busy) { BOWLER.skip(); return; }
   if (NET.match && NET.match.selfDown) { toast('연결이 돌아오면 던질 수 있어요'); return; }
@@ -7382,12 +7551,11 @@ function cupTable(C, n) {
 }
 let CUP_VIEW = null;
 function cupShow(C, fin) {
-  const n = Math.min(C.gi, CUP_G), { rows, html } = cupTable(C, n), me = rows.find(r => r.me), top = rows[0], cut = rows[CUP_CUT - 1];
+  const n = Math.min(C.gi, CUP_G), { rows, html } = cupTable(C, n), me = rows.find(r => r.me);
   CUP_VIEW = { fin };
   $('#crTitle').textContent = fin ? 'FINAL STANDINGS' : `GAME ${n} RESULT`;
-  const gap = me.rank <= CUP_CUT ? `10위 안 · 11위와 ${me.tot - rows[CUP_CUT].tot}점 차` : `10위까지 ${cut.tot - me.tot}점`;
   const head = `<section class="cup-me ${fin && me.rank <= CUP_CUT ? 'top' : ''}"><div class="cm-l"><em>${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><b>${fin ? '최종' : `${n}게임 뒤`} <span>${me.rank}</span>위 <small>/ ${CUP_N}명</small></b>`
-    + `<p>이번 게임 <b>${C.my[n - 1]}</b>점 · 합계 <b>${me.tot}</b> · 에버 <b>${me.avg.toFixed(1)}</b></p><p class="cm-sub">1위 ${esc(top.name)} ${top.tot}점(에버 ${top.avg.toFixed(1)}) · ${gap}</p></div></section>`;
+    + `</div></section>`;   // 아래 점수 문구(이번 게임·합계·에버·1위·10위 차)는 2026-12-09 대표님 지시로 뺌 — 표에 다 있어요
   const M = cupMeta(), L = M.last;
   const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>` : '';
   const btns = fin ? `<div class="cup-btns"><button class="cup-b2" id="crHome">대회 화면</button><button class="cup-b1" id="crAgain">같은 단계 다시</button></div>`
@@ -7396,7 +7564,7 @@ function cupShow(C, fin) {
   ['#menu', '#tour', '#results'].forEach(s => $(s).hidden = true);
   $('#cupRes').hidden = false; $('#cupRes').scrollTop = 0;
   const meRow = $('#crBody tr.me'); if (meRow) setTimeout(() => { const w = $('#crBody .cup-tw'); if (w) w.scrollTop = Math.max(0, meRow.offsetTop - w.clientHeight / 2); }, 30);
-  if (fin && me.rank <= 3) audio.strike(); else audio.ding();
+  if (fin) cupRankShow(me.rank, C, !!(L && L.up)); else audio.ding();
 }
 function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
 $('#cupRes').addEventListener('click', e => {
@@ -7441,15 +7609,105 @@ $('#tourBody').addEventListener('click', async e => {
 const cupMeUp = () => !!swing || (mode === 'roll' && rollT < 1.5);
 let cupWaitToast = 0;
 function cupCourtesyBlock() {
-  if (!session || !session.cup || !BOWLER.neighborUp) return false;
+  if (!session || !session.cup) return false;
+  if (BOWLER.courtBack > 0.1) return true;   // 어드레스 줄 뒤에서 앞으로 돌아오는 중
+  if (session.courtSkip || !BOWLER.neighborUp) return false;
   if (Date.now() - cupWaitToast > 1800) { cupWaitToast = Date.now(); toast('커티시: 옆 레인이 던지고 나면 올라가요'); }
   haptic([6, 30, 6]); return true;
 }
+/* 레인 교대·커티시 대기(2026-12-09 대표님 「나 순간이동 할 때 봇 캐릭터도 같이 순간이동 하지 않고 뷰를 살짝 뒤로 빼서 봇 투구 및 핀세팅 될 때까지 대기. 화면 터치하면 스킵」
+   「커티시도 화면 터치하면 스킵. 커티시 대기할 때도 뷰를 살짝 뒤로 빼서 어드레스 라인 뒤에서 대기」)
+   레인 교대: 핀세터가 끝나 다음 레인으로 옮길 차례인데 리그 상대(짝 레인)가 아직 그 레인에서 프레임을 치는 중이면, 옮기지 않고(sweep 그대로) 기다려요.
+   카메라는 두 레인 가운데 뒤에서 상대 레인을 봐요. 상대가 다 던지고 핀이 세워지면 그때 옮기고(상대는 걸어서 내 옛 레인으로), 화면을 누르면 바로 옮겨요 */
+function cupLaneWait() {
+  const S = session; if (!S || !S.cup || mode !== 'sweep') return false;
+  const LN = laneNow(S);
+  if (!LN || laneSideSess !== S || laneSideNo == null || LN.no === laneSideNo) return false;
+  if (BOWLER.pairReady) { if (S.lwait) { S.lwait = null; S.lwaitCam = true; } return false; }
+  if (!S.lwait) S.lwait = { t0: performance.now() };
+  return true;
+}
+const cupCourtOn = () => !!session && !!session.cup && mode === 'aim' && !swing && !BOWLER.busy && !session.courtSkip && BOWLER.neighborUp;
+// 화면 누르기: 레인 교대 대기면 바로 옮기고, 커티시 대기면 이번 투구는 기다리지 않아요
+function cupTap() {
+  const S = session; if (!S || !S.cup) return false;
+  if (mode === 'sweep' && S.lwait) { S.lwait = null; S.lwaitCam = true; audio.tick(); startRoll(); return true; }
+  if (cupCourtOn()) { S.courtSkip = true; audio.tick(); return true; }
+  return false;
+}
+// 대기 화면 카메라: 커티시 = 조준 구도에서 뒤로 조금 · 레인 교대 = 두 레인 가운데 뒤에서 상대 레인
+const CUPV = { c: 0 };
+function cupCam(rdt, pos, look, fov, k) {
+  const S = session;
+  CUPV.c += ((cupCourtOn() || BOWLER.courtBack > 0.05 && mode === 'aim' && !swing ? 1 : 0) - CUPV.c) * Math.min(1, rdt * 2.6);
+  if (CUPV.c > 0.002 && mode === 'aim') { pos = pos.clone(); pos.z += 64 * CUPV.c; pos.y += 12 * CUPV.c; fov *= 1 + 0.08 * CUPV.c; k = Math.min(k, 6); }
+  if (S && S.cup && S.lwait && mode === 'sweep') {
+    const rs = BOWLER.retSide, b = CAM_BACK + 90, h = CAM_H + 22;
+    pos = T3(rs * PAIR_D * 0.5, -b, h); look = T3(rs * PAIR_D * 0.85, 600, CAM_LOOK_Z(b, h)); fov = rig.vfovBase * AIM_ZOOM * 1.08; k = 4;
+  }
+  return { pos, look, fov, k };
+}
 function cupHudTick() {
   const el = $('#courtesy'); if (!el) return;
-  const on = !!session && !!session.cup && mode === 'aim' && !swing && BOWLER.neighborUp;
-  if (el.hidden === on) el.hidden = !on;
+  const S = session, lw = !!S && !!S.cup && mode === 'sweep' && !!S.lwait, co = !lw && cupCourtOn();
+  BOWLER.courtWait(co);
+  const st = lw ? 'l' : co ? 'c' : '';
+  if (el.dataset.st !== st) {
+    el.dataset.st = st;
+    if (st) el.innerHTML = (st === 'l' ? '레인 교대 · <b>옆 레인 투구·핀 정리 중</b>' : '커티시 · <b>옆 레인 투구 중</b>') + '<small>화면을 누르면 건너뛰어요</small>';
+  }
+  if (el.hidden === !!st) el.hidden = !st;
 }
+
+/* 최종 순위 연출(2026-12-09 대표님 「대회 끝났을 때 순위 애니메이션(등수별로 화려함 차등)」)
+   순위 숫자가 60에서 내 순위까지 굴러 내려온 뒤 등수에 따라: 1위 = 금 트로피·빛줄기·꽃가루 가득·번쩍 / 2·3위 = 은·동 메달·빛줄기·꽃가루 /
+   4~10위 = TOP 10 리본·반짝이 / 11~30위 = 배지만 / 31위 아래 = 담백하게. 화면(또는 버튼)을 누르면 순위표 */
+const CUP_TIER = r => r === 1 ? 1 : r <= 3 ? 2 : r <= CUP_CUT ? 3 : r <= 30 ? 4 : 5;
+const CR_ICON = {
+  trophy: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 18h60v14c0 26-12 42-30 46-18-4-30-20-30-46z" fill="#ffd84a" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><path d="M30 26H14c0 18 8 28 20 30M90 26h16c0 18-8 28-20 30" fill="none" stroke="#1b1026" stroke-width="5" stroke-linecap="round"/><path d="M52 78h16l3 16H49z" fill="#f3b22a" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><rect x="34" y="94" width="52" height="14" rx="4" fill="#ff5a4e" stroke="#1b1026" stroke-width="5"/><path d="M44 28c0 18 5 30 12 36" fill="none" stroke="#fff6c2" stroke-width="5" stroke-linecap="round"/><path d="M60 36l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff" stroke="#1b1026" stroke-width="3" stroke-linejoin="round"/></svg>',
+  medal: c => `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M38 8h18l10 34H48zM82 8H64L54 42h18z" fill="#4aa3ff" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="74" r="34" fill="${c}" stroke="#1b1026" stroke-width="5"/><circle cx="60" cy="74" r="24" fill="none" stroke="rgba(27,16,38,.35)" stroke-width="3"/><path d="M44 62c4-8 10-12 18-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg>`,
+  ribbon: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M40 70l-12 40 16-8 10 14 8-38M80 70l12 40-16-8-10 14-8-38" fill="#ff5a4e" stroke="#1b1026" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="52" r="38" fill="#4ad6ff" stroke="#1b1026" stroke-width="5"/><circle cx="60" cy="52" r="28" fill="#fff" stroke="#1b1026" stroke-width="4"/><text x="60" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="26" fill="#1b1026">10</text></svg>',
+};
+let crTimer = 0;
+function cupRankShow(rank, C, up) {
+  const el = $('#cupRank'); if (!el) return;
+  const tier = CUP_TIER(rank), still = reduceMotion;
+  const ttl = tier === 1 ? 'CHAMPION' : tier === 2 ? (rank === 2 ? '2ND PLACE' : '3RD PLACE') : tier === 3 ? 'TOP 10' : 'FINISH';
+  const col = tier === 1 ? '#ffd84a' : tier === 2 ? (rank === 2 ? '#dfe6f0' : '#f0a868') : tier === 3 ? '#4ad6ff' : tier === 4 ? '#c7b3ff' : '#9d93b5';
+  const icon = tier === 1 ? CR_ICON.trophy : tier === 2 ? CR_ICON.medal(col) : tier === 3 ? CR_ICON.ribbon : '';
+  const nConf = still ? 0 : [0, 80, 40, 16, 0, 0][tier], cc = tier === 1 ? ['#ffd84a', '#fff3b8', '#ff5a4e', '#ffffff', '#f3b22a'] : ['#ff3d9a', '#27e1ff', '#ffd23a', '#a46bff', '#ffffff'];
+  const conf = Array.from({ length: nConf }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--d:${(Math.random() * (tier === 1 ? 1.6 : 1)).toFixed(2)}s;--r:${Math.round(Math.random() * 900 - 450)}deg;--c:${cc[i % 5]};--s:${(0.6 + Math.random() * 0.8).toFixed(2)}"></i>`).join('');
+  const spark = tier === 3 && !still ? Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--d:${(i * 0.05).toFixed(2)}s"></i>`).join('') : '';
+  const sub = up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : tier === 1 ? `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} 우승!` : tier === 2 ? `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} ${rank}위 입상` : tier === 3 ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`;
+  el.style.setProperty('--rc', col);
+  el.className = `t${tier}${still ? ' still' : ''}`;
+  el.innerHTML = `${tier <= 2 ? '<div class="cr-rays"></div>' : ''}<div class="cr-conf">${conf}</div><div class="cr-box">`
+    + `<em class="cr-lv">${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><div class="cr-ttl">${ttl}</div>`
+    + `<div class="cr-mid">${icon ? `<span class="cr-ico">${icon}</span>` : ''}${spark ? `<span class="cr-spk">${spark}</span>` : ''}<span class="cr-ring"></span><span class="cr-ring r2"></span></div>`
+    + `<div class="cr-rank"><b id="crNum">${still ? rank : CUP_N}</b><span>위</span><small>/ ${CUP_N}명</small></div>`
+    + `<p class="cr-sub">${sub}</p><button class="gu-ok" id="crOk">순위표 보기</button></div>`;
+  el.hidden = false; void el.offsetWidth; el.classList.add('go');
+  clearInterval(crTimer);
+  const num = $('#crNum'), T0 = performance.now(), DUR = still ? 0 : tier === 1 ? 1700 : tier <= 3 ? 1400 : 1000;
+  let last = CUP_N;
+  const land = () => {
+    num.textContent = rank; el.classList.add('land');
+    if (tier === 1) { audio.strike(); haptic([40, 50, 140]); setTimeout(() => !el.hidden && audio.ding(), 380); }
+    else if (tier === 2) { audio.strike(); haptic([30, 40, 80]); }
+    else if (tier === 3) { audio.ding(); haptic(30); }
+    else audio.tick(0.5);
+  };
+  if (!DUR) { land(); return; }
+  crTimer = setInterval(() => {
+    if (el.hidden) { clearInterval(crTimer); return; }
+    const u = Math.min(1, (performance.now() - T0) / DUR), v = Math.round(CUP_N - (CUP_N - rank) * (1 - Math.pow(1 - u, 3)));
+    if (v !== last) { last = v; num.textContent = v; audio.tick(0.15 + 0.35 * u); }
+    if (u >= 1) { clearInterval(crTimer); land(); }
+  }, 40);
+  $('#crOk').focus({ preventScroll: true });
+}
+function cupRankClose() { const el = $('#cupRank'); if (!el || el.hidden) return; clearInterval(crTimer); audio.tick(); el.hidden = true; el.innerHTML = ''; el.className = ''; }
+$('#cupRank').addEventListener('click', () => cupRankClose());
 
 /* 파워 게이지 */
 function showGauge(on) {
@@ -8338,6 +8596,7 @@ function handleBack() {
   const open = id => !$(id).hidden;
   if (open('#dlg')) { closeDlg(false); return true; }
   if (open('#gradeUp')) { gradeUpClose(); return true; }
+  if (open('#cupRank')) { cupRankClose(); return true; }
   if (open('#cupRes')) { cupResBack(); return true; }
   if (open('#diag')) { $('#diag').hidden = true; return true; }
   if (open('#rank')) { closeRank(); return true; }
@@ -8673,7 +8932,7 @@ async function cloudLoad() {
     // 이 기기가 이 계정과 처음 연결되면 서버 기록을 그대로 가져오고, 이미 연결된 기기면 더 최근 것을 써요
     // 다른 기기에서 마지막 동기화 이후 저장된 기록이 있으면 그걸 가져와요
     if (srv && (meta.linkedUid !== u.id || (srv.updatedAt || 0) > (meta.syncedAt || 0))) {
-      migGrade(srv); Object.assign(meta, srv); meta.syncedAt = srv.updatedAt || Date.now();
+      migGrade(srv); Object.assign(meta, srv); syncUnlock(meta); meta.syncedAt = srv.updatedAt || Date.now();
       try { localStorage.setItem('pincrash5-meta', JSON.stringify(meta)); } catch (e) {}
       toast('계정에 저장된 기록을 불러왔어요');
     }

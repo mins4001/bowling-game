@@ -30,6 +30,7 @@ const BOWLER = (() => {
   const ARM = { R: { UA: 11.28, FA: 7.70 }, L: { UA: 10.78, FA: 8.32 } };
   const APPROACH = 66, TOE = 3.6, FOUL_GAP = 1.0;
   // 슬라이드(2026-12-08 대표님 「마지막 스텝을 뒷발로 밀며 살짝 앞으로 미끄러지게, 스텝은 그대로, 파울 선은 넘지 않게 → 뒤에서 시작」): 어프로치 전체를 SLIDE만큼 뒤로 물리고, 드라이브→릴리스 구간에서 그만큼 더 미끄러져요(릴리스 자리는 그대로)
+  const CW_BACK = 30;   // 커티시 대기: 어드레스 줄 뒤로 물러서는 거리(인치)
   const SLIDE = 12 * KS;   // 어프로치 길이, 발목→발끝, 파울 선과 발끝 사이 최소 간격
   const SHOE_TIP = 2.3;   // 트리포 모델 신발 앞끝은 뼈대 발끝(j.toe)보다 2.05인치 앞(스킨 메시 꼭짓점으로 잼) + 여유
   const j = {};
@@ -270,6 +271,20 @@ const BOWLER = (() => {
     if (TWL.rest) { TWL.rest.position.x = RET.RX; TWL.rest.scale.x = -s; }   // 수건은 볼러 쪽 가장자리에
     if (shift) { root.position.x += shift; if (B.rel) B.rel.x += shift; B.x = (B.x || 0) + shift; }
     B.cross = !!cross;
+    if (cross && B.court) pairSwap(shift);
+  }
+  /* ---- 리그 상대의 레인 교대(2026-12-09 대표님 「나 순간이동 할 때 봇 캐릭터도 같이 순간이동 하지 않고 … 봇 투구 및 핀세팅 될 때까지 대기」)
+     짝 레인(자리 1)은 세상을 옮겨도 늘 자리 1이라, 그대로 두면 상대가 나와 같이 순간이동해요.
+     → 교대 순간 지금 서 있는 곳(세상 좌표, 옮긴 만큼 더해서)에서 리턴기 뒤로 돌아 새 레인 쪽으로 걸어가요. 아직 던지는 중이면(건너뛰기) 그 투구는 끝낸 것으로 */
+  const pairNpc = () => NPCS.find(o => o.on && o.L && o.L.k === 1);
+  function pairSwap(shift) {
+    const n = pairNpc(); if (!n) return;
+    if (n.sim || n.roll) { n.sim = null; n.roll = null; n.ball.visible = false; }
+    if (n.ps || n.S) npcPsFinish(n, 'full');
+    n.rack = null; if (!n.S) npcPinsReset(n);
+    n.fdone = false; n.park = false; n.rw = null;
+    n.xw = { fx: n.root.position.x + shift, fz: n.root.position.z, way: null };
+    n.ph = 'xret'; n.t = 0;
   }
   /* ---- 볼 타월(2026-12-03 대표님 「볼 집기 전에 볼 타올로 볼 닦는 모션」) ----
      리턴기 볼러 쪽 가장자리에 걸쳐 둔 수건(rest)을 오른손으로 집어, 고른 공을 문질러 닦고, 그 자리 가장자리에 내려놓아요.
@@ -390,6 +405,9 @@ const BOWLER = (() => {
   }
   const pickZ = () => (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1;   // 받침 앞에 서는 자리(z)
   const angNear = (a, ref) => a - Math.PI * 2 * Math.round((a - ref) / (Math.PI * 2));
+  // 꺾인 길 만들기: 점 [[x, z], …] → { way, segs, len } (wayAt에 넘겨요)
+  function mkWay(pts) { const segs = []; let len = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(l); len += l; } return { way: pts, segs, len }; }
+  const _wo = [0, 0, 0];
   // 꺾인 길(way) 위 거리 d의 자리 → out[x, z, 진행 방향 yaw]
   function wayAt(k, d, out) {
     for (let i = 0; i < k.segs.length; i++) {
@@ -639,6 +657,7 @@ const BOWLER = (() => {
       const up = S.pins.filter(p => S.pinStanding(p)).map(p => p.id).sort((a, b) => a - b);
       const first = R.n0 === 10 && !n.rack;
       n.rack = first && up.length ? up : null;   // 첫 공에 남으면 다음은 스페어, 아니면 새 10핀
+      if (!n.rack) n.fdone = true;   // 한 프레임 끝(스트라이크·두 번째 공) — 리그 상대는 레인 교대까지 기다려요
       npcPsStart(n, n.rack ? 'respot' : 'full');
     }
   }
@@ -733,6 +752,7 @@ const BOWLER = (() => {
     if (n.shot && npcSimOk()) { try { npcThrow(n); return; } catch (e) { console.warn('npc sim', e); n.S = null; n.shot = null; } }
     n.roll = { t: 0, xs, xp: 2.4 + (Math.random() - 0.5) * 3, T: 2.2 + Math.random() * 0.5, hit: false, d: BALL_START_Y };
     n.leave = Math.random() < 0.6 ? [] : NPC_LEAVE[Math.floor(Math.random() * NPC_LEAVE.length)];
+    n.fdone = true;   // 그림 방식은 한 번 던지면 한 프레임
   }
   function npcPinsHit(n, P, xp) {
     if (!P) return;
@@ -766,15 +786,37 @@ const BOWLER = (() => {
     if (n.ph === 'addr' && t >= n.wait && !n.ps && !n.sim && !npcHold(n)) go('back');   // 핀세터가 다 세울 때까지 기다려요 · 커티시(옆 레인이 먼저면 기다려요)
     if (n.ph === 'back' && t >= NT.back) go('fwd');
     if (n.ph === 'fwd' && t >= NT.fwd) { npcRelease(n, n.bx); go('after'); }
-    if (n.ph === 'after' && t >= NT.after) { n.from = { x: n.x, z: n.z }; go('ret'); }
-    if (n.ph === 'ret' && t >= NT.ret) { if (!n.S) npcPinsReset(n); go('grab'); }
+    const RXl = L.rx - L.lx, sN = Math.sign(RXl) || 1, px = RXl - sN * 17, pz = RET ? slotZ(0) - 4 : 72, faceRet = -sN * Math.PI / 2, zP = (RET ? slotZ(0) : 76) + 24;
+    // 리그 상대(짝 레인, 대회): 한 프레임을 마치면 리턴기 뒤(zP)에서 기다렸다가, 내가 레인을 옮기면 걸어서 다른 레인으로 가요(pairSwap → xret)
+    if (n.ph === 'after' && t >= NT.after) {
+      n.from = { x: n.x, z: n.z }; n.park = !!(B.court && L.k === 1 && n.fdone);
+      n.rw = n.park ? mkWay([[n.x, n.z], [px, zP], [RXl, zP]]) : null; n.retT = n.rw ? Math.max(NT.ret, n.rw.len / 55) : NT.ret;
+      go('ret');
+    }
+    if (n.ph === 'ret' && t >= (n.retT || NT.ret)) { if (!n.S) npcPinsReset(n); go(n.park ? 'park' : 'grab'); }
+    if (n.ph === 'xret' && n.xw && n.xw.T && t >= n.xw.T) { n.xw = null; go('grab'); }
     if (n.ph === 'grab' && t >= NT.grab) { n.bx = 6 + Math.random() * 9; npcPlan(n); n.wait = 1.2 + Math.random() * 3.5; go('walk'); }
     if (n.ph === 'walk' && t >= NT.walk) go('addr');
     const PS = POSES[n.st], off = relOff(n.st, 1);
     const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS, xA = n.bx - off.x;
-    const RXl = L.rx - L.lx, sN = Math.sign(RXl) || 1, px = RXl - sN * 17, pz = RET ? slotZ(0) - 4 : 72, faceRet = -sN * Math.PI / 2;
     let pose, x = xA, z = zSt, yaw = 0, hold = true;
-    if (n.ph === 'addr') { pose = Object.assign({}, PS.address); const br = Math.sin(B.t * 2.2 + n.i * 1.7) * 0.02; pose.lean += br; pose.elR += br; }
+    if (n.ph === 'park') {   // 리턴기 뒤에서 레인을 보며 기다려요(공은 리턴기에)
+      hold = false; x = RXl; z = zP;
+      pose = Object.assign({}, WATCH); const br = Math.sin(B.t * 2 + n.i * 1.3) * 0.02; pose.lean += br; pose.elR += br; pose.elL += br;
+    } else if (n.ph === 'xret') {   // 레인 교대: 지금 자리 → 리턴기 뒤로 돌아 → 새 레인 쪽 받침 앞(세상 좌표 길)
+      hold = false;
+      if (!n.xw.way) {
+        const mx = RET ? RET.RX - RET.side * 17 : 1e9, F = [n.xw.fx, n.xw.fz], tx = L.lx + px;
+        let x1 = F[0]; if (Math.abs(x1 - mx) < 16) x1 = mx + (x1 >= mx ? 16 : -16);   // 리턴기 앞에 막 선 내 볼러를 비켜 가요
+        Object.assign(n.xw, mkWay([F, [x1, Math.max(F[1], zP)], [tx, zP], [tx, pz]]));
+        n.xw.T = Math.max(1.2, n.xw.len / 50);
+      }
+      const e = clamp(t / n.xw.T, 0, 1), d = n.xw.len * ease(e), o = wayAt(n.xw, d, _wo);
+      x = o[0] - L.lx; z = o[1];
+      yaw = angNear(o[2], 0); yaw += (angNear(faceRet, yaw) - yaw) * ease(clamp((e - 0.75) / 0.25, 0, 1));
+      pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+    }
+    else if (n.ph === 'addr') { pose = Object.assign({}, PS.address); const br = Math.sin(B.t * 2.2 + n.i * 1.7) * 0.02; pose.lean += br; pose.elR += br; }
     else if (n.ph === 'back') { const r = backPose(PS, ease(t / NT.back)); pose = r.pose; z = zSt + (zRel - zSt) * r.pr; }
     else if (n.ph === 'fwd') {
       const u = clamp(t / NT.fwd, 0, 1);
@@ -790,11 +832,17 @@ const BOWLER = (() => {
       n.x = x; n.z = z;
     } else if (n.ph === 'ret') {   // 리턴기로 걸어가요(걷는 쪽을 보다가 리턴기 쪽으로)
       hold = false;
+      if (n.rw) {   // 리그 상대가 한 프레임을 마치면: 리턴기 옆을 지나 뒤(기다리는 자리)로, 마지막엔 레인 쪽을 봐요
+        const e = ease(clamp(t / n.retT, 0, 1)), d = n.rw.len * e, o = wayAt(n.rw, d, _wo);
+        x = o[0]; z = o[1]; yaw = angNear(o[2], 0) * ease(clamp(e / 0.2, 0, 1)); yaw *= 1 - ease(clamp((e - 0.8) / 0.2, 0, 1));
+        pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+      } else {
       const f = n.from || { x: xA, z: zRel }, e = ease(clamp(t / NT.ret, 0, 1)), d = Math.hypot(px - f.x, pz - f.z) * e;
       x = f.x + (px - f.x) * e; z = f.z + (pz - f.z) * e;
       const hd = Math.atan2(-(px - f.x), -(pz - f.z)), fr = angNear(faceRet, hd);
       yaw = hd * ease(clamp(e / 0.25, 0, 1)); yaw += (fr - hd) * ease(clamp((e - 0.65) / 0.35, 0, 1)) * (e > 0.65 ? 1 : 0);
       pose = walkLegs(Object.assign({}, LOOKR), d, Math.sin(Math.PI * e) * clamp(d / 6, 0, 1));
+      }
       pose = mix(WATCH, pose, ease(clamp(t / 0.4, 0, 1)));
     } else if (n.ph === 'grab') {   // 숙여 두 손으로 들어 올려요
       x = px; z = pz; yaw = faceRet;
@@ -815,7 +863,7 @@ const BOWLER = (() => {
       anchor.getWorldPosition(_np);
       if (n.ph === 'grab' && t < 1.0 && RET) { const e = ease(clamp((t - 0.55) / 0.45, 0, 1)); _w.set(L.rx, RET.cy, slotZ(0)); _np.lerp(_w, 1 - e); }
       n.ball.position.copy(_np); n.ball.visible = true;
-    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab')) { n.ball.position.set(L.rx, RET.cy, slotZ(0)); n.ball.visible = true; }   // 돌아온 공이 받침에
+    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab' || n.ph === 'park' || n.ph === 'xret')) { n.ball.position.set(L.rx, RET.cy, slotZ(0)); n.ball.visible = true; }   // 돌아온 공이 받침에
     npcRetarget(n);
     n.root.position.copy(root.position); n.root.rotation.y = yaw; n.root.scale.setScalar(n.sz);
   }
@@ -1251,7 +1299,7 @@ const BOWLER = (() => {
         const r = pickPose(PS, x, zSt); pose = r.pose; x = r.x; z = r.z;
       }
       else if (swing && swing.phase !== 'grab') {
-        const s = swing;
+        const s = swing; B.cw = 0;
         if (s.phase === 'back') {
           // 팔·상체는 지금 당긴 만큼, 발은 가장 많이 당긴 만큼(뒤로 걷지 않게)
           const arm = backPose(PS, s.cur + Math.max(0, s.cur - 1) * 0.3), legs = backPose(PS, s.depth);
@@ -1270,6 +1318,9 @@ const BOWLER = (() => {
       } else {
         pose = Object.assign({}, PS.address); pose.lean += breathe; pose.elR += breathe; z = zSt;
         if (swing && swing.phase === 'grab') { pose.shR += 0.12; pose.elR -= 0.15; }
+        // 커티시 대기(2026-12-09 「커티시 대기할 때도 … 어드레스 라인 뒤에서 대기」): 공을 든 채 CW_BACK만큼 뒤로 물러섰다가 끝나면 다시 앞으로
+        const cw0 = B.cw || 0; B.cw = cw0 + ((B.cwOn && !swing ? 1 : 0) - cw0) * Math.min(1, rdt * 2.4);
+        if (B.cw > 0.002) { const d = B.cw * CW_BACK; z = zSt + d; walkLegs(pose, d, clamp(Math.abs(B.cw - cw0) / Math.max(rdt, 1e-3) * 1.6, 0, 1), 0); }
       }
       B.x = x; B.z = z; B.rel = { x, z: zRel };
       B.last = pose;
@@ -1359,7 +1410,15 @@ const BOWLER = (() => {
     setNpcLanes(lanes, rets) { npcLanes = lanes || []; npcRets = rets || []; },
     get npcs() { return NPCS; }, npcTick(dt) { npcTick(dt); },   // 시험용(tools/s_npc.js)
     // 대회(2026-12-09): 커티시 켜기(meUp = 내가 어프로치에 올라가 있는지), 기다리는 사람 켜기. neighborUp = 바로 옆 레인이 던지는 중
-    setCourtesy(on, meUp) { B.court = !!on; B.meUp = meUp || null; },
+    setCourtesy(on, meUp) {
+      B.court = !!on; B.meUp = meUp || null; B.cwOn = false;
+      for (const n of NPCS) { n.fdone = false; n.park = false; n.rw = null; if (n.ph === 'park' || n.ph === 'xret' || n.ph === 'ret') { n.ph = 'addr'; n.t = 0; n.xw = null; } }   // 새 게임: 리그 상대는 제 레인에서 새로
+    },
+    // 레인 교대해도 되는지: 리그 상대가 한 프레임을 다 던지고 핀세터까지 끝났어요(상대가 없으면 늘 됨)
+    get pairReady() { const n = pairNpc(); return !n || (!!n.fdone && !n.ps && !n.sim && !n.roll); },
+    // 커티시로 기다리는 중: 내 볼러가 어드레스 줄 뒤로 물러서요(courtBack 0~1 = 물러선 정도)
+    courtWait(on) { B.cwOn = !!on; },
+    get courtBack() { return B.cw || 0; },
     setCrowd(on) { B.crowd = !!on; },
     get neighborUp() { return neighborUp(); },
     setSide,

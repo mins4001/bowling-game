@@ -63,3 +63,59 @@
 #courtesy{position:absolute;left:50%;top:calc(108px*var(--u));transform:translateX(-50%);z-index:6;pointer-events:none;padding:calc(6px*var(--u)) calc(14px*var(--u));border-radius:calc(10px*var(--u));font-weight:900;font-size:calc(12.5px*var(--u));color:var(--ink2);background:var(--paper);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);white-space:nowrap}
 #courtesy[hidden]{display:none}
 #courtesy b{color:#ff5a4e}
+#courtesy small{display:block;margin-top:calc(2px*var(--u));font-size:calc(10.5px*var(--u));font-weight:800;opacity:.6;text-align:center}
+/* 최종 순위 연출: 등수가 높을수록 화려하게(1위 금 트로피·빛줄기·꽃가루 가득 / 2·3위 메달 / 4~10위 리본·반짝이 / 그 아래 담백) */
+#cupRank{position:fixed;inset:0;z-index:96;display:grid;place-items:center;overflow:hidden;isolation:isolate;opacity:0;cursor:pointer;background:radial-gradient(70% 50% at 50% 42%,color-mix(in srgb,var(--rc) 26%,#2a1546),#110a1d 72%)}
+#cupRank[hidden]{display:none}
+#cupRank.go{animation:guFade .3s ease-out forwards}
+#cupRank.t4,#cupRank.t5{background:radial-gradient(70% 50% at 50% 42%,#2a1f3c,#110a1d 72%)}
+#cupRank::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+#cupRank.t1.land::after{animation:guFlash .7s ease-out}
+#cupRank.t2.land::after{animation:crFlash2 .5s ease-out}
+@keyframes crFlash2{0%{opacity:0}15%{opacity:.45}100%{opacity:0}}
+.cr-rays{position:absolute;left:50%;top:42%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 48%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 6%,transparent 62%);mask:radial-gradient(closest-side,#000 6%,transparent 62%);opacity:0;z-index:-1}
+#cupRank.land .cr-rays{animation:guIn .8s ease-out forwards,guSpin 18s linear infinite}
+#cupRank.t2 .cr-rays{-webkit-mask:radial-gradient(closest-side,#000 4%,transparent 45%);mask:radial-gradient(closest-side,#000 4%,transparent 45%)}
+.cr-conf{position:absolute;inset:0;pointer-events:none;z-index:2}
+.cr-conf i{position:absolute;top:-6vh;left:var(--x);width:calc(8px*var(--u)*var(--s));height:calc(15px*var(--u)*var(--s));background:var(--c);border-radius:2px;opacity:0}
+#cupRank.land .cr-conf i{animation:guConf 2.8s var(--d) cubic-bezier(.25,.6,.45,1) forwards}
+#cupRank.t1.land .cr-conf i{animation-duration:3.4s;animation-iteration-count:2}
+.cr-box{position:relative;z-index:1;display:grid;justify-items:center;gap:calc(8px*var(--u));width:min(88vw,calc(340px*var(--u)));text-align:center;color:#fff}
+.cr-lv{font-style:normal;font-size:calc(12px*var(--u));font-weight:900;letter-spacing:.04em;padding:calc(3px*var(--u)) calc(12px*var(--u));border-radius:999px;background:rgba(12,6,24,.7);border:calc(1.5px*var(--u)) solid color-mix(in srgb,var(--rc) 60%,transparent);opacity:0}
+#cupRank.go .cr-lv{animation:guUp .4s .1s forwards}
+.cr-ttl{font:italic 900 calc(42px*var(--u))/1 system-ui,"Arial Black",sans-serif;letter-spacing:.04em;padding:0 .1em;color:var(--rc);filter:drop-shadow(0 calc(3px*var(--u)) 0 #0b0614);opacity:0;transform:scale(.4)}
+#cupRank.t1 .cr-ttl{font-size:calc(48px*var(--u));background:linear-gradient(100deg,#fff6c2,#ffd84a 40%,#f39a1a 70%,#fff3b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cupRank.t4 .cr-ttl,#cupRank.t5 .cr-ttl{font-size:calc(32px*var(--u))}
+#cupRank.land .cr-ttl{animation:guPop .55s cubic-bezier(.2,1.7,.4,1) forwards}
+#cupRank.t5.land .cr-ttl{animation:guUp .45s forwards}
+.cr-mid{position:relative;display:grid;place-items:center;width:calc(150px*var(--u));height:calc(150px*var(--u))}
+#cupRank.t4 .cr-mid,#cupRank.t5 .cr-mid{display:none}
+.cr-mid>span{grid-area:1/1}
+.cr-ico{display:grid;place-items:center;opacity:0;filter:drop-shadow(0 0 calc(20px*var(--u)) var(--rc))}
+.cr-ico svg{width:calc(132px*var(--u));height:calc(132px*var(--u))}
+#cupRank.land .cr-ico{animation:guNew .8s cubic-bezier(.18,1.45,.4,1) forwards}
+#cupRank.t1.land .cr-ico{animation:guNew .9s cubic-bezier(.18,1.45,.4,1) forwards,crFloat 2.4s .9s ease-in-out infinite}
+@keyframes crFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-6px*var(--u)))}}
+.cr-ring{position:absolute;left:50%;top:50%;width:calc(130px*var(--u));height:calc(130px*var(--u));margin:calc(-65px*var(--u)) 0 0 calc(-65px*var(--u));border-radius:50%;border:calc(5px*var(--u)) solid var(--rc);box-shadow:0 0 calc(16px*var(--u)) var(--rc);opacity:0;pointer-events:none}
+#cupRank.t1.land .cr-ring,#cupRank.t2.land .cr-ring{animation:guRing 1s .05s ease-out forwards}
+#cupRank.t1.land .cr-ring.r2{animation-delay:.35s}
+#cupRank.t2 .cr-ring.r2,#cupRank.t3 .cr-ring{display:none}
+.cr-spk{position:absolute;inset:0;pointer-events:none}
+.cr-spk i{position:absolute;left:50%;top:50%;width:calc(10px*var(--u));height:calc(10px*var(--u));margin:calc(-5px*var(--u));background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;transform:rotate(var(--a)) translateY(0)}
+#cupRank.land .cr-spk i{animation:crSpark .9s var(--d) ease-out forwards}
+@keyframes crSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-86px*var(--u))) scale(1.2)}}
+.cr-rank{display:flex;align-items:baseline;gap:calc(4px*var(--u));font-weight:900;opacity:0}
+#cupRank.go .cr-rank{animation:guUp .35s .2s forwards}
+.cr-rank b{font-family:var(--font-display);font-size:calc(76px*var(--u));line-height:1;color:#fff;-webkit-text-stroke:calc(2px*var(--u)) #0b0614;paint-order:stroke fill;font-variant-numeric:tabular-nums;min-width:1.3ch;display:inline-block}
+#cupRank.land .cr-rank b{color:var(--rc);animation:crNum .5s cubic-bezier(.2,1.8,.4,1)}
+#cupRank.t5.land .cr-rank b{color:#fff;animation:none}
+@keyframes crNum{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+.cr-rank span{font-size:calc(26px*var(--u))}
+.cr-rank small{font-size:calc(14px*var(--u));opacity:.6;margin-left:calc(4px*var(--u))}
+.cr-sub{margin:0;font-size:calc(14px*var(--u));font-weight:900;color:#f6efe3;opacity:0}
+#cupRank.t1 .cr-sub,#cupRank.t2 .cr-sub,#cupRank.t3 .cr-sub{color:var(--rc)}
+#cupRank .gu-ok{opacity:0;margin-top:calc(6px*var(--u))}
+#cupRank.land .cr-sub{animation:guUp .4s .35s forwards}
+#cupRank.land .gu-ok{animation:guUp .4s .55s forwards}
+#cupRank.still .cr-lv,#cupRank.still .cr-ttl,#cupRank.still .cr-ico,#cupRank.still .cr-rank,#cupRank.still .cr-sub,#cupRank.still .gu-ok,#cupRank.still .cr-rays{animation:none!important;opacity:1;transform:none}
+#cupRank.still::after,#cupRank.still .cr-ring,#cupRank.still .cr-conf,#cupRank.still .cr-spk{display:none}

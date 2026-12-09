@@ -1345,5 +1345,95 @@ rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n'
     '@keyframes atBump{0%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}\n'
     '@media (prefers-reduced-motion:reduce){#aimTag.bump b{animation:none}}\n')
 
+# 39) 패턴 3개·공 15개(2026-12-09 대표님 「예시 패턴 이미지 참고해서 패턴 추가」「공도 각 종류마다 3개씩, 특징과 성능 겹치지 않게」「패턴 이름은 지금처럼 심플 직관적」)
+#   + 60인 대회: 레인 교대 대기(리그 상대가 순간이동하지 않게)·커티시 대기 뒤로 물러서기·화면 누르면 건너뛰기·최종 순위 연출(코드는 tools/p37/cup.js)
+# 39-1 패턴: 예시 그림(존 구성 + 단면)처럼 길이에 따라 모양이 바뀌어요 → amount(보드, ft). 기존 패턴은 ft를 안 써서 그대로
+rep("  long:   { name: '롱 플랫', len: 47, diff: '어려움', d: '47피트, 오일이 많고 길어요. 늦게 조금만 꺾이니 안쪽 라인과 마찰이 강한 공이 필요해요.', amount: () => 1.0 },\n};",
+    "  long:   { name: '롱 플랫', len: 47, diff: '어려움', d: '47피트, 오일이 많고 길어요. 늦게 조금만 꺾이니 안쪽 라인과 마찰이 강한 공이 필요해요.', amount: () => 1.0 },\n"
+    "  // 2026-12-09 대표님 예시 패턴 3장: 블록(가운데 넓고 바깥이 벽처럼 마름) · 크라운(가운데가 산처럼, 뒤로 갈수록 가운데만) · 테이퍼(앞이 가장 많고 뒤로 갈수록 얇아짐)\n"
+    "  block:  { name: '미디엄 블록', len: 44, diff: '보통', d: '44피트. 가운데 10~30보드에 오일이 두껍고 바깥은 벽처럼 확 말라 있어요. 바깥으로 나간 공이 강하게 돌아와 실수를 많이 받아줘요.', amount: (b, ft = 10) => { const d = Math.abs(b - 20), w = ft < 25 ? 10 : ft < 35 ? 10 - (ft - 25) * 0.5 : 5, v = ft < 30 ? 1 : ft < 35 ? 0.8 : 0.55; return v * (d <= w ? 1 : d <= w + 3 ? 1 - 0.65 * (d - w) / 3 : Math.max(0.2, 0.35 - 0.02 * (d - w - 3))); } },\n"
+    "  crown:  { name: '미디엄 크라운', len: 44, diff: '보통', d: '44피트. 가운데가 산처럼 가장 두껍고 바깥으로 갈수록 서서히 얇아져요. 뒤로 갈수록 가운데만 남아 한 보드 차이가 조금씩 결과를 바꿔요.', amount: (b, ft = 10) => { const d = Math.abs(b - 20), w = ft < 22 ? 6 : ft < 36 ? 6 - (ft - 22) * 4 / 14 : 2, v = ft < 28 ? 1 : ft < 36 ? 1 - (ft - 28) * 0.35 / 8 : 0.65 - (ft - 36) * 0.3 / 8; return v * (d <= w ? 1 : Math.max(0.12, 1 - 0.85 * (d - w) / 12)); } },\n"
+    "  taper:  { name: '롱 테이퍼', len: 46, diff: '어려움', d: '46피트. 앞쪽에 오일이 가장 많고 뒤로 갈수록 점점 얇아져요. 길게 가다 부드럽게 꺾이지만, 늦게 꺾이는 공은 핀까지 힘이 모자라요.', amount: (b, ft = 5) => { const d = Math.abs(b - 20), v = ft < 10 ? 1 : ft < 18 ? 0.92 : ft < 27 ? 0.82 : ft < 35 ? 0.72 : ft < 40 ? 0.6 : 0.48; return v * (d <= 5 ? 1 : Math.max(0.35, 1 - 0.65 * (d - 5) / 11)); } },\n};")
+rep("      let a = pat.amount(board);", "      let a = pat.amount(board, ft);")
+rep("  PHYS.fillOil(grid, { len: P.len + c.len, amount: b => P.amount(b) * c.vol * (b <= 7 || b >= 33 ? c.out : 1) });",
+    "  PHYS.fillOil(grid, { len: P.len + c.len, amount: (b, ft) => P.amount(b, ft) * c.vol * (b <= 7 || b >= 33 ? c.out : 1) });")
+# 해금: 블록 E등급 · 크라운 C등급 · 테이퍼 A등급(이미 그 등급을 지난 사람은 불러올 때 열어 줘요)
+rep("      { id: 'strikes', name: '스트라이크 10회', need: 10 }],\n    unlock: {} },", "      { id: 'strikes', name: '스트라이크 10회', need: 10 }],\n    unlock: { patterns: ['block'] } },")
+rep("      { id: 'spares', name: '스페어 처리 15회', need: 15 }],\n    unlock: {} },", "      { id: 'spares', name: '스페어 처리 15회', need: 15 }],\n    unlock: { patterns: ['crown'] } },")
+rep("      { id: 'five', name: '스트라이크 5연속', need: 1 }],\n    unlock: {} },", "      { id: 'five', name: '스트라이크 5연속', need: 1 }],\n    unlock: { patterns: ['taper'] } },")
+rep("migGrade(meta);\n", "migGrade(meta);\n"
+    "// 지난 등급에서 열렸어야 할 패턴(나중에 추가된 것 포함)을 열어요\n"
+    "function syncUnlock(m) { if (!m || !Array.isArray(m.patterns)) return; for (let i = 0; i < Math.min(m.stage | 0, STAGES.length); i++) for (const p of STAGES[i].unlock.patterns || []) if (!m.patterns.includes(p)) m.patterns.push(p); }\n"
+    "syncUnlock(meta);\n")
+rep("migGrade(srv); Object.assign(meta, srv);", "migGrade(srv); Object.assign(meta, srv); syncUnlock(meta);")
+# 39-2 공 15개(종류마다 3개). 특색(fx)은 모두 새 방식이라 기존 공·서로와 겹치지 않아요
+#   speed 던진 속도 배수 · noEdge 가장자리 기울기 무시 · pc 하드볼 초구 물리 그대로 확률 · edge 바깥 8보드 마찰 배수 · spd 속도 반응(+ 느릴수록 더, - 빠를수록 더)
+#   absorb 오일 걷어 내는 양 · mid [ft, ft, 배수] 중간 구간 마찰 · rpmMul 회전수 배수 · ang 비스듬히 갈수록 마찰 · spMul 스페어 투구 마찰 배수 · rev(-) 회전 적을수록 더 · pinFric 공-핀 마찰
+rep("const TRAITS = {", r"""Object.assign(BALLS, {
+  plRocket: B_('plastic', '스피드 스페어', 0.016, 0.055, 2.70, 0.006, '#ff4a3d', 400, '손에서 6% 더 빠르게 나가 휘기 전에 핀에 닿아요. 먼 모서리 핀도 본 각도 그대로', '빠른 만큼 조준이 조금만 어긋나도 그대로 빗나가요'),
+  plRail:   B_('plastic', '엣지 스페어', 0.021, 0.068, 2.64, 0.009, '#c7d0dc', 450, '레인 가장자리 기울기를 받지 않아 7번·10번을 가장자리 따라 곧게 노릴 수 있어요', '가운데 스페어에서는 다른 하드볼과 차이가 없어요'),
+  plSlam:   B_('plastic', '스트라이크 플라스틱', 0.024, 0.085, 2.60, 0.014, '#ffc93a', 700, '하드볼인데 포켓에 맞으면 핀이 물리대로 쓰러질 확률이 두 배예요', '훅이 없어 포켓 각도는 여전히 작아요. 정면에 맞으면 스플릿'),
+  ureBoom:  B_('urethane', '우레탄 리커버리', 0.033, 0.185, 2.56, 0.033, '#e0663a', 600, '바깥 8보드 안으로 나간 공이 강하게 돌아와요. 바깥 라인에서 실수를 받아줘요', '가운데 라인에서는 평범한 우레탄이에요'),
+  ureTempo: B_('urethane', '우레탄 템포', 0.037, 0.165, 2.53, 0.028, '#c79a5e', 550, '느리게 던지면 크게, 빠르게 던지면 곧게 — 속도로 꺾임을 조절해요', '속도가 들쭉날쭉하면 꺾임도 들쭉날쭉해요'),
+  ureGuard: B_('urethane', '우레탄 가드', 0.042, 0.175, 2.57, 0.027, '#8f5f36', 500, '오일을 거의 걷어 내지 않아 레인이 오래 처음 그대로예요', '레인이 마르며 생기는 길을 쓸 수 없어요', 0.2),
+  hyMid:    B_('hybrid', '하이브리드 미드', 0.021, 0.215, 2.50, 0.043, '#35cfc0', 800, '레인 중간(18~32ft)에서 먼저 읽어 일찍 부드럽게 휘기 시작해요. 긴 패턴에서 길이를 줄여줘요', '숏 패턴에서는 너무 일찍 힘을 써요'),
+  hySponge: B_('hybrid', '하이브리드 흡수', 0.023, 0.200, 2.56, 0.041, '#86d94a', 700, '오일을 가장 많이 걷어 내 같은 줄을 다시 던질수록 점점 더 꺾여요', '레인이 빨리 변해 몇 프레임마다 서는 곳을 옮겨야 해요', 1.3),
+  hySpin:   B_('hybrid', '하이브리드 스핀', 0.016, 0.205, 2.47, 0.046, '#1fa397', 950, '같은 동작으로 던져도 회전이 15% 더 붙어 더 크게 휘어요', '회전이 많은 스타일(투핸드·덤리스)은 과하게 꺾일 수 있어요'),
+  soFeather: B_('solid', '라이트 솔리드', 0.019, 0.255, 2.51, 0.053, '#b48cff', 900, '13파운드대로 가벼워 손에서 4% 더 빨리 나가요. 길게 가서 뒤에서 힘을 써요', '가벼워서 핀에 맞으면 더 밀려나요(10번 핀이 잘 남아요)'),
+  soAngle:  B_('solid', '솔리드 앵글', 0.025, 0.245, 2.48, 0.051, '#6a2fd0', 1100, '보드를 비스듬히 가로지를수록 더 강하게 돌아와요. 바깥으로 크게 던지는 라인용', '곧게 세워 던지면 평범해요'),
+  soDual:   B_('solid', '듀얼 코어 솔리드', 0.021, 0.235, 2.52, 0.049, '#4b1f8a', 1000, '스페어(두 번째 공)에서는 꺾임이 절반 아래로 줄어 공 하나로 두 공을 다 쳐요', '첫 공 성능은 무난한 정도예요'),
+  peFast:   B_('pearl', '펄 스피드', 0.011, 0.250, 2.53, 0.050, '#ff6fa8', 1000, '빠르게 던질수록 뒤에서 더 세게 꺾여요. 속도가 빠른 볼러용', '느리게 던지면 힘이 빠져 얇게 들어가요'),
+  peSoft:   B_('pearl', '펄 소프트', 0.012, 0.235, 2.55, 0.047, '#ffc2e2', 850, '회전이 적어도 크게 휘어요. 클래식 스타일에 잘 맞아요', '회전이 많으면 오히려 덜 휘어요'),
+  peGrip:   B_('pearl', '펄 그립', 0.010, 0.265, 2.50, 0.054, '#d0208a', 1300, '공과 핀의 마찰이 2.5배라 맞은 핀이 휘감겨 돌며 옆 핀을 건드려요', '핀에 더 끌려 공이 많이 꺾여 나가요'),
+});
+Object.assign(BALL_NAMES, { plRocket: '레드 로켓', plRail: '실버 레일', plSlam: '골드 슬래머', ureBoom: '부메랑', ureTempo: '템포', ureGuard: '가디언', hyMid: '미드 리더', hySponge: '스펀지', hySpin: '스핀 부스터', soFeather: '페더 스톰', soAngle: '앵글 헌터', soDual: '듀얼 코어', peFast: '썬더볼트', peSoft: '소프트 터치', peGrip: '스핀 크래커' });
+for (const [k, acc] of [['plRocket', '#ffd84a'], ['plRail', '#4aa3ff'], ['plSlam', '#ff5a4e'], ['ureBoom', '#ffd0a0'], ['ureTempo', '#5a3a20'], ['ureGuard', '#e8c9a0'], ['hyMid', '#0f5f58'], ['hySponge', '#f4ff9a'], ['hySpin', '#b9fff0'], ['soFeather', '#ffffff'], ['soAngle', '#ffd84a'], ['soDual', '#27e1ff'], ['peFast', '#ffd84a'], ['peSoft', '#ffffff'], ['peGrip', '#1b1026']]) { const B = BALLS[k]; B.title = B.name; B.name = BALL_NAMES[k]; B.accent = acc; }
+const TRAITS = {""")
+rep("  pbJack:     { n: '호박 폭탄', d: '일찍 둥글게 꺾이고 맞은 핀이 크게 튀어요', fx: { oilMul: 1.15, blast: 0.18 } },\n};",
+    "  pbJack:     { n: '호박 폭탄', d: '일찍 둥글게 꺾이고 맞은 핀이 크게 튀어요', fx: { oilMul: 1.15, blast: 0.18 } },\n"
+    "  plRocket:   { n: '로켓', d: '던진 속도가 6% 빨라요', fx: { speed: 1.06 } },\n"
+    "  plRail:     { n: '레일', d: '레인 가장자리 기울기를 받지 않아요(스페어)', fx: { noEdge: 1 } },\n"
+    "  plSlam:     { n: '슬래머', d: '포켓에 맞으면 핀이 물리대로 쓰러질 확률 30% → 60%', fx: { pc: 0.6 } },\n"
+    "  ureBoom:    { n: '리커버리', d: '바깥 8보드 안에서 마찰이 1.4배', fx: { edge: 1.4 } },\n"
+    "  ureTempo:   { n: '템포', d: '느릴수록 더, 빠를수록 덜 꺾여요', fx: { spd: 0.9 } },\n"
+    "  ureGuard:   { n: '레인 보호', d: '오일을 걷어 내는 양이 보통 우레탄의 1/3', fx: { absorb: 0.2 } },\n"
+    "  hyMid:      { n: '미드 리드', d: '18~32ft 구간에서 마찰이 1.8배', fx: { mid: [18, 32, 1.8] } },\n"
+    "  hySponge:   { n: '스펀지', d: '오일을 걷어 내는 양이 보통 하이브리드의 1.5배', fx: { absorb: 1.3 } },\n"
+    "  hySpin:     { n: '스핀 부스터', d: '손을 떠날 때 회전수가 15% 더 붙어요', fx: { rpmMul: 1.15 } },\n"
+    "  soFeather:  { n: '페더', d: '13.4파운드(6.1kg)로 가볍고 던진 속도가 4% 빨라요', fx: { mass: 6.1, speed: 1.04 } },\n"
+    "  soAngle:    { n: '앵글 헌터', d: '비스듬히 갈수록 마찰이 최대 1.9배', fx: { ang: 0.9 } },\n"
+    "  soDual:     { n: '듀얼 코어', d: '스페어 투구에서는 마찰이 45%로 줄어요', fx: { spMul: 0.45 } },\n"
+    "  peFast:     { n: '썬더', d: '빠를수록 더, 느릴수록 덜 꺾여요', fx: { spd: -0.8 } },\n"
+    "  peSoft:     { n: '소프트 터치', d: '회전이 적을수록 더 꺾여요', fx: { rev: -1.3 } },\n"
+    "  peGrip:     { n: '스핀 크래커', d: '공과 핀 사이 마찰이 2.5배', fx: { pinFric: 0.3 } },\n};")
+rep("if (B.fx.mass) B.mass = B.fx.mass; }", "if (B.fx.mass) B.mass = B.fx.mass; if (B.fx.absorb) B.absorb = B.fx.absorb; if (B.fx.pinFric) B.pinFric = B.fx.pinFric; }")
+rep("      if (X.rev) mu *= Math.pow(clampN(sim.rpm / 330, 0.4, 1.5), X.rev);",
+    "      if (X.rev) mu *= Math.pow(clampN(sim.rpm / 330, 0.4, 1.5), X.rev);\n"
+    "      if (X.edge && Math.abs(x) > LANE_W / 2 - 8 * BOARD) mu *= X.edge;   // 바깥 8보드\n"
+    "      if (X.mid && d / FT >= X.mid[0] && d / FT < X.mid[1]) mu *= X.mid[2];\n"
+    "      if (X.spMul && sim.spareShot) mu *= X.spMul;\n"
+    "      const vb = sim.vb;\n"
+    "      if (vb && X.spd) mu *= Math.pow(clampN(7.5 / Math.max(0.5, Math.hypot(vb.x, vb.z)), 0.6, 1.7), X.spd);   // 속도 반응(초속 7.5m 기준)\n"
+    "      if (vb && X.ang) mu *= 1 + X.ang * clampN(Math.abs(vb.x) / Math.max(0.3, Math.abs(vb.z)) / 0.12, 0, 1);   // 비스듬히(약 7°까지) 갈수록")
+rep("          const mu = B.state === 'gutter' ? 0.2 : sim.mu(t2.x, -t2.z);", "          sim.vb = vv; const mu = B.state === 'gutter' ? 0.2 : sim.mu(t2.x, -t2.z);")
+rep("        if (sim.edgeSide && B.state === 'lane' && Math.sign(t2.x) === sim.edgeSide) {",
+    "        if (sim.edgeSide && B.state === 'lane' && Math.sign(t2.x) === sim.edgeSide && !(sim.ballDef.fx && sim.ballDef.fx.noEdge)) {")
+rep("      if (sim.carryRng() < TUNE.plasticCarry) return;", "      if (sim.carryRng() < ((D.fx && D.fx.pc) || TUNE.plasticCarry)) return;")
+rep("speed: p.speed, rpm: p.rpm, axis: p.axis, hand: settings.hand,", "speed: p.speed * (FX.speed || 1), rpm: p.rpm * (FX.rpmMul || 1), axis: p.axis, hand: settings.hand,")
+rep("kmh: p.speed * 3.6, rpm: Math.round(p.rpm),", "kmh: params.speed * 3.6, rpm: Math.round(params.rpm),")
+rep("const NET_V = 12;", "const NET_V = 13;")
+# 39-3 대회: 레인 교대 대기 · 커티시 대기 화면 · 화면 누르면 건너뛰기 · 최종 순위 연출 닫기
+rep("function finishSweep() {\n  const S = session, f = S && S.afterSweep;\n  if (f) { S.afterSweep = null; f(); return; }\n  startRoll();",
+    "function finishSweep() {\n  const S = session, f = S && S.afterSweep;\n  if (f) { S.afterSweep = null; f(); return; }\n  if (cupLaneWait()) return;   // 대회: 리그 상대가 아직 다음 레인에서 치는 중이면 기다려요(sweep 그대로, 매 프레임 다시 봐요)\n  startRoll();")
+rep("  const p = localPt(e);\n  if (mode !== 'aim' || gesture || swing) return;", "  const p = localPt(e);\n  if (!gesture && !swing && cupTap()) return;\n  if (mode !== 'aim' || gesture || swing) return;")
+rep("  rig.pos.set(k, z); rig.look.set(k, z);", "  ({ pos, look, fov, k } = cupCam(rdt, pos, look, fov, k));\n  rig.pos.set(k, z); rig.look.set(k, z);")
+rep("  if (shift) remapLanes();\n  BOWLER.setSide(rs, shift, moved);",
+    "  if (shift) remapLanes();\n"
+    "  if (shift && session && session.lwaitCam) { rig.pos.p.x += shift; rig.look.p.x += shift; }   // 레인 교대 대기 화면(두 레인 가운데에서 새 레인을 보던 카메라)에서 그대로 이어서\n"
+    "  if (session) session.lwaitCam = false;\n"
+    "  BOWLER.setSide(rs, shift, moved);")
+rep("  mode = 'aim'; firstContact = false; lastThrow = lastThrow;", "  session.courtSkip = false; session.lwait = null;\n  mode = 'aim'; firstContact = false; lastThrow = lastThrow;")
+rep("  if (open('#cupRes')) { cupResBack(); return true; }", "  if (open('#cupRank')) { cupRankClose(); return true; }\n  if (open('#cupRes')) { cupResBack(); return true; }")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
