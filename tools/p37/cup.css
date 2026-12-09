@@ -73,9 +73,10 @@
 #cupRank.t1.land::after{animation:guFlash .7s ease-out}
 #cupRank.t2.land::after{animation:crFlash2 .5s ease-out}
 @keyframes crFlash2{0%{opacity:0}15%{opacity:.45}100%{opacity:0}}
-.cr-rays{position:absolute;left:50%;top:42%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 48%,transparent) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 6%,transparent 62%);mask:radial-gradient(closest-side,#000 6%,transparent 62%);opacity:0;z-index:-1}
-#cupRank.land .cr-rays{animation:guIn .8s ease-out forwards,guSpin 18s linear infinite}
-#cupRank.t2 .cr-rays{-webkit-mask:radial-gradient(closest-side,#000 4%,transparent 45%);mask:radial-gradient(closest-side,#000 4%,transparent 45%)}
+.cr-rays{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 34%,transparent) 0%,color-mix(in srgb,var(--rc) 16%,transparent) 22%,color-mix(in srgb,var(--rc) 6%,transparent) 42%,transparent 70%),radial-gradient(38% 30% at 30% 62%,rgba(164,107,255,.16),transparent 70%),radial-gradient(34% 28% at 72% 30%,rgba(74,214,255,.10),transparent 70%);filter:blur(calc(6px*var(--u)));opacity:0;z-index:-1}
+#cupRank.land .cr-rays{animation:guIn 1.2s ease-out forwards,crGlow 4.2s 1.2s ease-in-out infinite}
+@keyframes crGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.78}}
+#cupRank.t2 .cr-rays{width:110vmax;height:110vmax;margin:-55vmax 0 0 -55vmax}
 .cr-conf{position:absolute;inset:0;pointer-events:none;z-index:2}
 .cr-conf i{position:absolute;top:-6vh;left:var(--x);width:calc(8px*var(--u)*var(--s));height:calc(15px*var(--u)*var(--s));background:var(--c);border-radius:2px;opacity:0}
 #cupRank.land .cr-conf i{animation:guConf 2.8s var(--d) cubic-bezier(.25,.6,.45,1) forwards}

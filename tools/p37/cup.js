@@ -143,7 +143,7 @@ function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('s
 $('#cupRes').addEventListener('click', e => {
   if (e.target.closest('#crNext')) { audio.pick(); $('#cupRes').hidden = true; cupPlay(); }
   else if (e.target.closest('#crHome')) { audio.tick(); cupResBack(); }
-  else if (e.target.closest('#crAgain')) { audio.tick(); const lv = CUP_VIEW && cupMeta().last ? cupMeta().last.lv : 1; $('#cupRes').hidden = true; cupStart(lv); }
+  else if (e.target.closest('#crAgain')) { audio.tick(); const lv = CUP_VIEW && cupMeta().last ? cupMeta().last.lv : 1; cupStart(lv); }   // 결과표는 참가할 때(newSession)만 닫혀요 — 전에는 먼저 닫아서 취소·코인 부족이면 빈 경기 화면에 갇혔음(2026-12-09 「같은 단계 다시 시작하기 하면 버그」)
 });
 $('#crBack').addEventListener('click', () => { audio.tick(); cupResBack(); });
 const tourTabsHtml = () => `<div class="cup-tabs" role="tablist"><button data-ttab="solo" role="tab" aria-selected="${tourTab === 'solo'}">1:1 토너먼트</button><button data-ttab="cup" role="tab" aria-selected="${tourTab === 'cup'}">60인 대회</button></div>`;

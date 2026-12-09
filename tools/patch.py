@@ -1485,31 +1485,31 @@ rep("  if (open('#bpick')) { closeBallPicker(); return true; }", "  if (open('#b
 # 41) 60인 대회 1위 전용 공 10개(2026-12-09 대표님 「1등 보상은 새로운 공(상점에서 구매 불가)」): cup1~cup10, 단계마다 하나.
 #   특색은 기존 공에 없던 두 가지 묶음이라 서로·기존과 겹치지 않아요. 상점·패스에 안 나오고, 보유는 meta.cupBalls(서버 지갑이 덮어쓰지 않게 따로)
 rep("const TRAITS = {", r"""Object.assign(BALLS, {
-  cup1:  B_('plastic', '동네 챔피언', 0.020, 0.070, 2.62, 0.010, '#ffd23a', 0, '조준 오차가 30% 줄고 가장자리 기울기를 받지 않아 스페어를 정확하게', '훅이 없어 스트라이크용으로는 약해요'),
-  cup2:  B_('urethane', '구청장 컵', 0.036, 0.180, 2.55, 0.031, '#3fc98a', 0, '바깥에서 돌아오는 힘이 있고, 마른 곳에서 과하게 꺾이지 않아요', '안쪽 라인에서는 평범한 우레탄'),
-  cup3:  B_('urethane', '시장 컵', 0.040, 0.170, 2.54, 0.030, '#2e9b4f', 0, '무거워 핀을 밀고, 느리게 던지면 조금 더 휘어요', '빠르게 던지면 곧게 가요'),
-  cup4:  B_('hybrid', '도지사 컵', 0.020, 0.210, 2.49, 0.044, '#38b6ff', 0, '레인 중간(16~30ft)에서 먼저 읽고 꺾인 뒤에도 조금씩 계속 휘어요', '숏 패턴에서는 일찍 힘을 써요'),
-  cup5:  B_('hybrid', '아마추어 킹', 0.018, 0.220, 2.48, 0.047, '#2f6fe0', 0, '회전이 10% 더 붙고 오일을 덜 걷어 내 레인이 오래 그대로', '레인이 마르며 생기는 길을 쓰기 어려워요'),
-  cup6:  B_('solid', '실업 챔피언', 0.024, 0.250, 2.49, 0.052, '#5a7bff', 0, '오일 위에서 일찍 잡고, 비스듬히 갈수록 더 돌아와요', '마른 레인에서는 너무 일찍 힘을 써요'),
-  cup7:  B_('solid', '코리아 크라운', 0.022, 0.245, 2.50, 0.050, '#6b3e9b', 0, '스페어에서는 꺾임이 절반으로 줄고, 맞은 핀이 크게 흩어져요', '첫 공 꺾임은 무난한 정도'),
-  cup8:  B_('pearl', '프로 인비테이셔널', 0.011, 0.255, 2.52, 0.051, '#b25cff', 0, '42ft까지 미끄러지다 꺾이고, 핀을 휘감아 옆 핀을 건드려요', '짧은 패턴에서는 너무 늦게 꺾여요'),
-  cup9:  B_('pearl', '마스터즈 재킷', 0.010, 0.265, 2.50, 0.055, '#ff8a2a', 0, '오일 끝에서 날카롭게 꺾이고, 빠를수록 더 세게', '느리게 던지면 힘이 빠져요'),
-  cup10: B_('solid', '챔피언십 트로피', 0.023, 0.270, 2.47, 0.058, '#ffd23a', 0, '회전을 많이 넣을수록 크게 꺾이고, 무거워 핀을 터뜨려요', '회전이 적으면 평범하고, 다루기 어려워요'),
+  cup1:  B_('plastic', '프리시전 스페어', 0.020, 0.070, 2.62, 0.010, '#ffd23a', 0, '조준 오차가 30% 줄고 가장자리 기울기를 받지 않아 스페어를 정확하게', '훅이 없어 스트라이크용으로는 약해요'),
+  cup2:  B_('urethane', '우레탄 세이프', 0.036, 0.180, 2.55, 0.031, '#3fc98a', 0, '바깥에서 돌아오는 힘이 있고, 마른 곳에서 과하게 꺾이지 않아요', '안쪽 라인에서는 평범한 우레탄'),
+  cup3:  B_('urethane', '우레탄 해머', 0.040, 0.170, 2.54, 0.030, '#2e9b4f', 0, '무거워 핀을 밀고, 느리게 던지면 조금 더 휘어요', '빠르게 던지면 곧게 가요'),
+  cup4:  B_('hybrid', '하이브리드 아크', 0.020, 0.210, 2.49, 0.044, '#38b6ff', 0, '레인 중간(16~30ft)에서 먼저 읽고 꺾인 뒤에도 조금씩 계속 휘어요', '숏 패턴에서는 일찍 힘을 써요'),
+  cup5:  B_('hybrid', '하이브리드 터보', 0.018, 0.220, 2.48, 0.047, '#2f6fe0', 0, '회전이 10% 더 붙고 오일을 덜 걷어 내 레인이 오래 그대로', '레인이 마르며 생기는 길을 쓰기 어려워요'),
+  cup6:  B_('solid', '솔리드 앵커', 0.024, 0.250, 2.49, 0.052, '#5a7bff', 0, '오일 위에서 일찍 잡고, 비스듬히 갈수록 더 돌아와요', '마른 레인에서는 너무 일찍 힘을 써요'),
+  cup7:  B_('solid', '솔리드 블래스트', 0.022, 0.245, 2.50, 0.050, '#6b3e9b', 0, '스페어에서는 꺾임이 절반으로 줄고, 맞은 핀이 크게 흩어져요', '첫 공 꺾임은 무난한 정도'),
+  cup8:  B_('pearl', '펄 딜레이', 0.011, 0.255, 2.52, 0.051, '#b25cff', 0, '42ft까지 미끄러지다 꺾이고, 핀을 휘감아 옆 핀을 건드려요', '짧은 패턴에서는 너무 늦게 꺾여요'),
+  cup9:  B_('pearl', '펄 스냅', 0.010, 0.265, 2.50, 0.055, '#ff8a2a', 0, '오일 끝에서 날카롭게 꺾이고, 빠를수록 더 세게', '느리게 던지면 힘이 빠져요'),
+  cup10: B_('solid', '비대칭 크라운', 0.023, 0.270, 2.47, 0.058, '#ffd23a', 0, '회전을 많이 넣을수록 크게 꺾이고, 무거워 핀을 터뜨려요', '회전이 적으면 평범하고, 다루기 어려워요'),
 });
 for (let i = 1; i <= 10; i++) { const B = BALLS['cup' + i]; B.cup = i; B.title = '대회 우승 한정'; B.accent = i === 10 ? '#1b1026' : '#ffd23a'; }
 const TRAITS = {""")
 rep("  peGrip:     { n: '스핀 크래커', d: '공과 핀 사이 마찰이 2.5배', fx: { pinFric: 0.3 } },\n};",
     "  peGrip:     { n: '스핀 크래커', d: '공과 핀 사이 마찰이 2.5배', fx: { pinFric: 0.3 } },\n"
-    "  cup1:  { n: '동네 명사수', d: '조준 오차 30% 줄고 가장자리 기울기 무시', fx: { aim: 0.7, noEdge: 1 } },\n"
-    "  cup2:  { n: '구청장 리커버리', d: '바깥 8보드 마찰 1.25배 + 마른 곳 꺾임 줄임', fx: { edge: 1.25, tame: 0.8 } },\n"
-    "  cup3:  { n: '시장 해머', d: '15.4파운드(7kg) + 느릴수록 더 꺾임', fx: { mass: 7.0, spd: 0.6 } },\n"
-    "  cup4:  { n: '도지사 아크', d: '16~30ft 마찰 1.5배 + 꺾인 뒤에도 계속 휨', fx: { mid: [16, 30, 1.5], keep: 0.5 } },\n"
-    "  cup5:  { n: '킹 스핀', d: '회전수 10% 더 + 오일 걷어 내는 양 절반', fx: { rpmMul: 1.1, absorb: 0.5 } },\n"
-    "  cup6:  { n: '실업 그립', d: '오일 위 마찰 1.35배 + 비스듬히 갈수록 최대 1.6배', fx: { oilMul: 1.35, ang: 0.6 } },\n"
-    "  cup7:  { n: '크라운 듀얼', d: '스페어 투구 마찰 50% + 맞은 핀이 흩어짐', fx: { spMul: 0.5, blast: 0.15 } },\n"
-    "  cup8:  { n: '인비테이셔널 스키드', d: '42ft까지 미끄러지다 꺾임 + 공-핀 마찰 2배', fx: { late: [42, 0.4, 1.3], pinFric: 0.2 } },\n"
-    "  cup9:  { n: '그린 재킷', d: '오일 끝에서 날카롭게 + 빠를수록 더 꺾임', fx: { snap: 4, spd: -0.6, dryMul: 1.12 } },\n"
-    "  cup10: { n: '트로피 엔진', d: '회전 많을수록 폭발적으로 + 무겁고 핀이 터짐', fx: { rev: 1.3, blast: 0.18, mass: 7.2 } },\n};")
+    "  cup1:  { n: '핀포인트', d: '조준 오차 30% 줄고 가장자리 기울기 무시', fx: { aim: 0.7, noEdge: 1 } },\n"
+    "  cup2:  { n: '세이프 리턴', d: '바깥 8보드 마찰 1.25배 + 마른 곳 꺾임 줄임', fx: { edge: 1.25, tame: 0.8 } },\n"
+    "  cup3:  { n: '헤비 템포', d: '15.4파운드(7kg) + 느릴수록 더 꺾임', fx: { mass: 7.0, spd: 0.6 } },\n"
+    "  cup4:  { n: '롱 아크', d: '16~30ft 마찰 1.5배 + 꺾인 뒤에도 계속 휨', fx: { mid: [16, 30, 1.5], keep: 0.5 } },\n"
+    "  cup5:  { n: '터보 스핀', d: '회전수 10% 더 + 오일 걷어 내는 양 절반', fx: { rpmMul: 1.1, absorb: 0.5 } },\n"
+    "  cup6:  { n: '앵커 그립', d: '오일 위 마찰 1.35배 + 비스듬히 갈수록 최대 1.6배', fx: { oilMul: 1.35, ang: 0.6 } },\n"
+    "  cup7:  { n: '스페어 블래스트', d: '스페어 투구 마찰 50% + 맞은 핀이 흩어짐', fx: { spMul: 0.5, blast: 0.15 } },\n"
+    "  cup8:  { n: '딜레이 스키드', d: '42ft까지 미끄러지다 꺾임 + 공-핀 마찰 2배', fx: { late: [42, 0.4, 1.3], pinFric: 0.2 } },\n"
+    "  cup9:  { n: '스냅 플래시', d: '오일 끝에서 날카롭게 + 빠를수록 더 꺾임', fx: { snap: 4, spd: -0.6, dryMul: 1.12 } },\n"
+    "  cup10: { n: '크라운 엔진', d: '회전 많을수록 폭발적으로 + 무겁고 핀이 터짐', fx: { rev: 1.3, blast: 0.18, mass: 7.2 } },\n};")
 rep("const ownsBall = b => meta.balls.includes(b) || meta.owned.includes(b);", "const ownsBall = b => meta.balls.includes(b) || meta.owned.includes(b) || (Array.isArray(meta.cupBalls) && meta.cupBalls.includes(b));")
 rep("  const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter && !BALLS[b].pass);", "  const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter && !BALLS[b].pass && !BALLS[b].cup);")
 rep("['pass', '패스', b => !!BALLS[b].pass]];", "['pass', '패스', b => !!BALLS[b].pass], ['cup', '대회', b => !!BALLS[b].cup]];")
@@ -1573,6 +1573,26 @@ rep("#dlgTitle{font-family:var(--font-display);font-weight:400;font-size:calc(20
 .cfm-foot b{display:flex;align-items:center;gap:calc(4px*var(--u));color:#ffd84a;font-weight:900;font-size:calc(15px*var(--u));font-variant-numeric:tabular-nums}
 .cfm-foot.warn{background:#fff;color:#b3261e;border:calc(2px*var(--u)) solid #b3261e;justify-content:center;text-align:center;font-size:calc(12px*var(--u))}
 @media (max-height:640px){#dlg.rich .dlgbox{gap:calc(6px*var(--u))}#dlg.rich #dlgMsg{gap:calc(6px*var(--u))}.cfm-rw li{padding:calc(5px*var(--u)) calc(10px*var(--u))}}""")
+
+# 44) 공 고르기에 대회 공(2026-12-09 대표님 「게임 공 고르기에서 대회 공 안보임」): 못 받은 대회 공도 「대회」 분류·전체 끝에 잠긴 칸으로(몇 단계 1위면 받는지)
+#   랭크 가방(시즌 공 제한)에서는 안 보여요. 받은 공은 원래대로 고를 수 있어요
+rep("  const cats = BAG_CATS.map(([k, name, f]) => [k, name, k === 'in' ? (b => picked.includes(b)) : f]).filter(([k, , f]) => k === 'all' || list.some(f));",
+    "  const cupLock = BAG_MODE === 'rank' ? [] : Object.keys(BALLS).filter(b => BALLS[b].cup && !list.includes(b));\n"
+    "  const cats = BAG_CATS.map(([k, name, f]) => [k, name, k === 'in' ? (b => picked.includes(b)) : f]).filter(([k, , f]) => k === 'all' || list.some(f) || (k === 'cup' && cupLock.length));")
+rep("""  $('#bpCats').innerHTML = `<div class="bagcats" role="tablist">${cats.map(([k, name, g]) => `<button type="button" data-cat="${k}" aria-pressed="${k === BP.cat}">${name}<i>${list.filter(g).length}</i></button>`).join('')}</div>`;
+  const shown = list.filter(f);""",
+"""  $('#bpCats').innerHTML = `<div class="bagcats" role="tablist">${cats.map(([k, name, g]) => `<button type="button" data-cat="${k}" aria-pressed="${k === BP.cat}">${name}<i>${k === 'cup' ? `${list.filter(g).length}/${list.filter(g).length + cupLock.length}` : list.filter(g).length}</i></button>`).join('')}</div>`;
+  const shown = list.filter(f), lockShown = BP.cat === 'all' || BP.cat === 'cup' ? cupLock : [];""")
+rep("""<b>${B.name}</b><em>${B.title || B.cover}</em></button>`; }).join('') : '<p class="bpempty">이 분류에 고를 수 있는 공이 없어요</p>';
+  bagCatsReveal($('#bpCats'));""",
+"""<b>${B.name}</b><em>${B.title || B.cover}</em></button>`; }).join('') + lockShown.map(b => `<button class="balltile locked cuplock" data-lockb="${b}" aria-disabled="true">${ballIcon(b)}<b>${BALLS[b].name}</b><em>${LOCK}${BALLS[b].cup}단계 대회 1위</em></button>`).join('') : '<p class="bpempty">이 분류에 고를 수 있는 공이 없어요</p>';
+  bagCatsReveal($('#bpCats'));""")
+rep("const shown = list.filter(f), lockShown = BP.cat === 'all' || BP.cat === 'cup' ? cupLock : [];\n  $('#bpGrid').innerHTML = shown.length ?",
+    "const shown = list.filter(f), lockShown = BP.cat === 'all' || BP.cat === 'cup' ? cupLock : [];\n  $('#bpGrid').innerHTML = shown.length || lockShown.length ?")
+rep("  const c = e.target.closest('[data-cat]'); if (c) { BP.cat = c.dataset.cat; audio.tick(); renderBallPicker(); return; }",
+    "  const c = e.target.closest('[data-cat]'); if (c) { BP.cat = c.dataset.cat; audio.tick(); renderBallPicker(); return; }\n"
+    "  const lk = e.target.closest('[data-lockb]'); if (lk) { const B = BALLS[lk.dataset.lockb]; toast(`${B.cup}단계 「${CUP_NAMES[B.cup - 1]}」 1위 보상 공이에요 · 상점에서는 살 수 없어요`); audio.tick(); return; }")
+rep("#bpick[hidden]{display:none}\n", "#bpick[hidden]{display:none}\n.balltile.cuplock{opacity:1}.balltile.cuplock em{display:flex;align-items:center;gap:2px;opacity:.9;color:#c9b6ff}.balltile.cuplock em svg{width:1em;height:1em}\n")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
