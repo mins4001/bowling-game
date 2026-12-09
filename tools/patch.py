@@ -625,7 +625,7 @@ function syncLaneSide() {
   // 같은 경기에서 레인이 바뀌면(리그): 옛 짝 레인이 새 치는 레인이 되도록 세상을 옮겨요. 볼러·카메라도 같은 만큼 옮겨 제자리에 보이고, 볼러는 리턴기 앞을 돌아 걸어와요
   const moved = laneSideSess === session && LN && laneSideNo != null && LN.no !== laneSideNo && rs !== BOWLER.retSide;
   const shift = moved ? -BOWLER.retSide * PAIR_D : 0;
-  if (shift && rig.pos) { rig.pos.p.x += shift; rig.look.p.x += shift; }
+  // 카메라는 옛 레인에서 미끄러져 오지 않고 바로 새 레인을 비춰요(2026-12-09 「걸어서 레인 바꾸는 애니메이션 제거」)
   if (shift) remapLanes();
   BOWLER.setSide(rs, shift, moved);
   placeLanes(rs);

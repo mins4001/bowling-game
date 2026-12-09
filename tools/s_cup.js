@@ -15,7 +15,7 @@ module.exports = async (p, out) => {
   log.push('시작: ' + await p.evaluate(() => { const S = window.__ss(); return `cup=${JSON.stringify(S.cup)} 레인=${S.lanes.map(l => l.no).join('·')} warm=${S.warm && S.warm.n} 패턴=${S.pattern}`; }));
   await p.evaluate(() => document.querySelector('#warmSkip').click()); await sleep(6000);
   for (let i = 0; i < 30 && await p.evaluate(() => window.__pcBowler.busy); i++) { if (i % 6 === 5) await p.mouse.click(195, 500); await sleep(500); }
-  log.push('볼러 ' + await p.evaluate(() => window.__pcBowler.npcs.filter(n => n.root.visible).map(n => `${n.L.k}:${n.ph}${n.S ? '(물리)' : ''}`).join(' ')));
+  log.push('볼러 ' + await p.evaluate(() => window.__pcBowler.npcs.filter(n => n.on).map(n => `${n.L.k}:${n.ph}${n.S ? '(물리)' : ''}`).join(' ')));
   // 커티시: 옆 레인이 던지는 순간을 기다렸다가 공 잡기
   let blocked = null;
   for (let i = 0; i < 60; i++) {
@@ -32,7 +32,7 @@ module.exports = async (p, out) => {
   for (let i = 0; i < 120 && await p.evaluate(() => window.__pcBowler.neighborUp); i++) await sleep(500);
   { const hb = await p.evaluate(() => { const h = window.__hp(); return window.__ts(h.x, h.y, (h.h || 0) + 4.25); });
     await p.mouse.move(hb.x, hb.y); await p.mouse.down(); await sleep(150);
-    log.push('조용할 때 상태 ' + await p.evaluate(() => `up=${window.__pcBowler.neighborUp} busy=${window.__pcBowler.busy} mode=${window.__md()} npc=${window.__pcBowler.npcs.filter(n => n.root.visible).map(n => n.L.k + ':' + n.ph).join(' ')}`));
+    log.push('조용할 때 상태 ' + await p.evaluate(() => `up=${window.__pcBowler.neighborUp} busy=${window.__pcBowler.busy} mode=${window.__md()} npc=${window.__pcBowler.npcs.filter(n => n.on).map(n => n.L.k + ':' + n.ph).join(' ')}`));
     log.push('옆 레인 조용할 때 공 잡힘=' + await p.evaluate(() => document.querySelector('#gauge').classList.contains('on')));
     await p.mouse.move(hb.x, hb.y + 30); await sleep(100); await p.mouse.move(hb.x, hb.y - 5); await sleep(50); await p.mouse.up(); await sleep(300); }
   await p.evaluate(() => { window.__camOv = { pos: [0, 150, 560], look: [0, 10, -60], fov: 50 }; }); await sleep(2500);
