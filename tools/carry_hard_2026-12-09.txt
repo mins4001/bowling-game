@@ -1,0 +1,11 @@
+== spare
+po -4~-2	n 15	ang 0.4	strike 20%	split 27%	leak 3 [rel6,rel10 | rel10 | rel10]	2-4-5-7-8:2 2:1 7:1 1-2-8-10:1
+po -2~-1	n 15	ang 0.5	strike 20%	split 20%	leak 3 [rel10 | rel10 | rel9]	10:6 8:2 7-10:2 7:1
+po -1~-0.25	n 15	ang 0.7	strike 47%	split 0%	leak 5 [rel9 | rel10 | rel8]	10:7 4-7:1
+po -0.25~0.75	n 15	ang 0.8	strike 33%	split 0%	leak 4 [rel7 | rel7 | rel7]	4-7:5 4:2 7:2 10:1
+po 0.75~1.75	n 15	ang 0.6	strike 7%	split 7%	leak 1 [rel8,rel10]	4-7:9 4:3 7:1 4-7-10:1
+po 1.75~3.25	n 15	ang 0.8	strike 0%	split 93%	leak 0 []	4-6-7-10:9 6-7-10:2 4-7:1 7-10:1
+po 3.25~5	n 15	ang 0.9	strike 27%	split 20%	leak 4 [rel7 | rel7 | rel7]	7-10:3 6-10:3 10:2 6:1
+po 5~7	n 15	ang 1.2	strike 33%	split 20%	leak 4 [rel6 | rel8 | rel4,rel7]	7:3 3-6-10:2 6:1 10:1
+전체 120투구 스트라이크 23% (시도 847)
+

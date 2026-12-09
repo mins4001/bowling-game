@@ -1632,5 +1632,36 @@ rep('family=Bungee&family=IBM+Plex+Sans+KR', 'family=Bungee&family=Russo+One&fam
 rep("outlineBallMat = makeOutline(0.07);",
     "outlineBallMat = makeOutline(0.03); outlineBallMat.uniforms.color.value.set(0x2a1d36); outlineBallMat.transparent = true; outlineBallMat.fragmentShader = 'uniform vec3 color; void main(){ gl_FragColor = vec4(color, 0.55); }';")
 
+# 48) 하드볼(2026-12-09 대표님 「플라스틱을 하드라고, 하드볼 너프 · 기름 없는 곳에서 아주 살짝 돌도록(능력에 따라 각 다름) · 어떤 패턴이든 같은 라인이면 포켓 → 레인·패턴에 미세하게 영향」)
+#   축 0° 고정이라 모든 패턴에서 헤드핀 도착 보드가 같았음 → 공마다 작은 고정 축 HARD_AX(사용자 조절은 여전히 없음). 오일 적은 곳에서 더 휘어 패턴·레인 상태(hook/even/push)에 따라 도착 보드가 0.5~1.5보드 달라짐
+rep("const spinOf = b => {", "const HARD_AX = { clearSpare: 6, plRocket: 6, plRail: 8, spare: 10, houseBall: 14, plSlam: 16 };   // 하드볼 고정 축(°): 능력(꺾임)이 클수록 크게\nconst hardAx = b => BALLS[b] && SPIN_RANGE[BALLS[b].type].fixed ? (HARD_AX[b] != null ? HARD_AX[b] : 10) : 0;\nconst spinOf = b => {")
+rep("axis: Math.round(R.a[0] + (R.a[1] - R.a[0]) * s.h), R }; };", "axis: R.fixed ? hardAx(b) : Math.round(R.a[0] + (R.a[1] - R.a[0]) * s.h), R }; };")
+rep("rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * f.r), axis: 0, R };", "rpm: Math.round(R.r[0] + (R.r[1] - R.r[0]) * f.r), axis: hardAx(curBall), R };")
+rep("rpm = clamp(rpm, SPIN_RANGE.plastic.r[0], SPIN_RANGE.plastic.r[1]); ax = 0; }", "rpm = clamp(rpm, SPIN_RANGE.plastic.r[0], SPIN_RANGE.plastic.r[1]); ax = hardAx(ball); }")
+rep("if (R.fixed) { shot.p.rpm = R.r[0]; shot.p.axis = 0;", "if (R.fixed) { shot.p.rpm = R.r[0]; shot.p.axis = hardAx(o.ball);")
+#   너프: 하드볼 초구가 물리 그대로 갈 확률 plasticCarry 0.3 → 0.15(나머지는 맞은 자리에서 흔히 남는 핀이 버팀). 스트라이크 하드(plSlam)는 「두 배」 그대로 0.6 → 0.3
+rep("plasticCarry: 0.3 };", "plasticCarry: 0.15 };")
+rep("plSlam:     { n: '슬래머', d: '포켓에 맞으면 핀이 물리대로 쓰러질 확률 30% → 60%', fx: { pc: 0.6 } },", "plSlam:     { n: '슬래머', d: '포켓에 맞으면 핀이 물리대로 쓰러질 확률 15% → 30%', fx: { pc: 0.3 } },")
+#   측정(N=10~15/자리, 축 10°): 각도가 생기자 포켓 스트라이크가 오히려 올랐음(약 47% → 55%). 원인 = 버티게 한 10·8·9번이 공 길에 있어 공이 다가오면 풀려 쓰러짐
+#   → 하드볼이 포켓(CARRY[3])에 맞으면 공 길에서 먼 4·7번이 남게(얕은 각도에서 흔한 잔핀). 물리 그대로 확률 0.3 → 0.1(스트라이크 하드 0.2 = 두 배)
+rep("plasticCarry: 0.15 };", "plasticCarry: 0.1 };")
+rep("확률 15% → 30%', fx: { pc: 0.3 } },", "확률 10% → 20%', fx: { pc: 0.2 } },")
+rep("let w = sim.carryRng() * Z[3].reduce((a, x) => a + x[1], 0), pick = Z[3][0][0];\n      for (const [ids, wt] of Z[3])",
+    "const ZL = Z === CARRY[3] ? HARD_POCKET : Z[3];   // 하드볼 포켓: 공 길에서 먼 4·7번(48)\n      let w = sim.carryRng() * ZL.reduce((a, x) => a + x[1], 0), pick = ZL[0][0];\n      for (const [ids, wt] of ZL)")
+rep("  const EDGE = { boards: 11,", "  const HARD_POCKET = [[[4], .35], [[7], .3], [[4, 7], .35]];\n  const EDGE = { boards: 11,")
+#   이름: 화면의 「플라스틱」 → 「하드」(영어 Plastic → Hard). 코드 값 'plastic'은 그대로
+for a, b in [
+    ('하드볼(플라스틱)', '하드볼'), (' (plastic)', ''),
+    ("'플라스틱 공은 휘지 않아요. 회전(RPM)은 그린 선대로 들어가 굴러가요'", "'하드볼은 회전을 조절할 수 없어요. 마른 곳에서 아주 살짝만 휘고, 회전(RPM)은 그린 선대로 들어가요'"),
+    ('플라스틱 공은 회전을 조절할 수 없어요. 똑바로 굴러가요', '하드볼은 회전을 조절할 수 없어요. 마른 곳에서 아주 살짝만 휘어요'),
+    ("Plastic balls can't take spin. They roll straight", "Hard balls can't take spin. They curve just slightly on dry boards"),
+    ('플라스틱 공은 꺾이지 않아요. 스트라이크', '하드볼은 아주 조금만 꺾여요. 스트라이크'),
+    ("Plastic balls don't hook. For strike", 'Hard balls barely hook. For strike'),
+    ('플라스틱 공은 꺾이지 않아요.', '하드볼은 거의 꺾이지 않아요.'), ("Plastic balls don't hook.", 'Hard balls barely hook.'),
+    ('플라스틱 공만. 꺾임 없이', '하드볼만. 꺾임 거의 없이'), ('no hook"', 'almost no hook"'),
+    ('플라스틱인데도', '하드볼인데도'), ('other plastic balls', 'other hard balls'),
+    ('플라스틱 공', '하드볼'), ('Plastic balls', 'Hard balls'), ('플라스틱은', '하드볼은'), ('플라스틱', '하드'), ('Plastic', 'Hard')]:
+    s = s.replace(a, b)
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
