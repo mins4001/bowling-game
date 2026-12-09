@@ -1714,8 +1714,43 @@ rep('</style>', """/* 50 상점 카테고리 상자 2×2 · 신발 그림 */
 .shcat b{font-size:calc(18px*var(--u));font-weight:900;line-height:1.1}
 .shcat small{font-size:calc(11px*var(--u));font-weight:800;opacity:.78}
 .shsec{font-weight:900;font-size:calc(13px*var(--u));color:#fff;margin:calc(4px*var(--u)) calc(2px*var(--u)) calc(-4px*var(--u))}
-.cos-art .shoesvg,.cl-art .shoesvg{width:88%;height:88%}
 .cl-tabs button svg{width:calc(22px*var(--u));height:calc(22px*var(--u))}
+</style>""")
+
+# 51) 상점 다듬기 · 신발 사진(2026-12-10 대표님 「상점 디자인 세련되게 개선 및 신발도 실제 착장 모습을 썸네일로」)
+#   신발 그림 = 볼러가 실제로 신은 두 발 사진(assets/ui/shoe/<id>.webp, tools/s_shoethumb.js — p50/shoes.js shoeArt). **배포 때 assets/ui/shoe/ 같이**
+#   첫 화면 상자: 손그림 아이콘 → 실제 상품 사진(공 썸네일·빨간 신발·스카이 유니폼·트윈테일)을 흰 진열판에, 이름 + 「n종 · 보유 m」 + 들어가기 화살표
+#   목록 칸: 그림을 칸 폭 가득(정사각), 버튼 폭 맞춤, 착용 중은 분홍 테 + 체크 표시
+rep("  const cats = [['ball', ballIcon('asymPearl'), '공', nb.length, nb.filter(ownsBall).length], ['shoe', shoeArt('red'), '신발', Object.keys(SHOES).length, nc('shoe')],\n"
+    "    ['uni', '<img src=\"assets/ui/shirt.webp\" alt=\"\" draggable=\"false\">', '유니폼', Object.keys(UNI).filter(k => !UNI[k].cup).length, nc('uni')], ['hair', '<img src=\"assets/ui/hair.webp\" alt=\"\" draggable=\"false\">', '헤어스타일', HAIRS.length, nc('hair')]];\n"
+    "  const homeHtml = `<div class=\"shcats\">${cats.map(([k, a, n, t, o]) => `<button class=\"shcat c-${k}\" data-cat=\"${k}\"><span class=\"sca\">${a}</span><b>${n}</b><small>${t}종 · 보유 ${o}</small></button>`).join('')}</div><div class=\"shsec\">이벤트 · 패키지</div>`;\n",
+    "  const cats = [['ball', ballIcon('asymPearl'), '공', nb.length, nb.filter(ownsBall).length], ['shoe', shoeArt('red'), '신발', Object.keys(SHOES).length, nc('shoe')],\n"
+    "    ['uni', uniArt('sky'), '유니폼', Object.keys(UNI).filter(k => !UNI[k].cup).length, nc('uni')], ['hair', '<img src=\"assets/ui/hair/twin.webp\" alt=\"\" draggable=\"false\">', '헤어스타일', HAIRS.length, nc('hair')]];   // 상자 그림 = 실제 상품 사진(51)\n"
+    "  const homeHtml = `<div class=\"shcats\">${cats.map(([k, a, n, t, o]) => `<button class=\"shcat c-${k}\" data-cat=\"${k}\"><span class=\"sca\">${a}</span><span class=\"scn\"><b>${n}</b><small>${t}종 · 보유 ${o}</small></span><svg class=\"scgo\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>`).join('')}</div><h3 class=\"shsec\">이벤트 · 패키지</h3>`;\n")
+rep('</style>', """/* 51 상점 다듬기: 상자 = 흰 진열판 위 실제 상품 사진 + 이름 줄, 목록 칸 = 그림 칸 폭 가득 */
+.shcats{gap:calc(12px*var(--u))}
+.shcat{aspect-ratio:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:stretch;gap:calc(8px*var(--u)) calc(6px*var(--u));padding:calc(7px*var(--u)) calc(7px*var(--u)) calc(10px*var(--u));background:linear-gradient(170deg,color-mix(in srgb,var(--cc) 72%,#fff),var(--cc) 55%);transition:transform .12s cubic-bezier(.2,.9,.3,1),box-shadow .12s}
+.shcat.c-ball{--cc:#4ab8ff}.shcat.c-shoe{--cc:#ff8566}.shcat.c-uni{--cc:#ffd24a}.shcat.c-hair{--cc:#b48aff}
+.shcat .sca{grid-column:1/-1;width:auto;height:auto;aspect-ratio:1.18;border-radius:calc(12px*var(--u));border:calc(2.5px*var(--u)) solid var(--ink2);background:#fff;overflow:hidden;box-shadow:inset 0 calc(-6px*var(--u)) 0 color-mix(in srgb,var(--cc) 16%,#fff)}
+.shcat .sca img{width:100%;height:100%;object-fit:contain}
+.shcat.c-ball .sca img{width:78%;height:auto;filter:drop-shadow(0 calc(4px*var(--u)) calc(3px*var(--u)) rgba(27,16,38,.22))}
+.shcat.c-uni .sca img,.shcat.c-hair .sca img{object-fit:cover}
+.shcat .scn{display:grid;gap:calc(1px*var(--u));padding-left:calc(4px*var(--u));min-width:0;text-align:left}
+.shcat .scn b{font-size:calc(17px*var(--u));font-weight:900;line-height:1.15;letter-spacing:-.01em}
+.shcat .scn small{font-size:calc(11px*var(--u));font-weight:800;opacity:.72;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shcat .scgo{width:calc(26px*var(--u));height:calc(26px*var(--u));padding:calc(4px*var(--u));box-sizing:border-box;border-radius:50%;background:var(--ink2);color:#fff;margin-right:calc(2px*var(--u))}
+.shcat:focus-visible{outline:calc(3px*var(--u)) solid #fff;outline-offset:calc(3px*var(--u))}
+.shsec{display:flex;align-items:center;gap:calc(10px*var(--u));font-size:calc(14px*var(--u));font-weight:900;color:#fff;margin:calc(10px*var(--u)) calc(2px*var(--u)) calc(-2px*var(--u))}
+.shsec::after{content:'';flex:1;height:calc(2px*var(--u));border-radius:2px;background:rgba(255,255,255,.14)}
+.cosgrid{gap:calc(10px*var(--u))}
+.costile{position:relative;gap:calc(6px*var(--u));padding:calc(6px*var(--u)) calc(6px*var(--u)) calc(8px*var(--u));border-radius:calc(14px*var(--u))}
+.costile .cos-art{width:100%;height:auto;aspect-ratio:1;border-radius:calc(10px*var(--u));border:calc(2px*var(--u)) solid rgba(27,16,38,.1);box-sizing:border-box}
+.costile .cos-art img{object-fit:contain}
+.costile b{min-height:auto;font-size:calc(12.5px*var(--u))}
+.costile .pbuy,.costile .pbadge{justify-self:stretch;justify-content:center;box-sizing:border-box;padding:calc(4px*var(--u)) calc(8px*var(--u))}
+.costile.on{outline:none;border-color:#ff3d9a;box-shadow:0 calc(3px*var(--u)) 0 #b0186a}
+.costile.on .pbadge{color:#d81b7a;border-color:#ff3d9a;background:#fff0f7}
+.costile.on::after{content:'';position:absolute;top:calc(2px*var(--u));right:calc(2px*var(--u));width:calc(24px*var(--u));height:calc(24px*var(--u));border-radius:50%;border:calc(2.5px*var(--u)) solid #fff;box-sizing:border-box;background:#ff3d9a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
 </style>""")
 
 open(dst, 'w', encoding='utf-8').write(s)

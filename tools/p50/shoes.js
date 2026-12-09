@@ -12,10 +12,7 @@ const SHOES = {
   purple: { name: '퍼플', shoe: '#7b4bd8', acc: '#27e1ff', sole: '#ffffff', band: 1 },
   retro: { name: '레트로 볼링화', shoe: '#c0392b', acc: '#f4ead5', sole: '#5a3a20', band: 1 },
 };
-const shoeArt = k => { const S = SHOES[k] || SHOES.basic, ink = '#1b1026';
-  return `<svg viewBox="0 0 64 64" class="shoesvg" aria-hidden="true"><path d="M9 43 L11 21 Q13 16 19 18 L27 23 Q31 26 35 30 L50 33 Q58 35 58 41 L58 45 L9 45 Z" fill="${S.shoe}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
-    + (S.band ? `<path d="M13 37 Q30 31 49 38" fill="none" stroke="${S.acc}" stroke-width="4.5" stroke-linecap="round"/>` : '')
-    + `<path d="M23 25 l5 -3 M28 29 l5 -3" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><rect x="6" y="44" width="55" height="9" rx="4" fill="${S.sole}" stroke="${ink}" stroke-width="3"/></svg>`; };
+const shoeArt = k => `<img src="assets/ui/shoe/${SHOES[k] ? k : 'basic'}.webp" alt="" loading="lazy" draggable="false">`;   // 실제 볼러가 신은 두 발(tools/s_shoethumb.js, 배경 투명, 51)
 if (!SHOES[meta.look.shoe]) meta.look.shoe = 'basic';
 if (!meta.cos.includes('shoe:basic')) meta.cos.push('shoe:basic');
 const lookOf = t => { const U = UNI[t.kit], S = SHOES[t.shoe] || SHOES.basic; return { shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + t.hair, shoe: S.shoe, shoeA: S.acc, shoeS: S.sole, shoeX: S.band }; };

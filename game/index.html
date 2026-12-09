@@ -1987,8 +1987,31 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
 .shcat b{font-size:calc(18px*var(--u));font-weight:900;line-height:1.1}
 .shcat small{font-size:calc(11px*var(--u));font-weight:800;opacity:.78}
 .shsec{font-weight:900;font-size:calc(13px*var(--u));color:#fff;margin:calc(4px*var(--u)) calc(2px*var(--u)) calc(-4px*var(--u))}
-.cos-art .shoesvg,.cl-art .shoesvg{width:88%;height:88%}
 .cl-tabs button svg{width:calc(22px*var(--u));height:calc(22px*var(--u))}
+/* 51 상점 다듬기: 상자 = 흰 진열판 위 실제 상품 사진 + 이름 줄, 목록 칸 = 그림 칸 폭 가득 */
+.shcats{gap:calc(12px*var(--u))}
+.shcat{aspect-ratio:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:stretch;gap:calc(8px*var(--u)) calc(6px*var(--u));padding:calc(7px*var(--u)) calc(7px*var(--u)) calc(10px*var(--u));background:linear-gradient(170deg,color-mix(in srgb,var(--cc) 72%,#fff),var(--cc) 55%);transition:transform .12s cubic-bezier(.2,.9,.3,1),box-shadow .12s}
+.shcat.c-ball{--cc:#4ab8ff}.shcat.c-shoe{--cc:#ff8566}.shcat.c-uni{--cc:#ffd24a}.shcat.c-hair{--cc:#b48aff}
+.shcat .sca{grid-column:1/-1;width:auto;height:auto;aspect-ratio:1.18;border-radius:calc(12px*var(--u));border:calc(2.5px*var(--u)) solid var(--ink2);background:#fff;overflow:hidden;box-shadow:inset 0 calc(-6px*var(--u)) 0 color-mix(in srgb,var(--cc) 16%,#fff)}
+.shcat .sca img{width:100%;height:100%;object-fit:contain}
+.shcat.c-ball .sca img{width:78%;height:auto;filter:drop-shadow(0 calc(4px*var(--u)) calc(3px*var(--u)) rgba(27,16,38,.22))}
+.shcat.c-uni .sca img,.shcat.c-hair .sca img{object-fit:cover}
+.shcat .scn{display:grid;gap:calc(1px*var(--u));padding-left:calc(4px*var(--u));min-width:0;text-align:left}
+.shcat .scn b{font-size:calc(17px*var(--u));font-weight:900;line-height:1.15;letter-spacing:-.01em}
+.shcat .scn small{font-size:calc(11px*var(--u));font-weight:800;opacity:.72;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shcat .scgo{width:calc(26px*var(--u));height:calc(26px*var(--u));padding:calc(4px*var(--u));box-sizing:border-box;border-radius:50%;background:var(--ink2);color:#fff;margin-right:calc(2px*var(--u))}
+.shcat:focus-visible{outline:calc(3px*var(--u)) solid #fff;outline-offset:calc(3px*var(--u))}
+.shsec{display:flex;align-items:center;gap:calc(10px*var(--u));font-size:calc(14px*var(--u));font-weight:900;color:#fff;margin:calc(10px*var(--u)) calc(2px*var(--u)) calc(-2px*var(--u))}
+.shsec::after{content:'';flex:1;height:calc(2px*var(--u));border-radius:2px;background:rgba(255,255,255,.14)}
+.cosgrid{gap:calc(10px*var(--u))}
+.costile{position:relative;gap:calc(6px*var(--u));padding:calc(6px*var(--u)) calc(6px*var(--u)) calc(8px*var(--u));border-radius:calc(14px*var(--u))}
+.costile .cos-art{width:100%;height:auto;aspect-ratio:1;border-radius:calc(10px*var(--u));border:calc(2px*var(--u)) solid rgba(27,16,38,.1);box-sizing:border-box}
+.costile .cos-art img{object-fit:contain}
+.costile b{min-height:auto;font-size:calc(12.5px*var(--u))}
+.costile .pbuy,.costile .pbadge{justify-self:stretch;justify-content:center;box-sizing:border-box;padding:calc(4px*var(--u)) calc(8px*var(--u))}
+.costile.on{outline:none;border-color:#ff3d9a;box-shadow:0 calc(3px*var(--u)) 0 #b0186a}
+.costile.on .pbadge{color:#d81b7a;border-color:#ff3d9a;background:#fff0f7}
+.costile.on::after{content:'';position:absolute;top:calc(2px*var(--u));right:calc(2px*var(--u));width:calc(24px*var(--u));height:calc(24px*var(--u));border-radius:50%;border:calc(2.5px*var(--u)) solid #fff;box-sizing:border-box;background:#ff3d9a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
 </style>
 </head><body><div id="app">
   <div id="stage">
@@ -8680,10 +8703,7 @@ const SHOES = {
   purple: { name: '퍼플', shoe: '#7b4bd8', acc: '#27e1ff', sole: '#ffffff', band: 1 },
   retro: { name: '레트로 볼링화', shoe: '#c0392b', acc: '#f4ead5', sole: '#5a3a20', band: 1 },
 };
-const shoeArt = k => { const S = SHOES[k] || SHOES.basic, ink = '#1b1026';
-  return `<svg viewBox="0 0 64 64" class="shoesvg" aria-hidden="true"><path d="M9 43 L11 21 Q13 16 19 18 L27 23 Q31 26 35 30 L50 33 Q58 35 58 41 L58 45 L9 45 Z" fill="${S.shoe}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
-    + (S.band ? `<path d="M13 37 Q30 31 49 38" fill="none" stroke="${S.acc}" stroke-width="4.5" stroke-linecap="round"/>` : '')
-    + `<path d="M23 25 l5 -3 M28 29 l5 -3" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><rect x="6" y="44" width="55" height="9" rx="4" fill="${S.sole}" stroke="${ink}" stroke-width="3"/></svg>`; };
+const shoeArt = k => `<img src="assets/ui/shoe/${SHOES[k] ? k : 'basic'}.webp" alt="" loading="lazy" draggable="false">`;   // 실제 볼러가 신은 두 발(tools/s_shoethumb.js, 배경 투명, 51)
 if (!SHOES[meta.look.shoe]) meta.look.shoe = 'basic';
 if (!meta.cos.includes('shoe:basic')) meta.cos.push('shoe:basic');
 const lookOf = t => { const U = UNI[t.kit], S = SHOES[t.shoe] || SHOES.basic; return { shirt: U.shirt, sleeve: U.sleeve, trim: U.trim, shorts: U.shorts, hairId: 'hair:' + t.hair, shoe: S.shoe, shoeA: S.acc, shoeS: S.sole, shoeX: S.band }; };
@@ -8716,8 +8736,8 @@ function renderShop() {
   $('#shTitle').textContent = bt ? 'BALL SHOP' : { shoe: 'SHOES', uni: 'UNIFORM', hair: 'HAIR' }[shopFilter] || 'SHOP';
   const nb = Object.keys(BALLS).filter(b => !BALLS[b].pass && !BALLS[b].cup), nc = k => meta.cos.filter(c => c.startsWith(k + ':')).length;
   const cats = [['ball', ballIcon('asymPearl'), '공', nb.length, nb.filter(ownsBall).length], ['shoe', shoeArt('red'), '신발', Object.keys(SHOES).length, nc('shoe')],
-    ['uni', '<img src="assets/ui/shirt.webp" alt="" draggable="false">', '유니폼', Object.keys(UNI).filter(k => !UNI[k].cup).length, nc('uni')], ['hair', '<img src="assets/ui/hair.webp" alt="" draggable="false">', '헤어스타일', HAIRS.length, nc('hair')]];
-  const homeHtml = `<div class="shcats">${cats.map(([k, a, n, t, o]) => `<button class="shcat c-${k}" data-cat="${k}"><span class="sca">${a}</span><b>${n}</b><small>${t}종 · 보유 ${o}</small></button>`).join('')}</div><div class="shsec">이벤트 · 패키지</div>`;
+    ['uni', uniArt('sky'), '유니폼', Object.keys(UNI).filter(k => !UNI[k].cup).length, nc('uni')], ['hair', '<img src="assets/ui/hair/twin.webp" alt="" draggable="false">', '헤어스타일', HAIRS.length, nc('hair')]];   // 상자 그림 = 실제 상품 사진(51)
+  const homeHtml = `<div class="shcats">${cats.map(([k, a, n, t, o]) => `<button class="shcat c-${k}" data-cat="${k}"><span class="sca">${a}</span><span class="scn"><b>${n}</b><small>${t}종 · 보유 ${o}</small></span><svg class="scgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}</div><h3 class="shsec">이벤트 · 패키지</h3>`;
   const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter && !BALLS[b].pass && !BALLS[b].cup);
   const bagCard = `<div class="shopcard bagcard ${meta.bag3 ? 'isown' : ''}"><div class="sc-head"><span class="orb2"><svg viewBox="0 0 64 64" class="bagsvg" aria-hidden="true"><path d="M22 20c0-7 4-11 10-11s10 4 10 11" fill="none" stroke="#1b1026" stroke-width="5" stroke-linecap="round"/><path d="M22 20c0-7 4-11 10-11s10 4 10 11" fill="none" stroke="#8a6ad8" stroke-width="2" stroke-linecap="round"/><rect x="8" y="20" width="48" height="36" rx="12" fill="#a04bff" stroke="#1b1026" stroke-width="3.2"/><path d="M8 34h48" stroke="#1b1026" stroke-width="2.4"/><path d="M14 27h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="21" cy="45" r="6" fill="#1b1026"/><circle cx="32" cy="45" r="6" fill="#1b1026"/><circle cx="43" cy="45" r="6" fill="#ffd84a" stroke="#1b1026" stroke-width="2"/><text x="43" y="48.5" text-anchor="middle" font-size="9" font-weight="900" fill="#1b1026" font-family="system-ui,sans-serif">+</text></svg></span><div class="sc-t"><span class="chiprow"><span class="tchip">가방</span>${meta.bag3 ? '' : '<span class="salechip">50% 할인</span>'}</span><b>3볼백</b><small class="ttl">「가방 업그레이드」</small></div>${meta.bag3 ? '<span class="pbadge own">보유</span>' : `<div class="saleprice"><s>${BAG_LIST.toLocaleString()}</s><button class="pbuy ${meta.coins < BAG_PRICE ? 'poor' : ''}" data-bag="1">${COIN}${BAG_PRICE.toLocaleString()}</button></div>`}</div><p class="good">경기에 공을 3개까지 들고 갈 수 있어요. 스트라이크용·스페어용·변한 레인용을 함께 챙겨요</p><p class="bagnow">지금: ${meta.bag3 ? '3볼백' : '2볼백 (공 2개)'}</p></div>`;
   const emoCards = Object.keys(EMO_PACKS).filter(p => !EMO_PACKS[p].pass).map(p => {
