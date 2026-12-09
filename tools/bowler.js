@@ -379,7 +379,7 @@ const BOWLER = (() => {
     const R = RET;
     RACK.ids.forEach((id, i) => {
       let m = RACK.meshes[i];
-      if (!m) { m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 22), glossMat(TM({}))); m.scale.setScalar(BALL_R); m.castShadow = true; try { addOutline(m, outlineBallMat); } catch (e) { } scene.add(m); RACK.meshes[i] = m; }
+      if (!m) { m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 22), BMAT()); m.scale.setScalar(BALL_R); m.castShadow = true; try { addOutline(m, outlineBallMat); } catch (e) { } scene.add(m); RACK.meshes[i] = m; }
       if (m.userData.id !== id) { m.userData.id = id; try { m.material.map = ballTexOf(id); m.material.needsUpdate = true; setGloss(m.material, id); } catch (e) { } }
       m.visible = on && id !== curBall; m.position.set(R.RX, R.cy, slotZ(i));
     });
@@ -589,7 +589,7 @@ const BOWLER = (() => {
     r.traverse(o => { o.layers.set(1); if (o.isMesh) o.castShadow = false; });
     try { camera.layers.enable(1); } catch (e) { }
     scene.add(r);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), glossMat(TM({}))); ball.scale.setScalar(BALL_R); ball.castShadow = true;
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), BMAT()); ball.scale.setScalar(BALL_R); ball.castShadow = true;
     try { addOutline(ball, outlineBallMat); } catch (e) { }
     try { const ids = Object.keys(BALLS), id = ids[(i * 7 + 3) % ids.length]; ball.material.map = ballTexOf(id); ball.material.needsUpdate = true; setGloss(ball.material, id); } catch (e) { }
     scene.add(ball);

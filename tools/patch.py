@@ -1613,5 +1613,19 @@ rep("  $('#clReset').disabled = !changed;\n}", "  $('#clReset').disabled = !chan
 rep("$('.ip-av').addEventListener('click', () => { infoTab = 'pf'; audio.tick(); renderInfo(); });",
     "$('.ip-av').addEventListener('click', () => { infoTab = 'pf'; audio.tick(); renderInfo(); });\n  if ($('#ccase')) $('#ccase').addEventListener('click', cupCaseClick);")
 
+# 46) 공 겉모습 2차(2026-12-09 대표님 「볼링공 외형을 더 세련되고 깔끔한 3D, 공마다 개성 · 이름 영어 로고(흰색 라인 텍스트) · 썸네일에 로고 보이게」)
+#   코드 tools/p46/ball.js: ballArt(종류별 노이즈 무늬 + 로고) · ballImg(로고 정면 썸네일) · BMAT(코팅 반사 3D 재질) · BALL_EN(영어 로고 이름)
+P46 = open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'p46', 'ball.js'), encoding='utf-8').read()
+_i = s.index('function ballArt(g, w, h, id) {'); _j = s.index('function hashSeed(s)')
+assert s.count('function ballArt(g, w, h, id) {') == 1
+s = s[:_i] + s[_j:]
+_i = s.index('/* 상점·선택 화면용 공 그림: 인게임과 같은 툰 재질·외곽선으로 렌더 */'); _j = s.index('const ballIcon = (id, cls')
+s = s[:_i] + P46 + s[_j:]
+rep("function ballTexOf(id) { return BALL_TEX[id] || (BALL_TEX[id] = canvasTex(512, 256, (g, w, h) => ballArt(g, w, h, id))); }",
+    "function ballTexOf(id) { return BALL_TEX[id] || (BALL_TEX[id] = canvasTex(1024, 512, (g, w, h) => ballArt(g, w, h, id))); }")
+rep("  ballMat = glossMat(TM({}));", "  ballMat = BMAT();")
+rep("function setGloss(m, id) {", "function setGloss(m, id) {\n  if (m && m.isMeshPhysicalMaterial) { const f = BALL_FINISH[(BALLS[id] || {}).type] || BALL_FINISH.solid; m.roughness = f[0]; m.clearcoat = f[1]; m.clearcoatRoughness = f[2]; return; }")
+rep('family=Bungee&family=IBM+Plex+Sans+KR', 'family=Bungee&family=Russo+One&family=Racing+Sans+One&family=Audiowide&family=Bebas+Neue&family=IBM+Plex+Sans+KR')
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
