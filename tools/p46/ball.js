@@ -134,7 +134,8 @@ function ballImg(id) {
       const mat = BMAT();
       const m = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 44), mat);
       addOutline(m, makeOutline(0.045));
-      m.rotation.set(0.3, 3.24, -0.08); sc.add(m);
+      // 구 무늬 u의 방향 = (-cos 2πu, 0, sin 2πu) → y축으로 π/2 - 2π·0.72 돌리면 로고 한가운데가 정확히 카메라(+z)를 봐요(기울이면 로고가 한쪽으로 쏠림)
+      m.rotation.set(0, Math.PI / 2 - 0.72 * Math.PI * 2, 0); sc.add(m);
       const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(0, 0, 4.4); cam.lookAt(0, 0, 0);
       const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4 }); rt.texture.colorSpace = THREE.SRGBColorSpace;
       portrait = { sc, m, mat, cam, rt, buf: new Uint8Array(S * S * 4), c: document.createElement('canvas') };
