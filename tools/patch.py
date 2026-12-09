@@ -1624,7 +1624,7 @@ s = s[:_i] + P46 + s[_j:]
 rep("function ballTexOf(id) { return BALL_TEX[id] || (BALL_TEX[id] = canvasTex(512, 256, (g, w, h) => ballArt(g, w, h, id))); }",
     "function ballTexOf(id) { return BALL_TEX[id] || (BALL_TEX[id] = canvasTex(1024, 512, (g, w, h) => ballArt(g, w, h, id))); }")
 rep("  ballMat = glossMat(TM({}));", "  ballMat = BMAT();")
-rep("function setGloss(m, id) {", "function setGloss(m, id) {\n  if (m && m.isMeshPhysicalMaterial) { const f = BALL_FINISH[(BALLS[id] || {}).type] || BALL_FINISH.solid; m.roughness = f[0]; m.clearcoat = f[1]; m.clearcoatRoughness = f[2]; return; }")
+rep("function setGloss(m, id) {", "function setGloss(m, id) {\n  if (m && m.userData.tb) { m.userData.tb.value.fromArray(BALL_FINISH[(BALLS[id] || {}).type] || BALL_FINISH.solid); return; }")   # 카툰 공 재질(49)
 rep('family=Bungee&family=IBM+Plex+Sans+KR', 'family=Bungee&family=Russo+One&family=Racing+Sans+One&family=Audiowide&family=Bebas+Neue&family=IBM+Plex+Sans+KR')
 
 # 47) 인게임 공 외곽선(2026-12-09 대표님 「인게임에서 볼링공 외곽선이 너무 진해, 자연스럽게」): 공 반지름의 7% 검은 선 → 3% 반투명 먹보라
@@ -1662,6 +1662,12 @@ for a, b in [
     ('플라스틱인데도', '하드볼인데도'), ('other plastic balls', 'other hard balls'),
     ('플라스틱 공', '하드볼'), ('Plastic balls', 'Hard balls'), ('플라스틱은', '하드볼은'), ('플라스틱', '하드'), ('Plastic', 'Hard')]:
     s = s.replace(a, b)
+
+# 49) 카툰 공(2026-12-10 대표님 「실버랑 글래스 애로우 외형 색이 너무 비슷 · 볼링공 디자인은 현재 유지한 채로 카툰 렌더링」)
+#   재질은 tools/p46/ball.js BMAT(툰 3단 명암 + 또렷한 하이라이트 + 가장자리 빛, 종류별 세기 BALL_FINISH)
+#   색: 둘 다 옅은 회청색이었음(실버 #c7d0dc · 글래스 #c9f0ff) → 실버는 무채색 은회색, 글래스 애로우는 맑은 물빛
+rep("'#c9f0ff', 300,", "'#7fe3ff', 300,")
+rep("'#c7d0dc', 450,", "'#a3a9b3', 450,")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

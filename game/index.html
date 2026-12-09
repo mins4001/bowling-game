@@ -2567,7 +2567,7 @@ const BALLS = {
   urethane: B_('urethane', '우레탄', 0.035, 0.170, 2.55, 0.030, '#f3a23a', 0, '일찍 부드럽게 원호를 그려 예측하기 쉬워요. 숏 패턴과 변한 레인에 강해요', '롱 패턴에서는 힘이 모자라 포켓 각도가 얇아져요'),
   reactive: B_('solid', '리액티브', 0.015, 0.240, 2.50, 0.050, '#a04bff', 0, '오일에서 버티다 마른 구간에서 강하게 꺾여 큰 각도로 포켓에 들어가요', '숏 패턴이나 마른 레인에서 너무 일찍·과하게 꺾여요. 오일을 가장 많이 바꿔요'),
   // 상점 20종
-  clearSpare: B_('plastic', '클리어 스페어', 0.018, 0.050, 2.68, 0.008, '#c9f0ff', 300, '가장 곧게 가요. 회전을 넣어도 거의 꺾이지 않아 모서리 핀 전용', '스트라이크용으로는 각도가 전혀 안 나와요'),
+  clearSpare: B_('plastic', '클리어 스페어', 0.018, 0.050, 2.68, 0.008, '#7fe3ff', 300, '가장 곧게 가요. 회전을 넣어도 거의 꺾이지 않아 모서리 핀 전용', '스트라이크용으로는 각도가 전혀 안 나와요'),
   houseBall: B_('plastic', '하우스 볼', 0.022, 0.075, 2.62, 0.012, '#ff6a78', 300, '아주 약간 꺾여 직구 연습과 3-6-10 같은 스페어에 무난해요', '어떤 패턴에서도 포켓 각도가 작아요'),
   urePearl: B_('urethane', '우레탄 펄', 0.030, 0.150, 2.58, 0.025, '#ffc89a', 500, '우레탄보다 조금 더 길게 가서 부드럽게 꺾여요. 미디엄 패턴 컨트롤용', '롱 패턴에서는 여전히 힘이 모자라요'),
   ureSolid: B_('urethane', '우레탄 솔리드', 0.040, 0.190, 2.52, 0.035, '#d97a2a', 600, '일찍 읽고 꾸준히 꺾여 숏 패턴과 바깥 라인에서 실수를 줄여줘요', '오일이 많은 레인에서는 일찍 힘을 다 써요'),
@@ -2605,7 +2605,7 @@ for (const [k, acc] of [['pbJack', '#1b1026'], ['pbGhost', '#a07bff'], ['pbWitch
        keep 꺾인 뒤에도 계속 휨 · blast 공에 맞은 핀이 더 세게 튐 · mass 무게(kg) · carry 하드 힘 유지 · aim 조준 오차 배수 */
 Object.assign(BALLS, {
   plRocket: B_('plastic', '스피드 스페어', 0.016, 0.055, 2.70, 0.006, '#ff4a3d', 400, '손에서 6% 더 빠르게 나가 휘기 전에 핀에 닿아요. 먼 모서리 핀도 본 각도 그대로', '빠른 만큼 조준이 조금만 어긋나도 그대로 빗나가요'),
-  plRail:   B_('plastic', '엣지 스페어', 0.021, 0.068, 2.64, 0.009, '#c7d0dc', 450, '레인 가장자리 기울기를 받지 않아 7번·10번을 가장자리 따라 곧게 노릴 수 있어요', '가운데 스페어에서는 다른 하드볼과 차이가 없어요'),
+  plRail:   B_('plastic', '엣지 스페어', 0.021, 0.068, 2.64, 0.009, '#a3a9b3', 450, '레인 가장자리 기울기를 받지 않아 7번·10번을 가장자리 따라 곧게 노릴 수 있어요', '가운데 스페어에서는 다른 하드볼과 차이가 없어요'),
   plSlam:   B_('plastic', '스트라이크 하드', 0.024, 0.085, 2.60, 0.014, '#ffc93a', 700, '하드볼인데 포켓에 맞으면 핀이 물리대로 쓰러질 확률이 두 배예요', '훅이 없어 포켓 각도는 여전히 작아요. 정면에 맞으면 스플릿'),
   ureBoom:  B_('urethane', '우레탄 리커버리', 0.033, 0.185, 2.56, 0.033, '#e0663a', 600, '바깥 8보드 안으로 나간 공이 강하게 돌아와요. 바깥 라인에서 실수를 받아줘요', '가운데 라인에서는 평범한 우레탄이에요'),
   ureTempo: B_('urethane', '우레탄 템포', 0.037, 0.165, 2.53, 0.028, '#c79a5e', 550, '느리게 던지면 크게, 빠르게 던지면 곧게 — 속도로 꺾임을 조절해요', '속도가 들쭉날쭉하면 꺾임도 들쭉날쭉해요'),
@@ -3205,7 +3205,7 @@ function glossMat(m, glsl = GLOSS_GLSL, key = 'ballGloss') { const u = m.userDat
 const PIN_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition), gH = normalize(normalize(vec3(-0.5, 0.35, 0.8)) + gV), gH2 = normalize(normalize(vec3(0.55, 0.25, 0.8)) + gV);\n  float gs = smoothstep(0.55, 0.8, pow(max(dot(gN, gH), 0.0), 30.0)), gs2 = smoothstep(0.4, 0.7, pow(max(dot(gN, gH2), 0.0), 40.0)) * 0.4, gf = pow(1.0 - max(dot(gN, gV), 0.0), 3.0);\n  outgoingLight = mix(outgoingLight, vec3(1.0), uGloss * (gs * 0.75 + gs2)) + uGloss * gf * 0.12 * vec3(1.0); }`;
 const LANE_GLOSS_GLSL = `{ vec3 gN = normalize(normal), gV = normalize(vViewPosition);\n  vec3 wp = cameraPosition + (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, wr = normalize(wp - cameraPosition); wr.y = -wr.y;\n  float F = (0.05 + 0.75 * pow(1.0 - max(dot(gN, gV), 0.0), 5.0)) * (1.0 - smoothstep(-1.0, 1.0, wp.z));   // 파울 선(z 0) 뒤 어프로치는 광택 없음\n  float lt = 0.0;\n  if (wr.y > 0.02) { float t = (230.0 - wp.y) / wr.y; vec2 h = wp.xz + wr.xz * t; float ax = abs(mod(h.x + 35.0, 70.0) - 35.0), az = abs(mod(h.y + 4000.0, 170.0) - 85.0); lt = (1.0 - smoothstep(7.0, 13.0, ax)) * (1.0 - smoothstep(30.0, 40.0, az)) * smoothstep(-1400.0, -200.0, h.y); }\n  vec4 ru = reflM * vec4(wp, 1.0); vec3 rc = texture2D(tRefl, ru.xy / ru.w).rgb * (1.0 - smoothstep(-420.0, -220.0, wp.z));   // 거울 반사는 핀 쪽 먼 구간만(가까운 곳은 위쪽 물체가 하얀 가로줄로 비쳤음)\n  outgoingLight = outgoingLight * (1.0 - F * uRefl * 0.55) + uGloss * (rc * F * uRefl * 1.4 + lt * 1.5 * F * vec3(1.0, 0.95, 0.85)); }`;
 function setGloss(m, id) {
-  if (m && m.isMeshPhysicalMaterial) { const f = BALL_FINISH[(BALLS[id] || {}).type] || BALL_FINISH.solid; m.roughness = f[0]; m.clearcoat = f[1]; m.clearcoatRoughness = f[2]; return; } if (m && m.userData.gU) { const t = (BALLS[id] || {}).type; m.userData.gU.value = t in GLOSS ? GLOSS[t] : 0.7; } }
+  if (m && m.userData.tb) { m.userData.tb.value.fromArray(BALL_FINISH[(BALLS[id] || {}).type] || BALL_FINISH.solid); return; } if (m && m.userData.gU) { const t = (BALLS[id] || {}).type; m.userData.gU.value = t in GLOSS ? GLOSS[t] : 0.7; } }
 function makeOutline(th) {
   return new THREE.ShaderMaterial({
     uniforms: { thick: { value: th }, color: { value: new THREE.Color(0x1b1026) } },
@@ -3480,8 +3480,24 @@ const BALL_EN = {
 };
 const BALL_TYPE_EN = { plastic: 'POLYESTER', urethane: 'URETHANE', hybrid: 'HYBRID REACTIVE', solid: 'SOLID REACTIVE', pearl: 'PEARL REACTIVE' };
 const BALL_FONT = { solid: 'Russo One', pearl: 'Racing Sans One', hybrid: 'Audiowide', urethane: 'Bebas Neue', plastic: 'Bebas Neue' };
-const BALL_FINISH = { plastic: [0.16, 1, 0.04], pearl: [0.2, 1, 0.05], hybrid: [0.3, 0.8, 0.1], solid: [0.45, 0.4, 0.22], urethane: [0.62, 0.08, 0.4] };   // [거칠기, 코팅, 코팅 거칠기]
-function BMAT() { return new THREE.MeshPhysicalMaterial({ roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 0.9 }); }
+/* 카툰 렌더링(2026-12-10 대표님 「볼링공 디자인은 현재 유지한 채로 카툰 렌더링」): 무늬·로고는 그대로, 명암만 툰으로.
+   빛은 카메라 기준 왼쪽 위(캐릭터 mdLit와 같은 쪽)에서 3단 명암 + 끝이 또렷한 하이라이트(로고 앞 단어를 가리지 않게 왼쪽 위 가장자리 쪽) + 오른쪽 아래 가장자리 빛.
+   종류별 광택 BALL_FINISH = [하이라이트 세기, 하이라이트 크기(작을수록 큼), 가장자리 빛] — 하드·펄 크게 반짝, 솔리드 은은, 우레탄 거의 없음 */
+const BALL_FINISH = { plastic: [0.92, 0.984, 0.3], pearl: [0.88, 0.986, 0.3], hybrid: [0.72, 0.989, 0.24], solid: [0.48, 0.992, 0.18], urethane: [0.22, 0.995, 0.12] };
+const BALL_TOON = `{ vec3 tN = normalize(normal), tV = normalize(vViewPosition), tL = normalize(vec3(-.5, .6, .6));
+  float kd = dot(tN, tL), ak = fwidth(kd) + 1e-4;
+  vec3 col = diffuseColor.rgb * mix(.7, mix(.87, 1., smoothstep(.45 - ak, .45 + ak, kd)), smoothstep(.05 - ak, .05 + ak, kd));
+  float nh = dot(tN, normalize(normalize(vec3(-.65, .65, .4)) + tV)), ah = fwidth(nh) + 1e-4, sp = smoothstep(uTB.y - ah, uTB.y + ah, nh);
+  float nh2 = dot(tN, normalize(normalize(vec3(.6, -.3, .75)) + tV)), t2 = 1. - (1. - uTB.y) * .45, sp2 = smoothstep(t2 - ah, t2 + ah, nh2) * .5;
+  float nv = 1. - max(dot(tN, tV), 0.), av = fwidth(nv) + 1e-4, rim = smoothstep(.7 - av, .7 + av, nv) * smoothstep(-.1, .3, dot(tN, normalize(vec3(.7, -.4, .2))));
+  col = mix(col, vec3(1.), uTB.x * max(sp, sp2)) + uTB.z * rim * vec3(.72, .84, 1.);
+  outgoingLight = col; }`;
+function BMAT() {
+  const m = new THREE.MeshToonMaterial({ gradientMap: toonGrad }), u = m.userData.tb = { value: new THREE.Vector3(0.7, 0.989, 0.24) };
+  m.onBeforeCompile = sh => { sh.uniforms.uTB = u; sh.fragmentShader = 'uniform vec3 uTB;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', BALL_TOON + '\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'ballToon';
+  return m;
+}
 const rgbHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l]; };
 const hslRgb = (h, s, l) => { h = ((h % 1) + 1) % 1; s = clamp(s, 0, 1); l = clamp(l, 0, 1); const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { t = ((t % 1) + 1) % 1; return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; };
 const lum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
