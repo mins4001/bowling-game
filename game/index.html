@@ -1874,6 +1874,12 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
 .bs-cta .ico{width:calc(15px*var(--u));height:calc(15px*var(--u))}
 #bpick{position:absolute;inset:0;z-index:44;display:grid;place-items:center;padding:calc(16px*var(--u));background:rgba(10,6,18,.62);backdrop-filter:blur(3px);animation:dlgFade .15s}
 #bpick[hidden]{display:none}
+#ppick{position:absolute;inset:0;z-index:44;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);justify-items:center;padding:calc(16px*var(--u));background:rgba(10,6,18,.62);backdrop-filter:blur(3px);animation:dlgFade .15s}
+#ppick[hidden]{display:none}
+.ppgrid{overflow-y:auto;padding:calc(4px*var(--u));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#ppClose{width:100%}
+#setup .patgrid:has(.patsum){grid-template-columns:1fr}
+.patsum{cursor:pointer}.patsum .bs-cta i{font-style:normal;font-size:calc(10.5px*var(--u));opacity:.7}
 .bpbox{box-sizing:border-box;display:flex;flex-direction:column;gap:calc(9px*var(--u));width:100%;max-width:calc(420px*var(--u));max-height:calc(100% - 8px*var(--u));padding:calc(14px*var(--u));background:#160f24;border:calc(2.5px*var(--u)) solid rgba(255,255,255,.14);border-radius:calc(20px*var(--u));box-shadow:0 20px 60px rgba(0,0,0,.55);animation:dlgPop .2s ease-out}
 .bphead{display:flex;align-items:baseline;gap:calc(8px*var(--u))}
 .bphead b{font-family:var(--font-display);font-weight:400;font-size:calc(20px*var(--u));color:var(--ink)}
@@ -2044,6 +2050,12 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
       <div class="retbox"><div class="rethead"><b>볼 리턴기</b><span>가방에서 가져온 공</span><button class="hbtn" id="retClose">닫기</button></div>
         <div class="retview" id="retView"></div>
         <p class="retnote">공을 눌러서 집어요</p></div>
+    </div>
+    <div id="ppick" hidden role="dialog" aria-modal="true" aria-labelledby="ppTitle">
+      <div class="bpbox"><div class="bphead"><b id="ppTitle">오일 패턴</b><span id="ppSub"></span></div>
+        <div class="patgrid ppgrid" id="ppGrid"></div>
+        <p class="bpnote">누르면 그 패턴으로 바뀌어요 · 다음 경기에도 그대로</p>
+        <button class="btn" id="ppClose">닫기</button></div>
     </div>
     <div id="bpick" hidden role="dialog" aria-modal="true" aria-labelledby="bpTitle">
       <div class="bpbox"><div class="bphead"><b id="bpTitle">공 고르기</b><span id="bpSub"></span></div>
@@ -5544,7 +5556,7 @@ function newSession(kind, opts = {}) {
   if (session.trial) curBall = session.trial;   // 상점 체험: 아직 없는 공도 이 세션에서만 굴려봐요
   if (kind === 'spare') session.rack = SPARES[session.spare].ids.slice();
   ballX = xOfBoard(kind === 'spare' ? 20 : 17.5 + 6); aimOff = 0;
-  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick', '#cupRes'].forEach(s => $(s).hidden = true);
+  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick', '#ppick', '#cupRes'].forEach(s => $(s).hidden = true);
   try { applyLook(lookFor(kind, opts.online)); } catch (e) {}
   if (kind !== 'practice') setOilMap(false);
   startRoll();
@@ -7466,7 +7478,8 @@ $('#warmSkip').addEventListener('click', e => { e.stopPropagation(); if (mode !=
    단계 L은 「L등 에버 ≈ 180 + (L-1)·70/9」가 되도록 에버를 정규분포 분위로 나눠요(1단계 1등 180 · 10단계 10등 250). 10위 안에 들면 다음 단계가 열려요 */
 const CUP_N = 60, CUP_G = 3, CUP_CUT = 10;
 const CUP_NAMES = ['동네 볼링 대회', '구청장배', '시장배 오픈', '도지사배', '전국 아마추어 오픈', '실업 오픈', '코리아 오픈', '프로 초청 오픈', '마스터즈', '챔피언십'];
-const CUP_PAT = ['house', 'house', 'short', 'short', 'medium', 'medium', 'long', 'long', 'medium', 'long'];
+// 단계별 패턴(2026-12-09 「대회 토너먼트 레인 확장」): 새 패턴(블록·크라운·테이퍼)까지 7개를 쉬운 것부터, 8~10단계는 어려운 셋을 다시
+const CUP_PAT = ['house', 'short', 'block', 'crown', 'medium', 'long', 'taper', 'medium', 'long', 'taper'];
 let tourTab = 'solo', CUP_LANES = { id: null, lanes: null };
 const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; return meta.cup; };
 // 표준정규 분위수(Acklam 근사)
@@ -7737,7 +7750,7 @@ let toastTimer = 0;
 function toast(msg, html) { const t = $('#toast'); if (html) t.innerHTML = msg; else t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1900); }
 function haptic(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#cupRes', '#analysis', '#results', '#info', '#shop', '#closet', '#online', '#settings'];
-function showOnly(id) { OVERLAYS.forEach(s => $(s).hidden = s !== id); const bp = document.getElementById('bpick'); if (bp && !bp.hidden) { bp.hidden = true; BP.o = null; } }
+function showOnly(id) { OVERLAYS.forEach(s => $(s).hidden = s !== id); const bp = document.getElementById('bpick'); if (bp && !bp.hidden) { bp.hidden = true; BP.o = null; } const pq = document.getElementById('ppick'); if (pq) pq.hidden = true; }
 function hideHud() { $('#hud').hidden = true; $('#bottomBar').hidden = true; }
 const LOCK = '<svg viewBox="0 0 24 24" class="lk"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
 function unlockStageOf(kind, id) { for (let i = 0; i < STAGES.length; i++) { const u = STAGES[i].unlock; if ((u[kind] || []).includes(id)) return STAGES[i + 1] ? STAGES[i + 1].name : ''; } return ''; }
@@ -7885,7 +7898,7 @@ document.querySelector('#menu').addEventListener('click', e => {
 });
 
 /* ================= 경기 설정 ================= */
-let setup = { kind: 'game', sub: 'free', pattern: 'house', ball: 'spare', oilChange: true, spare: 0, spareRandom: false, fmt: settings.fmt === 'league' ? 'league' : 'open' };
+let setup = { kind: 'game', sub: 'free', pattern: settings.lastPat || 'house', ball: 'spare', oilChange: true, spare: 0, spareRandom: false, fmt: settings.fmt === 'league' ? 'league' : 'open' };
 function oilSvg(p) {
   const P = PATTERNS[p], W = 120, H = 34;
   let bars = '';
@@ -7964,10 +7977,8 @@ function renderSetup() {
   $('#suFmtDesc').textContent = setup.fmt === 'league' ? '이웃한 두 레인을 한 프레임씩 번갈아 쳐요. 같은 패턴이라도 레인마다 오일이 조금씩 달라요' : '배정받은 레인 하나에서 끝까지 쳐요. 같은 패턴이라도 레인마다 오일이 조금씩 달라요';
   $('#setup').classList.toggle('spare', spareMode);   // 스페어 연습: 패턴 설명을 줄여 한 화면에
   $('#suSub').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === setup.sub)));
-  $('#suPats').innerHTML = Object.keys(PATTERNS).map(p => {
-    const P = PATTERNS[p], on = meta.patterns.includes(p);
-    return `<button class="pat ${setup.pattern === p ? 'sel' : ''} ${on ? '' : 'locked'}" data-p="${p}" ${on ? '' : 'disabled'}><span class="pt"><b>${P.name}</b><em>${P.len}ft · ${P.diff}</em></span>${oilSvg(p)}${on ? '' : `<span class="lockline">${LOCK}${unlockStageOf('patterns', p)}등급</span>`}</button>`;
-  }).join('');
+  { const P = PATTERNS[setup.pattern], n = Object.keys(PATTERNS).filter(p => meta.patterns.includes(p)).length;
+    $('#suPats').innerHTML = `<button type="button" class="pat patsum" id="suPat"><span class="pt"><b>${P.name}</b><em>${P.len}ft · ${P.diff}</em></span>${oilSvg(setup.pattern)}<span class="bs-cta">패턴 바꾸기 <i>${n}/${Object.keys(PATTERNS).length}</i> <svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>`; }
   $('#suPatDesc').textContent = PATTERNS[setup.pattern].d;
   $('#suCats').innerHTML = '';
   $('#suBalls').innerHTML = bagSumHtml('suBag', bagArr(), bagMax(), setup.ball);
@@ -7980,7 +7991,21 @@ function renderSetup() {
 }
 $('#suFmt').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; setup.fmt = settings.fmt = v; saveSettings(); audio.tick(); renderSetup(); });
 $('#suSub').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; setup.sub = v; audio.tick(); renderSetup(); });
-$('#suPats').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; setup.pattern = b.dataset.p; audio.tick(); renderSetup(); });
+$('#suPats').addEventListener('click', e => { if (e.target.closest('#suPat')) openPatPicker(); });
+function openPatPicker() {
+  $('#ppGrid').innerHTML = Object.keys(PATTERNS).map(p => {
+    const P = PATTERNS[p], on = meta.patterns.includes(p);
+    return `<button class="pat ${setup.pattern === p ? 'sel' : ''} ${on ? '' : 'locked'}" data-p="${p}" ${on ? '' : 'disabled'}><span class="pt"><b>${P.name}</b><em>${P.len}ft · ${P.diff}</em></span>${oilSvg(p)}${on ? '' : `<span class="lockline">${LOCK}${unlockStageOf('patterns', p)}등급</span>`}</button>`;
+  }).join('');
+  $('#ppSub').textContent = `해금 ${Object.keys(PATTERNS).filter(p => meta.patterns.includes(p)).length}/${Object.keys(PATTERNS).length}`;
+  $('#ppick').hidden = false; $('#ppGrid').scrollTop = 0; audio.tick();
+}
+function closePatPicker() { $('#ppick').hidden = true; }
+$('#ppick').addEventListener('click', e => {
+  if (e.target.id === 'ppick' || e.target.closest('#ppClose')) { audio.tick(); closePatPicker(); return; }
+  const b = e.target.closest('[data-p]'); if (!b || b.disabled) return;
+  setup.pattern = b.dataset.p; audio.tick(); closePatPicker(); renderSetup();
+});
 $('#suCats').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (!c) return; setBagCat(c.dataset.cat); renderSetup(); });
 $('#suBalls').addEventListener('click', e => {
   if (!e.target.closest('#suBag')) return;
@@ -7994,6 +8019,7 @@ $('#suGo').addEventListener('click', () => {
   const k = setup.kind, spareMode = k === 'practice' && setup.sub === 'spare';
   const kind = k === 'practice' ? (spareMode ? 'spare' : 'practice') : 'game', crazy = k === 'crazy';
   const sp = setup.spareRandom ? Math.floor(Math.random() * SPARES.length) : setup.spare;
+  settings.lastPat = setup.pattern; saveSettings();
   newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: true, spare: sp, frames: k === 'quick' || crazy ? 5 : 10, lanes: kind === 'game' && !crazy && setup.fmt === 'league' ? 2 : 1 });
   session.spareRandom = setup.spareRandom; session.mode = k;
   setOilMap(kind === 'practice');
@@ -8102,7 +8128,7 @@ $('#rkList').addEventListener('click', e => {
   const id = b.dataset.b; audio.grab(); haptic(15);
   curBall = id; updateHud(); drawMasking(); BOWLER.choose(id); $('#rackPick').hidden = true;
 });
-const RPK_OVER = ['#ret', '#stylePick', '#bpick', '#rank', '#tourRes', '#pass', '#season', '#chat', '#diag', '#binfo', '#dlg', '#shCompare'];
+const RPK_OVER = ['#ret', '#stylePick', '#bpick', '#ppick', '#rank', '#tourRes', '#pass', '#season', '#chat', '#diag', '#binfo', '#dlg', '#shCompare'];
 function syncRackPick() { const rc = mode === 'aim' && OVERLAYS.every(o => $(o).hidden) && RPK_OVER.every(o => $(o).hidden) ? BOWLER.choosing : null, rp = $('#rackPick'); if (!!rc === rp.hidden) { rp.hidden = !rc; if (rc) renderRackPick(rc); } }
 // 매 프레임에 더해, 다른 창이 열리고 닫히는 순간에도 바로 맞춰요(화면이 버벅여 프레임이 늦어도 창 위에 겹쳐 보이지 않게)
 new MutationObserver(syncRackPick).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
@@ -8603,6 +8629,7 @@ function handleBack() {
   if (open('#binfo')) { closeBallInfo(); return true; }
   if (open('#chat')) { closeChat(); return true; }
   if (open('#bpick')) { closeBallPicker(); return true; }
+  if (open('#ppick')) { closePatPicker(); return true; }
   if (open('#ret')) { closeReturn(); return true; }
   if (open('#emoTray')) { $('#emoTray').hidden = true; return true; }
   if (open('#settings')) { $('#settings').hidden = true; updateHud(); return true; }

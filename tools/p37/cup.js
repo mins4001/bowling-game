@@ -3,7 +3,8 @@
    단계 L은 「L등 에버 ≈ 180 + (L-1)·70/9」가 되도록 에버를 정규분포 분위로 나눠요(1단계 1등 180 · 10단계 10등 250). 10위 안에 들면 다음 단계가 열려요 */
 const CUP_N = 60, CUP_G = 3, CUP_CUT = 10;
 const CUP_NAMES = ['동네 볼링 대회', '구청장배', '시장배 오픈', '도지사배', '전국 아마추어 오픈', '실업 오픈', '코리아 오픈', '프로 초청 오픈', '마스터즈', '챔피언십'];
-const CUP_PAT = ['house', 'house', 'short', 'short', 'medium', 'medium', 'long', 'long', 'medium', 'long'];
+// 단계별 패턴(2026-12-09 「대회 토너먼트 레인 확장」): 새 패턴(블록·크라운·테이퍼)까지 7개를 쉬운 것부터, 8~10단계는 어려운 셋을 다시
+const CUP_PAT = ['house', 'short', 'block', 'crown', 'medium', 'long', 'taper', 'medium', 'long', 'taper'];
 let tourTab = 'solo', CUP_LANES = { id: null, lanes: null };
 const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; return meta.cup; };
 // 표준정규 분위수(Acklam 근사)

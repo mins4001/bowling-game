@@ -1435,5 +1435,52 @@ rep("  if (shift) remapLanes();\n  BOWLER.setSide(rs, shift, moved);",
 rep("  mode = 'aim'; firstContact = false; lastThrow = lastThrow;", "  session.courtSkip = false; session.lwait = null;\n  mode = 'aim'; firstContact = false; lastThrow = lastThrow;")
 rep("  if (open('#cupRes')) { cupResBack(); return true; }", "  if (open('#cupRank')) { cupRankClose(); return true; }\n  if (open('#cupRes')) { cupResBack(); return true; }")
 
+# 40) 일반 게임 패턴 고르기(2026-12-09 대표님 「일반 게임에서 해금된 레인 중 하우스 패턴 기본 디폴트, 이전 게임 디폴트 1개만 보이고 변경하고 싶으면 볼처럼 팝업」)
+#   경기 설정엔 고른 패턴 칸 하나만(처음엔 하우스, 그다음부턴 지난 경기 패턴 settings.lastPat) → 누르면 #ppick 팝업에서 고르고 바로 닫혀요
+rep("let setup = { kind: 'game', sub: 'free', pattern: 'house',", "let setup = { kind: 'game', sub: 'free', pattern: settings.lastPat || 'house',")
+rep("""  $('#suPats').innerHTML = Object.keys(PATTERNS).map(p => {
+    const P = PATTERNS[p], on = meta.patterns.includes(p);
+    return `<button class="pat ${setup.pattern === p ? 'sel' : ''} ${on ? '' : 'locked'}" data-p="${p}" ${on ? '' : 'disabled'}><span class="pt"><b>${P.name}</b><em>${P.len}ft · ${P.diff}</em></span>${oilSvg(p)}${on ? '' : `<span class="lockline">${LOCK}${unlockStageOf('patterns', p)}등급</span>`}</button>`;
+  }).join('');""",
+"""  { const P = PATTERNS[setup.pattern], n = Object.keys(PATTERNS).filter(p => meta.patterns.includes(p)).length;
+    $('#suPats').innerHTML = `<button type="button" class="pat patsum" id="suPat"><span class="pt"><b>${P.name}</b><em>${P.len}ft · ${P.diff}</em></span>${oilSvg(setup.pattern)}<span class="bs-cta">패턴 바꾸기 <i>${n}/${Object.keys(PATTERNS).length}</i> <svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>`; }""")
+rep("$('#suPats').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; setup.pattern = b.dataset.p; audio.tick(); renderSetup(); });",
+"""$('#suPats').addEventListener('click', e => { if (e.target.closest('#suPat')) openPatPicker(); });
+function openPatPicker() {
+  $('#ppGrid').innerHTML = Object.keys(PATTERNS).map(p => {
+    const P = PATTERNS[p], on = meta.patterns.includes(p);
+    return `<button class="pat ${setup.pattern === p ? 'sel' : ''} ${on ? '' : 'locked'}" data-p="${p}" ${on ? '' : 'disabled'}><span class="pt"><b>${P.name}</b><em>${P.len}ft · ${P.diff}</em></span>${oilSvg(p)}${on ? '' : `<span class="lockline">${LOCK}${unlockStageOf('patterns', p)}등급</span>`}</button>`;
+  }).join('');
+  $('#ppSub').textContent = `해금 ${Object.keys(PATTERNS).filter(p => meta.patterns.includes(p)).length}/${Object.keys(PATTERNS).length}`;
+  $('#ppick').hidden = false; $('#ppGrid').scrollTop = 0; audio.tick();
+}
+function closePatPicker() { $('#ppick').hidden = true; }
+$('#ppick').addEventListener('click', e => {
+  if (e.target.id === 'ppick' || e.target.closest('#ppClose')) { audio.tick(); closePatPicker(); return; }
+  const b = e.target.closest('[data-p]'); if (!b || b.disabled) return;
+  setup.pattern = b.dataset.p; audio.tick(); closePatPicker(); renderSetup();
+});""")
+rep("  newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: true,", "  settings.lastPat = setup.pattern; saveSettings();\n  newSession(kind, { pattern: setup.pattern, ball: setup.ball, oilChange: true,")
+rep('    <div id="bpick" hidden role="dialog"', """    <div id="ppick" hidden role="dialog" aria-modal="true" aria-labelledby="ppTitle">
+      <div class="bpbox"><div class="bphead"><b id="ppTitle">오일 패턴</b><span id="ppSub"></span></div>
+        <div class="patgrid ppgrid" id="ppGrid"></div>
+        <p class="bpnote">누르면 그 패턴으로 바뀌어요 · 다음 경기에도 그대로</p>
+        <button class="btn" id="ppClose">닫기</button></div>
+    </div>
+    <div id="bpick" hidden role="dialog\"""")
+rep("#bpick[hidden]{display:none}\n", """#bpick[hidden]{display:none}
+#ppick{position:absolute;inset:0;z-index:44;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);justify-items:center;padding:calc(16px*var(--u));background:rgba(10,6,18,.62);backdrop-filter:blur(3px);animation:dlgFade .15s}
+#ppick[hidden]{display:none}
+.ppgrid{overflow-y:auto;padding:calc(4px*var(--u));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#ppClose{width:100%}
+#setup .patgrid:has(.patsum){grid-template-columns:1fr}
+.patsum{cursor:pointer}.patsum .bs-cta i{font-style:normal;font-size:calc(10.5px*var(--u));opacity:.7}
+""")
+rep("['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick', '#cupRes'].forEach(s => $(s).hidden = true);",
+    "['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick', '#ppick', '#cupRes'].forEach(s => $(s).hidden = true);")
+rep("const bp = document.getElementById('bpick'); if (bp && !bp.hidden) { bp.hidden = true; BP.o = null; } }", "const bp = document.getElementById('bpick'); if (bp && !bp.hidden) { bp.hidden = true; BP.o = null; } const pq = document.getElementById('ppick'); if (pq) pq.hidden = true; }")
+rep("const RPK_OVER = ['#ret', '#stylePick', '#bpick',", "const RPK_OVER = ['#ret', '#stylePick', '#bpick', '#ppick',")
+rep("  if (open('#bpick')) { closeBallPicker(); return true; }", "  if (open('#bpick')) { closeBallPicker(); return true; }\n  if (open('#ppick')) { closePatPicker(); return true; }")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
