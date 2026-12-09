@@ -63,16 +63,20 @@ async function cupStart(lv) {
   const rw = [1, 2, 3].map(r => `${r}위 ${G[r] ? `코인 ${cupPrize(lv, r) + cupSwap(lv, r)}(${CUP_ITEM(lv, r)} 받음 → 코인)` : `${CUP_ITEM(lv, r)} + 코인 ${cupPrize(lv, r)}`}`).join('\n');
   if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가비 ${fee} 코인 · 참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n\n${rw}\n4~10위 코인 ${cupPrize(lv, 10)}~${cupPrize(lv, 4)}${wallet ? `\n남는 코인: ${(meta.coins - fee).toLocaleString()}` : '\n로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요'}`, ok: '참가', cancel: '취소', icon: COIN })) return;
   if (wallet) { meta.coins -= fee; refreshCoinUI(); }
-  M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0 };
+  M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0, s0: Math.random() < 0.5 ? 0 : 1 };   // s0: 1게임 시작 레인(0 왼쪽·1 오른쪽, 무작위) → 게임마다 반대
   saveMeta(); audio.ding(); cupPlay();
 }
 function cupPlay() {
   const C = cupMeta().cur; if (!C) return;
-  const keep = CUP_LANES.id === C.id ? CUP_LANES.lanes : null;
-  newSession('game', { pattern: C.pattern, frames: 10, lanes: 2, keepLanes: keep, cup: { id: C.id, lv: C.lv, gi: C.gi } });
-  const S = session; S.mode = 'cup'; CUP_LANES = { id: C.id, lanes: S.lanes };
-  if (C.gi === 0) { S.warm = { i: 0, n: S.lanes.length * 2 }; updateHud(); banner('연습 투구', `${laneTxt(S)}레인마다 2번 · 대회 점수에 안 들어가요`); return; }
-  banner(`${C.gi + 1}게임`, `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} · ${laneTxt(S)}올핀`);
+  // 같은 대회는 같은 두 레인: 오일은 그대로 이어서 말라 가요(패턴은 같아도 공이 도는·밀리는 정도는 게임마다 달라져요). 다시 켜면 레인 번호·성질만 살리고 오일은 새로
+  let keep = CUP_LANES.id === C.id ? CUP_LANES.lanes : null;
+  if (!keep && Array.isArray(C.lanes) && C.lanes.length === 2) keep = C.lanes.map(l => ({ no: l.no, c: l.c, oil: laneOil(C.pattern, l.c, new Float32Array(PHYS.OIL_COLS * PHYS.OIL_ROWS)) }));
+  const l0 = ((C.s0 | 0) + C.gi) % 2;   // 왼쪽 시작 → 다음 게임 오른쪽 시작 → 다시 왼쪽
+  newSession('game', { pattern: C.pattern, frames: 10, lanes: 2, keepLanes: keep, l0, cup: { id: C.id, lv: C.lv, gi: C.gi } });
+  const S = session; S.mode = 'cup'; CUP_LANES = { id: C.id, lanes: S.lanes0 || S.lanes };
+  if (!C.lanes) { C.lanes = CUP_LANES.lanes.map(l => ({ no: l.no, c: l.c })); saveMeta(); }
+  if (C.gi === 0) { S.warm = { i: 0, n: S.lanes.length * 2 }; updateHud(); banner('연습 투구', `${laneTxt(S)}레인마다 2번 · 대회 점수에 안 들어가요 · ${l0 ? '오른쪽' : '왼쪽'} 레인부터`); return; }
+  banner(`${C.gi + 1}게임`, `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} · ${laneNow(S).no}번(${l0 ? '오른쪽' : '왼쪽'}) 레인부터 · 연습 투구 없음`);
 }
 function cupFinish(score) {
   const S = session, M = cupMeta(), C = M.cur;
@@ -146,7 +150,7 @@ function renderCup() {
       + `<div class="ch-g">${Array.from({ length: CUP_G }, (_, i) => `<i class="${i < C.gi ? 'done' : i === C.gi ? 'now' : ''}"><b>${i + 1}G</b><span>${C.my[i] != null ? C.my[i] : i === C.gi ? '다음' : '–'}</span></i>`).join('')}</div>`
       + (C.gi ? `<p class="ch-rank">지금 ${cupRows(C, C.gi).find(r => r.me).rank}위 / ${CUP_N}명</p>` : '')
       + `<div class="cup-btns"><button class="cup-b2" id="cupQuit">기권</button><button class="cup-b1" id="cupGo">${C.gi + 1}게임 시작</button></div></section>`;
-  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 번갈아 쳐요. 옆 레인이 던지는 중이면 기다리는 커티시가 적용돼요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p><p class="ch-sub ch-rw">1위 전용 공 · 2위 은메달 · 3위 동메달 · 10위까지 코인 — 이미 받은 순위 보상은 코인으로</p></section>`;
+  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 혼자 번갈아 쳐요. 시작 레인은 무작위, 다음 게임은 반대 레인부터. 연습 투구는 1게임 전에만 있어요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p><p class="ch-sub ch-rw">1위 전용 공 · 2위 은메달 · 3위 동메달 · 10위까지 코인 — 이미 받은 순위 보상은 코인으로</p></section>`;
   h += `<div class="shead"><span>단계 · ${M.open}/10 열림</span></div><div class="cup-lvs">`;
   for (let lv = 1; lv <= 10; lv++) {
     const lock = lv > M.open, b = M.best[lv], P = PATTERNS[CUP_PAT[lv - 1]];
@@ -168,36 +172,13 @@ $('#tourBody').addEventListener('click', async e => {
     cupMeta().cur = null; saveMeta(); renderCup();
   }
 });
-// 커티시: 내가 어프로치에 올라가 있으면(공을 잡고 휘두르는 중 · 막 던짐) 옆 레인이 기다려요
-const cupMeUp = () => !!swing || (mode === 'roll' && rollT < 1.5);
-let cupWaitToast = 0;
-function cupCourtesyBlock() {
-  if (!session || !session.cup) return false;
-  if (BOWLER.courtBack > 0.1) return true;   // 어드레스 줄 뒤에서 앞으로 돌아오는 중
-  if (session.courtSkip || !BOWLER.neighborUp) return false;
-  if (Date.now() - cupWaitToast > 1800) { cupWaitToast = Date.now(); toast('커티시: 옆 레인이 던지고 나면 올라가요'); }
-  haptic([6, 30, 6]); return true;
-}
-/* 레인 교대·커티시 대기(2026-12-09 대표님 「나 순간이동 할 때 봇 캐릭터도 같이 순간이동 하지 않고 뷰를 살짝 뒤로 빼서 봇 투구 및 핀세팅 될 때까지 대기. 화면 터치하면 스킵」
-   「커티시도 화면 터치하면 스킵. 커티시 대기할 때도 뷰를 살짝 뒤로 빼서 어드레스 라인 뒤에서 대기」)
-   레인 교대: 핀세터가 끝나 다음 레인으로 옮길 차례인데 리그 상대(짝 레인)가 아직 그 레인에서 프레임을 치는 중이면, 옮기지 않고(sweep 그대로) 기다려요.
-   카메라는 두 레인 가운데 뒤에서 상대 레인을 봐요. 상대가 다 던지고 핀이 세워지면 그때 옮기고(상대는 걸어서 내 옛 레인으로), 화면을 누르면 바로 옮겨요 */
-function cupLaneWait() {
-  const S = session; if (!S || !S.cup || mode !== 'sweep') return false;
-  const LN = laneNow(S);
-  if (!LN || laneSideSess !== S || laneSideNo == null || LN.no === laneSideNo) return false;
-  if (BOWLER.pairReady) { if (S.lwait) { S.lwait = null; S.lwaitCam = true; } return false; }
-  if (!S.lwait) S.lwait = { t0: performance.now() };
-  return true;
-}
-const cupCourtOn = () => !!session && !!session.cup && mode === 'aim' && !swing && !BOWLER.busy && !session.courtSkip && BOWLER.neighborUp;
-// 화면 누르기: 레인 교대 대기면 바로 옮기고, 커티시 대기면 이번 투구는 기다리지 않아요
-function cupTap() {
-  const S = session; if (!S || !S.cup) return false;
-  if (mode === 'sweep' && S.lwait) { S.lwait = null; S.lwaitCam = true; audio.tick(); startRoll(); return true; }
-  if (cupCourtOn()) { S.courtSkip = true; audio.tick(); return true; }
-  return false;
-}
+// 커티시·레인 교대 대기는 없어요(2026-12-09 대표님 「커티시 개념 없애고 그냥 2개 레인을 나 혼자서 쓰도록」): 짝 레인에 리그 상대가 없어 기다릴 일이 없어요.
+// 부르는 곳(공 잡기·핀세터 끝·화면 누르기·카메라·안내)은 그대로 두고 늘 '대기 없음'으로 답해요
+const cupMeUp = () => false;
+const cupCourtesyBlock = () => false;
+const cupLaneWait = () => false;
+const cupCourtOn = () => false;
+const cupTap = () => false;
 // 대기 화면 카메라: 커티시 = 조준 구도에서 뒤로 조금 · 레인 교대 = 두 레인 가운데 뒤에서 상대 레인
 const CUPV = { c: 0 };
 function cupCam(rdt, pos, look, fov, k) {

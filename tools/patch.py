@@ -1515,5 +1515,13 @@ rep("  const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter 
 rep("['pass', '패스', b => !!BALLS[b].pass]];", "['pass', '패스', b => !!BALLS[b].pass], ['cup', '대회', b => !!BALLS[b].cup]];")
 rep("const NET_V = 13;", "const NET_V = 14;")
 
+# 42) 리그 시작 레인 무작위 · 대회는 게임마다 반대 레인부터 · 커티시 없음(2026-12-09 대표님 「커티시 개념 없애고 그냥 2개 레인을 나 혼자서 쓰도록. 리그도 왼쪽, 오른쪽 시작 레인 랜덤으로,
+#   시합에서는 왼쪽에서 시작했으면 그다음은 오른쪽 시작 … 게임이 넘어갈 때 패턴은 그대로이지만 돌고 밀리는 건 바뀜(연습투구는 처음만)」)
+#   session.lanes는 [왼쪽(홀수), 오른쪽(짝수)] 순서로 만들어져요 → 시작 레인이 오른쪽이면 순서를 뒤집어요(laneNow가 0번부터 번갈아). 원래 순서는 session.lanes0
+rep("  session.cup = opts.cup || null; BOWLER.setCourtesy(!!opts.cup, cupMeUp); BOWLER.setCrowd(!!opts.cup);",
+    "  if (session.lanes && session.lanes.length > 1) { session.lanes0 = session.lanes; const l0 = opts.l0 != null ? opts.l0 : Math.random() < 0.5 ? 0 : 1; if (l0) session.lanes = [session.lanes[1], session.lanes[0]]; session.oil = session.lanes[0].oil; }\n"
+    "  session.cup = opts.cup || null; BOWLER.setCourtesy(false, cupMeUp); BOWLER.setCrowd(!!opts.cup);")
+rep("npcSlots = session && session.cup ? [-1, 1, 2, -2, 3] : [-1, 2];", "npcSlots = session && session.cup ? [-1, 2, -2, 3] : [-1, 2];   // 대회도 짝 레인(1)은 비워 둬요 — 두 레인을 나 혼자")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
