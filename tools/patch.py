@@ -1262,5 +1262,42 @@ rep("  if (quality === 'low') renderer.render(scene, camera); else composer.rend
 rep("/* 파워 게이지 */\nfunction showGauge(on) {", P36_POS_JS + "\n/* 파워 게이지 */\nfunction showGauge(on) {")
 rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + P36_CSS)
 
+# 37) 60인 대회(2026-12-09 대표님 「60명 참가하는 대회, 1~10단계(1단계 1등 에버 180 언저리 · 10단계 10등 에버 250 언저리),
+#   3게임 올핀, 리그전, 모든 레인 사람 꽉꽉, 커티시, 1게임 끝날 때마다 표 · 마지막에도 전체 표」). 큰 코드는 tools/p37/(cup.js·cup.css·cup.html)
+_P37 = lambda n: open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'p37', n), encoding='utf-8').read()
+P37_JS, P37_CSS, P37_HTML = _P37('cup.js'), _P37('cup.css'), _P37('cup.html')
+# 37-1 세션: 대회는 게임 사이에 같은 레인(오일 마름 이어짐)을 그대로 쓰고, 커티시·기다리는 사람을 켜요
+rep("  if (opts.lanes) { session.lanes = makeLanes(pat, opts.lanes); session.oil = session.lanes[0].oil; }",
+    "  if (opts.keepLanes) { session.lanes = opts.keepLanes; session.oil = session.lanes[0].oil; }\n  else if (opts.lanes) { session.lanes = makeLanes(pat, opts.lanes); session.oil = session.lanes[0].oil; }\n  session.cup = opts.cup || null; BOWLER.setCourtesy(!!opts.cup, cupMeUp); BOWLER.setCrowd(!!opts.cup);")
+rep("['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick'].forEach(s => $(s).hidden = true);",
+    "['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick', '#cupRes'].forEach(s => $(s).hidden = true);")
+rep("const OVERLAYS = ['#title', '#menu', '#setup', '#tour',", "const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#cupRes',")
+rep("  if (S.tour) { tourFinish(score); return; }\n  openResults(score);", "  if (S.tour) { tourFinish(score); return; }\n  if (S.cup) { cupFinish(score); return; }\n  openResults(score);")
+rep("async function askQuitSolo() {\n", """async function askQuitSolo() {
+  if (session && session.cup && mode !== 'over') {
+    if (mode === 'roll') return;
+    if (!await pcConfirm({ title: '대회 경기를 잠시 나갈까요?', msg: '지금 치던 게임은 처음부터 다시 쳐요.\\n끝낸 게임 점수와 순위는 그대로예요.', ok: '나가기', cancel: '계속하기' })) return;
+    tourTab = 'cup'; openMenu('solo'); openTour(); return;
+  }
+""")
+rep("  if (open('#gradeUp')) { gradeUpClose(); return true; }\n", "  if (open('#gradeUp')) { gradeUpClose(); return true; }\n  if (open('#cupRes')) { cupResBack(); return true; }\n")
+# 37-2 모든 레인 꽉: 대회면 보이는 다른 레인 5개 모두에 볼러(짝 레인 = 리그 상대, 내 리턴기를 같이 써요). 리턴기는 그 레인이 속한 쌍의 가운데
+rep("  const retOf = k => (k < 0 ? k - 0.5 : k + 0.5) * rs * PAIR_D;", "  const retOf = k => (Math.floor(k / 2) * 2 + 0.5) * rs * PAIR_D;   // 쌍 {0,1}·{2,3}·{-2,-1}의 가운데")
+rep("pins: LANEK[k].pins }).filter(Boolean)", "pins: LANEK[k].pins, k }).filter(Boolean)")
+rep("npcSlots = npcSlots.map(k => 1 - k); }", "npcSlots = npcSlots.map(k => k === 1 ? 1 : 1 - k); }   // 짝 레인 볼러(리그 상대)는 늘 내 짝 레인")
+rep("  const moved = laneSideSess === session && LN && laneSideNo != null",
+    "  if (laneSideSess !== session) npcSlots = session && session.cup ? [-1, 1, 2, -2, 3] : [-1, 2];   // 앞의 3명만 진짜 물리(bowler.js NPC_PHYS)\n  const moved = laneSideSess === session && LN && laneSideNo != null")
+# 37-3 커티시: 옆 레인이 던지는 중이면 공을 못 잡아요(위에 「옆 레인 투구 중」)
+rep("  if (onBall) {\n    swing = { id: e.pointerId, phase: 'grab',", "  if (onBall && cupCourtesyBlock()) { gesture = { id: e.pointerId, phase: 'none' }; return; }\n  if (onBall) {\n    swing = { id: e.pointerId, phase: 'grab',")
+rep("  if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();\n",
+    "  if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();\n  cupHudTick();\n")
+rep('      <button id="warmSkip" hidden>연습 건너뛰기 ›</button>\n', '      <button id="warmSkip" hidden>연습 건너뛰기 ›</button>\n      <div id="courtesy" hidden role="status">커티시 · <b>옆 레인 투구 중</b></div>\n')
+# 37-4 토너먼트 화면에 탭(1:1 토너먼트 · 60인 대회), 결과 표 화면
+rep("function renderTour() {\n", "function renderTour() {\n  if (tourTab === 'cup') { renderCup(); return; }\n")
+rep("  $('#tourBody').innerHTML = h;\n}\n", "  $('#tourBody').innerHTML = tourTabsHtml() + h;\n}\n")
+rep('    <section class="overlay" id="tour" hidden>', P37_HTML + '    <section class="overlay" id="tour" hidden>')
+rep("/* 파워 게이지 */\nfunction showGauge(on) {", P37_JS + "\n/* 파워 게이지 */\nfunction showGauge(on) {")
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + P37_CSS)
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

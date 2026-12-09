@@ -544,7 +544,11 @@ const BOWLER = (() => {
      내 캐릭터 모델을 복제해 유니폼 색만 바꾸고, 같은 자세 계산(apply → 관절 j)을 빌려 복제 모델 뼈로 옮겨요(내 볼러는 그 뒤 update에서 다시 계산).
      공·핀은 그림만(물리 없음). 자리는 레인 기준(lx)이라 리그에서 세상을 옮겨도 이어져요.
      순서: 어드레스 → 백스윙·스텝 → 포워드·릴리스(공이 훅을 그리며 굴러가 핀을 쓰러뜨림) → 팔로스루·지켜보기 → 리턴기로 가서 공 집기 → 서는 곳 */
-  const NPC_KIT = [{ shirt: '#1d4f9c', sleeve: '#183f7c', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#a8322e', sleeve: '#8c2826', trim: '#f2f2f2', shorts: '#33302c' }];
+  const NPC_KIT = [{ shirt: '#1d4f9c', sleeve: '#183f7c', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#a8322e', sleeve: '#8c2826', trim: '#f2f2f2', shorts: '#33302c' },
+    // 대회(2026-12-09 「모든 레인 사람 꽉꽉」): 볼러·기다리는 사람이 늘어나서 색을 더
+    { shirt: '#2f8a4e', sleeve: '#256e3e', trim: '#f2f2f2', shorts: '#2a2f3a' }, { shirt: '#e0a21c', sleeve: '#b9820f', trim: '#1b1026', shorts: '#33302c' },
+    { shirt: '#6b3fa0', sleeve: '#55307f', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#f2f2f2', sleeve: '#d9d9de', trim: '#1d4f9c', shorts: '#3a3f52' },
+    { shirt: '#1f9fb0', sleeve: '#187f8d', trim: '#f2f2f2', shorts: '#33302c' }, { shirt: '#d4507a', sleeve: '#b03e63', trim: '#f2f2f2', shorts: '#2a2f3a' }];
   const NPC_ST = ['cranker', 'classic', 'thumbless'];
   const NPC_LEAVE = [[10], [7], [4], [6, 10], [8], [2, 4, 5]];
   const NT = { back: 1.25, fwd: 0.42, after: 3.6, ret: 1.8, grab: 1.1, walk: 1.8 };
@@ -572,7 +576,7 @@ const BOWLER = (() => {
     try { addOutline(ball, outlineBallMat); } catch (e) { }
     try { const ids = Object.keys(BALLS), id = ids[(i * 7 + 3) % ids.length]; ball.material.map = ballTexOf(id); ball.material.needsUpdate = true; setGloss(ball.material, id); } catch (e) { }
     scene.add(ball);
-    return { i, root: r, bones, sz: KS * (0.97 + 0.05 * i), ball, st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
+    return { i, root: r, bones, sz: KS * (0.96 + 0.05 * (i % 3)), ball, st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
   }
   function npcRetarget(n) {
     for (const m of glb.maps) rlQuat(j[m.drv], m.D);
@@ -585,6 +589,7 @@ const BOWLER = (() => {
      AI 투구 만들기(aiThrowFor)로 매번 다른 줄·속도·회전을 골라 굴려요. 핀이 서로 부딪혀 튀는 건 내 레인과 같은 계산.
      첫 공에 남으면 다음은 스페어(남은 핀 노림), 끝나면 핀세터가 쓸고 새로 세워요(「다른 레인도 핀세터」) */
   const NPC_LV = [4, 5];
+  const NPC_PHYS = 3;   // 진짜 물리는 앞의 3명까지(대회에서 볼러가 5명으로 늘어도 휴대폰 부담을 줄여요). 나머지는 그림 방식
   function npcSimOk() { try { return !!RAP && typeof aiThrowFor === 'function'; } catch (e) { return false; } }
   function npcSim(n) {
     if (n.S) return n.S;
@@ -596,7 +601,7 @@ const BOWLER = (() => {
   }
   // 다음 투구 고르기(공을 들어 올린 뒤): 첫 공은 가끔 일부러 흐트러지게(keep), 스페어는 남은 핀을 노려요. 스타일마다 회전·속도를 조금씩
   function npcPlan(n) {
-    if (!npcSimOk()) { n.shot = null; return; }
+    if (!npcSimOk() || n.i >= NPC_PHYS) { n.shot = null; return; }
     const rack = n.rack || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], spare = !!n.rack;
     const keep = spare ? (Math.random() < 0.25 ? 1 : 0) : Math.random() < 0.25 ? 1 : 0;
     const sh = aiThrowFor(rack, keep, null, NPC_LV[n.i % NPC_LV.length], 1, spare);
@@ -757,7 +762,7 @@ const BOWLER = (() => {
   function npcStep(n, L, rdt) {
     let t = n.t;
     const go = ph => { n.ph = ph; n.t = 0; t = 0; };
-    if (n.ph === 'addr' && t >= n.wait && !n.ps && !n.sim) go('back');   // 핀세터가 다 세울 때까지 기다려요
+    if (n.ph === 'addr' && t >= n.wait && !n.ps && !n.sim && !npcHold(n)) go('back');   // 핀세터가 다 세울 때까지 기다려요 · 커티시(옆 레인이 먼저면 기다려요)
     if (n.ph === 'back' && t >= NT.back) go('fwd');
     if (n.ph === 'fwd' && t >= NT.fwd) { npcRelease(n, n.bx); go('after'); }
     if (n.ph === 'after' && t >= NT.after) { n.from = { x: n.x, z: n.z }; go('ret'); }
@@ -812,6 +817,33 @@ const BOWLER = (() => {
     npcRetarget(n);
     n.root.position.copy(root.position); n.root.rotation.y = yaw; n.root.scale.setScalar(n.sz);
   }
+  /* ---- 커티시(2026-12-09 대표님 「커티시 적용」): 바로 옆 레인 사람이 어프로치에 올라가 던지는 중이면 기다려요.
+     레인 자리 k(내 레인 0)가 1 차이면 옆 레인. 둘 다 준비됐으면 먼저 준비된 사람(같으면 앞 번호)이 먼저 */
+  const onAppr = o => o.ph === 'back' || o.ph === 'fwd';
+  const readyFor = o => o.ph === 'addr' && o.t >= o.wait && !o.ps && !o.sim ? o.t - o.wait : -1;
+  function npcHold(n) {
+    if (!B.court || !n.L || n.L.k == null) return false;
+    if (Math.abs(n.L.k) === 1 && B.meUp && B.meUp()) return true;
+    const mine = readyFor(n);
+    return NPCS.some(o => o !== n && o.L && o.root.visible && o.L.k != null && Math.abs(o.L.k - n.L.k) === 1 && (onAppr(o) || (readyFor(o) > mine || (readyFor(o) === mine && mine >= 0 && o.i < n.i))));
+  }
+  function neighborUp() { return !!B.court && NPCS.some(o => o.root.visible && o.L && Math.abs(o.L.k) === 1 && onAppr(o)); }
+  /* ---- 기다리는 사람(대회): 다른 쌍 리턴기 뒤에 둘씩 서서 레인을 봐요(숨쉬기·가끔 고개) */
+  const CROWD = [];
+  function idleTick(show) {
+    const nI = B.crowd ? npcRets.length * 2 : 0;
+    while (show && CROWD.length < nI) { try { const n = mkNpc(20 + CROWD.length); n.idle = true; n.ball.visible = false; CROWD.push(n); } catch (e) { console.warn('idle', e); B.crowd = false; return; } }
+    const off = relOff('classic', 1), zA = -BALL_START_Y - off.z + APPROACH * KS;
+    CROWD.forEach((n, i) => {
+      const on = show && i < nI; n.root.visible = on; n.ball.visible = false; if (!on) return;
+      const sgn = i & 1 ? 1 : -1, x = npcRets[i >> 1] + sgn * 15, z = zA + 34 + (i & 1) * 10, ph = B.t * 0.9 + i * 2.3;
+      const pose = Object.assign({}, WATCH); const br = Math.sin(B.t * 2 + i * 1.3) * 0.02; pose.lean += br; pose.elR += br; pose.elL += br;
+      pose.yaw = -sgn * 0.25 + Math.sin(ph * 0.37) * 0.18;
+      root.position.set(x, 0, z); root.scale.setScalar(n.sz);
+      anchor.position.copy(ANC0); apply(pose); npcRetarget(n);
+      n.root.position.copy(root.position); n.root.rotation.y = pose.yaw; n.root.scale.setScalar(n.sz);
+    });
+  }
   function npcRollTick(n, L, rdt) {
     const r = n.roll; if (!r) return;
     r.t += rdt;
@@ -839,6 +871,7 @@ const BOWLER = (() => {
       npcSimTick(n, L, rdt); npcPsTick(n, L, rdt);
       npcStep(n, L, rdt);
     });
+    idleTick(show);
     root.position.copy(keepP); root.rotation.y = keepY; root.scale.copy(keepS);
   }
 
@@ -1318,6 +1351,10 @@ const BOWLER = (() => {
     // 다른 레인 볼러: lanes = [{ lx 레인 가운데, rx 그 레인 리턴기, pins 핀 그룹 }], rets = 다른 쌍의 리턴기 x
     setNpcLanes(lanes, rets) { npcLanes = lanes || []; npcRets = rets || []; },
     get npcs() { return NPCS; }, npcTick(dt) { npcTick(dt); },   // 시험용(tools/s_npc.js)
+    // 대회(2026-12-09): 커티시 켜기(meUp = 내가 어프로치에 올라가 있는지), 기다리는 사람 켜기. neighborUp = 바로 옆 레인이 던지는 중
+    setCourtesy(on, meUp) { B.court = !!on; B.meUp = meUp || null; },
+    setCrowd(on) { B.crowd = !!on; },
+    get neighborUp() { return neighborUp(); },
     setSide,
     // 옆 레인에서 걸어오는 동안 카메라가 볼러를 따라가게: 볼러가 서게 될 자리에서 아직 떨어진 거리(x)
     get camX() { const k = B.pick; return k && k.way && RET ? root.position.x - (RET.RX - RET.side * 17) : 0; },

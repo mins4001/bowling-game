@@ -769,6 +769,71 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+/* 37 60인 대회: 탭·단계 카드·진행 카드·순위표(기존 카툰풍: 종이 바탕·먹선·아래 먹 그림자) */
+.cup-tabs{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
+.cup-tabs button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;padding:calc(9px*var(--u)) 0;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(14px*var(--u));color:var(--ink2);background:var(--paper2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+.cup-tabs button[aria-selected="true"]{background:#ffd84a;transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cup-tabs button:focus-visible,.cup-lv:focus-visible,.cup-btns button:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+.cup-hero{display:grid;gap:calc(8px*var(--u));padding:calc(12px*var(--u)) calc(14px*var(--u)) calc(14px*var(--u));border-radius:calc(16px*var(--u));background:var(--paper);color:var(--ink2);border:calc(3px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.ch-top{display:flex;justify-content:space-between;align-items:center;gap:calc(8px*var(--u))}
+.ch-top span{font-size:calc(11px*var(--u));font-weight:900;letter-spacing:.08em;color:#fff;background:#ff5a4e;padding:calc(3px*var(--u)) calc(10px*var(--u));border-radius:999px;border:calc(2px*var(--u)) solid var(--ink2)}
+.ch-top em{font-style:normal;font-size:calc(11.5px*var(--u));font-weight:800;opacity:.75}
+.cup-hero h3{margin:0;font-family:var(--font-display);font-size:calc(24px*var(--u));line-height:1.1}
+.ch-sub{margin:0;font-size:calc(12.5px*var(--u));line-height:1.45;font-weight:600;opacity:.85}
+.ch-g{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px*var(--u))}
+.ch-g i{font-style:normal;display:grid;justify-items:center;padding:calc(6px*var(--u)) 0;border-radius:calc(10px*var(--u));background:var(--paper2);border:calc(2px*var(--u)) solid var(--ink2)}
+.ch-g i b{font-size:calc(11px*var(--u));opacity:.7}.ch-g i span{font-size:calc(18px*var(--u));font-weight:900}
+.ch-g i.done{background:#fff}.ch-g i.now{background:#ffd84a}
+.ch-rank{margin:0;text-align:center;font-weight:900;font-size:calc(14px*var(--u))}
+.cup-btns{display:grid;grid-template-columns:1fr 2fr;gap:calc(8px*var(--u))}
+.cup-btns button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;height:calc(48px*var(--u));display:grid;place-items:center;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(15px*var(--u));color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.cup-btns .cup-b1{background:#ffd84a}.cup-btns .cup-b2{background:#fff}
+.cup-btns button:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cup-lvs{display:grid;gap:calc(8px*var(--u))}
+.cup-lv{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(10px*var(--u));padding:calc(9px*var(--u)) calc(12px*var(--u));border-radius:calc(14px*var(--u));background:var(--paper);color:var(--ink2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
+.cup-lv:active{transform:translateY(calc(2px*var(--u)));box-shadow:0 calc(1px*var(--u)) 0 var(--ink2)}
+.cup-lv.cur{background:#fff3b8}
+.cup-lv.lock{opacity:.55;cursor:default}
+.cl-n{font-style:normal;display:grid;place-items:center;width:calc(38px*var(--u));height:calc(38px*var(--u));border-radius:calc(10px*var(--u));font-family:var(--font-display);font-size:calc(20px*var(--u));color:#fff;background:#4aa3ff;border:calc(2.5px*var(--u)) solid var(--ink2);text-shadow:0 calc(2px*var(--u)) 0 var(--ink2)}
+.cup-lv:nth-child(n+4) .cl-n{background:#3fc98a}.cup-lv:nth-child(n+6) .cl-n{background:#f3b22a}.cup-lv:nth-child(n+8) .cl-n{background:#ff5a4e}.cup-lv:nth-child(10) .cl-n{background:#a46bff}
+.cl-t{display:grid;gap:calc(2px*var(--u));min-width:0}
+.cl-t b{font-size:calc(14.5px*var(--u));font-weight:900}
+.cl-t em{font-style:normal;font-size:calc(11px*var(--u));font-weight:700;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-r{display:grid;justify-items:end;font-weight:900}
+.cl-r small{font-size:calc(10px*var(--u));opacity:.65}.cl-r b{font-size:calc(16px*var(--u))}
+.cl-r svg{width:calc(18px*var(--u));height:calc(18px*var(--u))}
+#cupRes{background:#160f24;justify-content:flex-start;gap:calc(10px*var(--u));overflow:hidden}
+#crBody{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:calc(10px*var(--u))}
+.cup-me{flex:none;padding:calc(10px*var(--u)) calc(14px*var(--u));border-radius:calc(16px*var(--u));background:var(--paper);color:var(--ink2);border:calc(3px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2)}
+.cup-me.top{background:#fff3b8}
+.cup-me em{font-style:normal;font-size:calc(11px*var(--u));font-weight:800;opacity:.7}
+.cup-me>div>b{display:block;font-size:calc(17px*var(--u));font-weight:900;margin:calc(2px*var(--u)) 0}
+.cup-me>div>b span{font-family:var(--font-display);font-size:calc(34px*var(--u));color:#ff5a4e;-webkit-text-stroke:calc(1.5px*var(--u)) var(--ink2);paint-order:stroke fill}
+.cup-me>div>b small{font-size:calc(12px*var(--u));opacity:.6}
+.cup-me p{margin:0;font-size:calc(12.5px*var(--u));font-weight:700}
+.cup-me .cm-sub{margin-top:calc(3px*var(--u));font-size:calc(11.5px*var(--u));opacity:.72}
+.cup-msg{flex:none;margin:0;text-align:center;font-weight:900;font-size:calc(14px*var(--u));color:#f6efe3}
+.cup-msg.up{color:#ffd84a}
+.cup-tw{flex:1 1 0;min-height:calc(160px*var(--u));overflow:auto;border-radius:calc(14px*var(--u));background:var(--paper);border:calc(3px*var(--u)) solid var(--ink2);box-shadow:0 calc(4px*var(--u)) 0 var(--ink2);overscroll-behavior:contain}
+.cup-tbl{width:100%;border-collapse:collapse;color:var(--ink2);font-size:calc(12px*var(--u));font-variant-numeric:tabular-nums}
+.cup-tbl th{position:sticky;top:0;z-index:1;background:var(--ink2);color:#fff;font-weight:800;font-size:calc(11px*var(--u));padding:calc(6px*var(--u)) calc(4px*var(--u))}
+.cup-tbl th.now{color:#ffd84a}
+.cup-tbl td{text-align:center;padding:calc(5px*var(--u)) calc(3px*var(--u));border-bottom:1px solid rgba(27,16,38,.12);font-weight:700}
+.cup-tbl td.now{font-weight:900;background:rgba(255,216,74,.25)}
+.cup-tbl td.tot{font-weight:900}
+.cup-tbl .nm{text-align:left}
+.nmw{display:flex;align-items:center;gap:calc(5px*var(--u));max-width:calc(118px*var(--u))}
+.nmw b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.nmw .av{flex:none;width:calc(20px*var(--u));height:calc(20px*var(--u))}
+.cup-tbl tr.me td{background:#ffd84a}
+.cup-tbl tr.cutline td{border-bottom:calc(2.5px*var(--u)) dashed #ff5a4e}
+.rk{font-style:normal;display:inline-grid;place-items:center;min-width:calc(22px*var(--u));height:calc(22px*var(--u));border-radius:999px;font-weight:900}
+.rk.r1{background:#ffd84a;border:calc(2px*var(--u)) solid var(--ink2)}.rk.r2{background:#dfe3ea;border:calc(2px*var(--u)) solid var(--ink2)}.rk.r3{background:#f0b27a;border:calc(2px*var(--u)) solid var(--ink2)}
+.rk.cut{color:#ff5a4e}
+#cupRes .cup-btns{flex:none;padding-bottom:env(safe-area-inset-bottom)}
+#courtesy{position:absolute;left:50%;top:calc(108px*var(--u));transform:translateX(-50%);z-index:6;pointer-events:none;padding:calc(6px*var(--u)) calc(14px*var(--u));border-radius:calc(10px*var(--u));font-weight:900;font-size:calc(12.5px*var(--u));color:var(--ink2);background:var(--paper);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);white-space:nowrap}
+#courtesy[hidden]{display:none}
+#courtesy b{color:#ff5a4e}
 /* 36 등급 배지 · 등급 상승 연출 · 연습 투구 · 서는 위치(끌 때 큰 보드 숫자) */
 .gbadge{--gc:#9a95a8;position:relative;display:inline-grid;place-items:center;width:calc(64px*var(--u));height:calc(72px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#0b0614;flex:none}
 .gbadge::before{content:'';position:absolute;inset:calc(4px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff 0%,var(--gc) 30%,color-mix(in srgb,var(--gc) 52%,#12081f) 100%)}
@@ -1788,6 +1853,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
       <div id="netWarn" hidden role="status"></div>
       <div id="foulWarn" hidden role="alert"></div>
       <button id="warmSkip" hidden>연습 건너뛰기 ›</button>
+      <div id="courtesy" hidden role="status">커티시 · <b>옆 레인 투구 중</b></div>
     </div>
     <div id="bottomBar" hidden>
       <div id="leftInfo">
@@ -1832,6 +1898,10 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
       <div id="homeBody"></div>
     </section>
 
+    <section class="overlay" id="cupRes" hidden>
+      <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="crBack" aria-label="뒤로">←</button><h2 id="crTitle">RESULT</h2></div></div>
+      <div id="crBody"></div>
+    </section>
     <section class="overlay" id="tour" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" id="tourBack" aria-label="뒤로">←</button><h2>TOURNAMENT</h2></div></div>
       <div id="tourBody"></div>
@@ -4374,7 +4444,11 @@ const BOWLER = (() => {
      내 캐릭터 모델을 복제해 유니폼 색만 바꾸고, 같은 자세 계산(apply → 관절 j)을 빌려 복제 모델 뼈로 옮겨요(내 볼러는 그 뒤 update에서 다시 계산).
      공·핀은 그림만(물리 없음). 자리는 레인 기준(lx)이라 리그에서 세상을 옮겨도 이어져요.
      순서: 어드레스 → 백스윙·스텝 → 포워드·릴리스(공이 훅을 그리며 굴러가 핀을 쓰러뜨림) → 팔로스루·지켜보기 → 리턴기로 가서 공 집기 → 서는 곳 */
-  const NPC_KIT = [{ shirt: '#1d4f9c', sleeve: '#183f7c', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#a8322e', sleeve: '#8c2826', trim: '#f2f2f2', shorts: '#33302c' }];
+  const NPC_KIT = [{ shirt: '#1d4f9c', sleeve: '#183f7c', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#a8322e', sleeve: '#8c2826', trim: '#f2f2f2', shorts: '#33302c' },
+    // 대회(2026-12-09 「모든 레인 사람 꽉꽉」): 볼러·기다리는 사람이 늘어나서 색을 더
+    { shirt: '#2f8a4e', sleeve: '#256e3e', trim: '#f2f2f2', shorts: '#2a2f3a' }, { shirt: '#e0a21c', sleeve: '#b9820f', trim: '#1b1026', shorts: '#33302c' },
+    { shirt: '#6b3fa0', sleeve: '#55307f', trim: '#ffd23a', shorts: '#2a2f3a' }, { shirt: '#f2f2f2', sleeve: '#d9d9de', trim: '#1d4f9c', shorts: '#3a3f52' },
+    { shirt: '#1f9fb0', sleeve: '#187f8d', trim: '#f2f2f2', shorts: '#33302c' }, { shirt: '#d4507a', sleeve: '#b03e63', trim: '#f2f2f2', shorts: '#2a2f3a' }];
   const NPC_ST = ['cranker', 'classic', 'thumbless'];
   const NPC_LEAVE = [[10], [7], [4], [6, 10], [8], [2, 4, 5]];
   const NT = { back: 1.25, fwd: 0.42, after: 3.6, ret: 1.8, grab: 1.1, walk: 1.8 };
@@ -4402,7 +4476,7 @@ const BOWLER = (() => {
     try { addOutline(ball, outlineBallMat); } catch (e) { }
     try { const ids = Object.keys(BALLS), id = ids[(i * 7 + 3) % ids.length]; ball.material.map = ballTexOf(id); ball.material.needsUpdate = true; setGloss(ball.material, id); } catch (e) { }
     scene.add(ball);
-    return { i, root: r, bones, sz: KS * (0.97 + 0.05 * i), ball, st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
+    return { i, root: r, bones, sz: KS * (0.96 + 0.05 * (i % 3)), ball, st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
   }
   function npcRetarget(n) {
     for (const m of glb.maps) rlQuat(j[m.drv], m.D);
@@ -4415,6 +4489,7 @@ const BOWLER = (() => {
      AI 투구 만들기(aiThrowFor)로 매번 다른 줄·속도·회전을 골라 굴려요. 핀이 서로 부딪혀 튀는 건 내 레인과 같은 계산.
      첫 공에 남으면 다음은 스페어(남은 핀 노림), 끝나면 핀세터가 쓸고 새로 세워요(「다른 레인도 핀세터」) */
   const NPC_LV = [4, 5];
+  const NPC_PHYS = 3;   // 진짜 물리는 앞의 3명까지(대회에서 볼러가 5명으로 늘어도 휴대폰 부담을 줄여요). 나머지는 그림 방식
   function npcSimOk() { try { return !!RAP && typeof aiThrowFor === 'function'; } catch (e) { return false; } }
   function npcSim(n) {
     if (n.S) return n.S;
@@ -4426,7 +4501,7 @@ const BOWLER = (() => {
   }
   // 다음 투구 고르기(공을 들어 올린 뒤): 첫 공은 가끔 일부러 흐트러지게(keep), 스페어는 남은 핀을 노려요. 스타일마다 회전·속도를 조금씩
   function npcPlan(n) {
-    if (!npcSimOk()) { n.shot = null; return; }
+    if (!npcSimOk() || n.i >= NPC_PHYS) { n.shot = null; return; }
     const rack = n.rack || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], spare = !!n.rack;
     const keep = spare ? (Math.random() < 0.25 ? 1 : 0) : Math.random() < 0.25 ? 1 : 0;
     const sh = aiThrowFor(rack, keep, null, NPC_LV[n.i % NPC_LV.length], 1, spare);
@@ -4587,7 +4662,7 @@ const BOWLER = (() => {
   function npcStep(n, L, rdt) {
     let t = n.t;
     const go = ph => { n.ph = ph; n.t = 0; t = 0; };
-    if (n.ph === 'addr' && t >= n.wait && !n.ps && !n.sim) go('back');   // 핀세터가 다 세울 때까지 기다려요
+    if (n.ph === 'addr' && t >= n.wait && !n.ps && !n.sim && !npcHold(n)) go('back');   // 핀세터가 다 세울 때까지 기다려요 · 커티시(옆 레인이 먼저면 기다려요)
     if (n.ph === 'back' && t >= NT.back) go('fwd');
     if (n.ph === 'fwd' && t >= NT.fwd) { npcRelease(n, n.bx); go('after'); }
     if (n.ph === 'after' && t >= NT.after) { n.from = { x: n.x, z: n.z }; go('ret'); }
@@ -4642,6 +4717,33 @@ const BOWLER = (() => {
     npcRetarget(n);
     n.root.position.copy(root.position); n.root.rotation.y = yaw; n.root.scale.setScalar(n.sz);
   }
+  /* ---- 커티시(2026-12-09 대표님 「커티시 적용」): 바로 옆 레인 사람이 어프로치에 올라가 던지는 중이면 기다려요.
+     레인 자리 k(내 레인 0)가 1 차이면 옆 레인. 둘 다 준비됐으면 먼저 준비된 사람(같으면 앞 번호)이 먼저 */
+  const onAppr = o => o.ph === 'back' || o.ph === 'fwd';
+  const readyFor = o => o.ph === 'addr' && o.t >= o.wait && !o.ps && !o.sim ? o.t - o.wait : -1;
+  function npcHold(n) {
+    if (!B.court || !n.L || n.L.k == null) return false;
+    if (Math.abs(n.L.k) === 1 && B.meUp && B.meUp()) return true;
+    const mine = readyFor(n);
+    return NPCS.some(o => o !== n && o.L && o.root.visible && o.L.k != null && Math.abs(o.L.k - n.L.k) === 1 && (onAppr(o) || (readyFor(o) > mine || (readyFor(o) === mine && mine >= 0 && o.i < n.i))));
+  }
+  function neighborUp() { return !!B.court && NPCS.some(o => o.root.visible && o.L && Math.abs(o.L.k) === 1 && onAppr(o)); }
+  /* ---- 기다리는 사람(대회): 다른 쌍 리턴기 뒤에 둘씩 서서 레인을 봐요(숨쉬기·가끔 고개) */
+  const CROWD = [];
+  function idleTick(show) {
+    const nI = B.crowd ? npcRets.length * 2 : 0;
+    while (show && CROWD.length < nI) { try { const n = mkNpc(20 + CROWD.length); n.idle = true; n.ball.visible = false; CROWD.push(n); } catch (e) { console.warn('idle', e); B.crowd = false; return; } }
+    const off = relOff('classic', 1), zA = -BALL_START_Y - off.z + APPROACH * KS;
+    CROWD.forEach((n, i) => {
+      const on = show && i < nI; n.root.visible = on; n.ball.visible = false; if (!on) return;
+      const sgn = i & 1 ? 1 : -1, x = npcRets[i >> 1] + sgn * 15, z = zA + 34 + (i & 1) * 10, ph = B.t * 0.9 + i * 2.3;
+      const pose = Object.assign({}, WATCH); const br = Math.sin(B.t * 2 + i * 1.3) * 0.02; pose.lean += br; pose.elR += br; pose.elL += br;
+      pose.yaw = -sgn * 0.25 + Math.sin(ph * 0.37) * 0.18;
+      root.position.set(x, 0, z); root.scale.setScalar(n.sz);
+      anchor.position.copy(ANC0); apply(pose); npcRetarget(n);
+      n.root.position.copy(root.position); n.root.rotation.y = pose.yaw; n.root.scale.setScalar(n.sz);
+    });
+  }
   function npcRollTick(n, L, rdt) {
     const r = n.roll; if (!r) return;
     r.t += rdt;
@@ -4669,6 +4771,7 @@ const BOWLER = (() => {
       npcSimTick(n, L, rdt); npcPsTick(n, L, rdt);
       npcStep(n, L, rdt);
     });
+    idleTick(show);
     root.position.copy(keepP); root.rotation.y = keepY; root.scale.copy(keepS);
   }
 
@@ -5148,6 +5251,10 @@ const BOWLER = (() => {
     // 다른 레인 볼러: lanes = [{ lx 레인 가운데, rx 그 레인 리턴기, pins 핀 그룹 }], rets = 다른 쌍의 리턴기 x
     setNpcLanes(lanes, rets) { npcLanes = lanes || []; npcRets = rets || []; },
     get npcs() { return NPCS; }, npcTick(dt) { npcTick(dt); },   // 시험용(tools/s_npc.js)
+    // 대회(2026-12-09): 커티시 켜기(meUp = 내가 어프로치에 올라가 있는지), 기다리는 사람 켜기. neighborUp = 바로 옆 레인이 던지는 중
+    setCourtesy(on, meUp) { B.court = !!on; B.meUp = meUp || null; },
+    setCrowd(on) { B.crowd = !!on; },
+    get neighborUp() { return neighborUp(); },
     setSide,
     // 옆 레인에서 걸어오는 동안 카메라가 볼러를 따라가게: 볼러가 서게 될 자리에서 아직 떨어진 거리(x)
     get camX() { const k = B.pick; return k && k.way && RET ? root.position.x - (RET.RX - RET.side * 17) : 0; },
@@ -5238,13 +5345,15 @@ function newSession(kind, opts = {}) {
   const n = opts.frames || 10;
   NO_ASSIST = !!opts.online;
   session = { sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, n, online: opts.online || null, pattern: pat, oil, oilChange: !!opts.oilChange, rules: opts.rules || null, frames: Array.from({ length: n }, () => ({ rolls: [], split: false })), fi: 0, rack: 'full', throws: [], spare: opts.spare ?? 0, spareIdx: 0, made: 0, tried: 0, assist: assistOn(), streak: 0, pocket4: 0, trial: opts.trial && BALLS[opts.trial] ? opts.trial : null };
-  if (opts.lanes) { session.lanes = makeLanes(pat, opts.lanes); session.oil = session.lanes[0].oil; }
+  if (opts.keepLanes) { session.lanes = opts.keepLanes; session.oil = session.lanes[0].oil; }
+  else if (opts.lanes) { session.lanes = makeLanes(pat, opts.lanes); session.oil = session.lanes[0].oil; }
+  session.cup = opts.cup || null; BOWLER.setCourtesy(!!opts.cup, cupMeUp); BOWLER.setCrowd(!!opts.cup);
   fixBag(); if (!canUseBall(curBall)) curBall = bagArr()[0];
   if (opts.ball && canUseBall(opts.ball)) curBall = opts.ball;
   if (session.trial) curBall = session.trial;   // 상점 체험: 아직 없는 공도 이 세션에서만 굴려봐요
   if (kind === 'spare') session.rack = SPARES[session.spare].ids.slice();
   ballX = xOfBoard(kind === 'spare' ? 20 : 17.5 + 6); aimOff = 0;
-  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick'].forEach(s => $(s).hidden = true);
+  ['#menu', '#setup', '#tour', '#results', '#info', '#shop', '#closet', '#online', '#analysis', '#bpick', '#cupRes'].forEach(s => $(s).hidden = true);
   try { applyLook(lookFor(kind, opts.online)); } catch (e) {}
   if (kind !== 'practice') setOilMap(false);
   startRoll();
@@ -5270,15 +5379,16 @@ function placeSigns(rs) {
 function placeLanes(rs) {
   for (const k in LANEK) LANEK[k].g.position.x = k * rs * PAIR_D;
   placeSigns(rs);
-  const retOf = k => (k < 0 ? k - 0.5 : k + 0.5) * rs * PAIR_D;
-  BOWLER.setNpcLanes(npcSlots.map(k => LANEK[k] && { lx: k * rs * PAIR_D, rx: retOf(k), pins: LANEK[k].pins }).filter(Boolean), [-1.5 * rs * PAIR_D, 2.5 * rs * PAIR_D]);
+  const retOf = k => (Math.floor(k / 2) * 2 + 0.5) * rs * PAIR_D;   // 쌍 {0,1}·{2,3}·{-2,-1}의 가운데
+  BOWLER.setNpcLanes(npcSlots.map(k => LANEK[k] && { lx: k * rs * PAIR_D, rx: retOf(k), pins: LANEK[k].pins, k }).filter(Boolean), [-1.5 * rs * PAIR_D, 2.5 * rs * PAIR_D]);
 }
 // 리그에서 레인을 옮기면 세상이 옆으로 PAIR_D만큼 가서, 자리 k에 있던 레인은 자리 1-k가 돼요(핀·다른 볼러가 끊기지 않게 그대로 따라가요)
-function remapLanes() { const o = LANEK; LANEK = { 1: o[1] }; for (const k of [-2, -1, 2, 3]) if (o[k]) LANEK[1 - k] = o[k]; npcSlots = npcSlots.map(k => 1 - k); }
+function remapLanes() { const o = LANEK; LANEK = { 1: o[1] }; for (const k of [-2, -1, 2, 3]) if (o[k]) LANEK[1 - k] = o[k]; npcSlots = npcSlots.map(k => k === 1 ? 1 : 1 - k); }   // 짝 레인 볼러(리그 상대)는 늘 내 짝 레인
 let laneSideSess = null, laneSideNo = null;
 function syncLaneSide() {
   const LN = laneNow(session), rs = LN ? (LN.no % 2 ? 1 : -1) : -1;   // 홀수 = 짝의 왼쪽 레인 → 리턴기가 오른쪽
   // 같은 경기에서 레인이 바뀌면(리그): 옛 짝 레인이 새 치는 레인이 되도록 세상을 옮겨요. 볼러·카메라도 같은 만큼 옮겨 제자리에 보이고, 볼러는 리턴기 앞을 돌아 걸어와요
+  if (laneSideSess !== session) npcSlots = session && session.cup ? [-1, 1, 2, -2, 3] : [-1, 2];   // 앞의 3명만 진짜 물리(bowler.js NPC_PHYS)
   const moved = laneSideSess === session && LN && laneSideNo != null && LN.no !== laneSideNo && rs !== BOWLER.retSide;
   const shift = moved ? -BOWLER.retSide * PAIR_D : 0;
   if (shift && rig.pos) { rig.pos.p.x += shift; rig.look.p.x += shift; }
@@ -5663,6 +5773,7 @@ function gameOver() {
   } else meta.assistGames++;
   saveMeta();
   if (S.tour) { tourFinish(score); return; }
+  if (S.cup) { cupFinish(score); return; }
   openResults(score);
 }
 
@@ -6965,6 +7076,7 @@ cv.addEventListener('pointerdown', e => {
   // 공 잡기를 먼저 봐요(손에 든 공이 화살표 근처에 보일 수 있어서)
   const onBall = Math.hypot(p.x - bs.x, p.y - bs.y) < Math.max(48, brad * 1.4);
   if (!onBall && Math.hypot(p.x - m.x, p.y - m.y) < 46) { gesture = { id: e.pointerId, phase: 'aim' }; return; }
+  if (onBall && cupCourtesyBlock()) { gesture = { id: e.pointerId, phase: 'none' }; return; }
   if (onBall) {
     swing = { id: e.pointerId, phase: 'grab', y0: p.y, x0: p.x, depth: 0, cur: 0, lowY: p.y, lowT: p.t, samples: [], peak: { v: 0, t: p.t }, holdOver: 0, lastTick: 0 };
     audio.grab(); haptic(10); showGauge(true); return;
@@ -7153,6 +7265,165 @@ function posMove(p) {
 function posEnd() { if (!PP.on) return; PP.on = false; $('#posBig').classList.remove('on'); }
 $('#warmSkip').addEventListener('click', e => { e.stopPropagation(); if (mode !== 'aim') return; audio.tick(); warmEnd(true); });
 
+/* 37 60인 대회(2026-12-09 대표님 「60명 참가하는 대회, 1~10단계(1단계 1등 에버 180 언저리 · 10단계 10등 에버 250 언저리), 3게임 올핀, 리그전, 모든 레인 사람 꽉꽉, 커티시, 게임마다 표 · 마지막에 전체 표」)
+   상대 59명의 3게임 점수는 참가할 때 정해 두고(저장), 게임이 끝날 때마다 그 게임까지의 합계로 순위표를 보여 줘요.
+   단계 L은 「L등 에버 ≈ 180 + (L-1)·70/9」가 되도록 에버를 정규분포 분위로 나눠요(1단계 1등 180 · 10단계 10등 250). 10위 안에 들면 다음 단계가 열려요 */
+const CUP_N = 60, CUP_G = 3, CUP_CUT = 10;
+const CUP_NAMES = ['동네 볼링 대회', '구청장배', '시장배 오픈', '도지사배', '전국 아마추어 오픈', '실업 오픈', '코리아 오픈', '프로 초청 오픈', '마스터즈', '챔피언십'];
+const CUP_PAT = ['house', 'house', 'short', 'short', 'medium', 'medium', 'long', 'long', 'medium', 'long'];
+let tourTab = 'solo', CUP_LANES = { id: null, lanes: null };
+const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; return meta.cup; };
+// 표준정규 분위수(Acklam 근사)
+function probit(p) {
+  p = clamp(p, 1e-6, 1 - 1e-6);
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239],
+    b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+    c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+    d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416], lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) return -probit(1 - p);
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+// 단계별 에버 분포: 기준 순위 L의 에버 A, 순위 r의 에버 = mu + sd·z(r)
+function cupDist(lv) {
+  const A = 180 + (lv - 1) * 70 / 9, sd = 18 - (lv - 1) / 3, zr = r => probit(1 - (r - 0.5) / (CUP_N - 1));
+  return { A, sd, gsd: 24 - (lv - 1) * 0.6, mu: A - sd * zr(lv), zr };
+}
+const cupAvgAt = (lv, r) => { const D = cupDist(lv); return Math.round(D.mu + D.sd * D.zr(r)); };
+function cupField(lv) {
+  const D = cupDist(lv), names = new Set([meta.nick]), F = [];
+  for (let r = 1; r < CUP_N; r++) {
+    const avg = D.mu + D.sd * D.zr(r) + (Math.random() - 0.5) * 6;
+    const e = [gauss(), gauss(), gauss()].map(x => x * D.gsd), m = (e[0] + e[1] + e[2]) / 3;
+    const g = e.map(x => clamp(Math.round(avg + x - m * 0.6), 40, 300));   // 게임마다 흔들리되 3게임 합은 에버 근처로
+    let nm, k = 0; do nm = aiName(); while (names.has(nm) && ++k < 20); names.add(nm);
+    F.push({ name: nm, av: aiAvatar(), g });
+  }
+  return F;
+}
+// 순위표: 끝난 게임 수(n)까지의 합계 → 같으면 마지막 게임 점수가 높은 쪽
+function cupRows(C, n) {
+  const rows = C.field.map(f => ({ name: f.name, av: f.av, g: f.g.slice(0, n), me: false }));
+  rows.push({ name: meta.nick || '나', av: myAvatar(), g: C.my.slice(0, n), me: true });
+  for (const r of rows) { r.tot = r.g.reduce((a, b) => a + b, 0); r.avg = r.g.length ? r.tot / r.g.length : 0; }
+  rows.sort((a, b) => b.tot - a.tot || (b.g[n - 1] || 0) - (a.g[n - 1] || 0) || (a.me ? -1 : b.me ? 1 : 0));
+  rows.forEach((r, i) => { r.rank = i && r.tot === rows[i - 1].tot ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+async function cupStart(lv) {
+  const M = cupMeta(); if (lv > M.open) { toast(`${lv - 1}단계에서 ${CUP_CUT}위 안에 들면 열려요`); return; }
+  if (M.cur && !await pcConfirm({ title: '진행 중인 대회를 그만둘까요?', msg: `${M.cur.lv}단계 대회가 아직 ${M.cur.gi + 1}게임째예요.\n새 대회를 시작하면 지금 대회는 기권 처리돼요.`, ok: '새로 시작', cancel: '취소', danger: true })) return;
+  if (!M.cur && !await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n1게임 전에 연습 투구 4번(건너뛰기 가능)`, ok: '참가', cancel: '취소' })) return;
+  M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0 };
+  saveMeta(); audio.ding(); cupPlay();
+}
+function cupPlay() {
+  const C = cupMeta().cur; if (!C) return;
+  const keep = CUP_LANES.id === C.id ? CUP_LANES.lanes : null;
+  newSession('game', { pattern: C.pattern, frames: 10, lanes: 2, keepLanes: keep, cup: { id: C.id, lv: C.lv, gi: C.gi } });
+  const S = session; S.mode = 'cup'; CUP_LANES = { id: C.id, lanes: S.lanes };
+  if (C.gi === 0) { S.warm = { i: 0, n: S.lanes.length * 2 }; updateHud(); banner('연습 투구', `${laneTxt(S)}레인마다 2번 · 대회 점수에 안 들어가요`); return; }
+  banner(`${C.gi + 1}게임`, `${C.lv}단계 ${CUP_NAMES[C.lv - 1]} · ${laneTxt(S)}올핀`);
+}
+function cupFinish(score) {
+  const S = session, M = cupMeta(), C = M.cur;
+  if (!C || !S.cup || C.id !== S.cup.id) { openResults(score); return; }
+  C.my[C.gi] = score; C.gi++;
+  const fin = C.gi >= CUP_G;
+  if (fin) {
+    const rows = cupRows(C, CUP_G), me = rows.find(r => r.me);
+    M.best[C.lv] = Math.min(M.best[C.lv] || 999, me.rank);
+    const up = me.rank <= CUP_CUT && C.lv < 10 && M.open <= C.lv;
+    if (up) M.open = C.lv + 1;
+    M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up };
+    M.cur = null;
+    if (me.rank === 1) newsPost(`${C.lv}단계 ${CUP_NAMES[C.lv - 1]}에서 우승했어요! (${me.tot}점)`);
+  }
+  saveMeta();
+  setTimeout(() => cupShow(C, fin), 900);
+}
+const cupRankCls = r => r === 1 ? 'r1' : r === 2 ? 'r2' : r === 3 ? 'r3' : r <= CUP_CUT ? 'cut' : '';
+function cupTable(C, n) {
+  const rows = cupRows(C, n);
+  const th = `<tr><th>순위</th><th class="nm">이름</th>${Array.from({ length: CUP_G }, (_, i) => `<th class="${i === n - 1 ? 'now' : ''}">${i + 1}G</th>`).join('')}<th>합계</th><th>에버</th></tr>`;
+  const tr = rows.map(r => `<tr class="${r.me ? 'me' : ''} ${r.rank === CUP_CUT ? 'cutline' : ''}"><td><i class="rk ${cupRankCls(r.rank)}">${r.rank}</i></td><td class="nm"><span class="nmw">${avatarHtml(r.av, 'sm')}<b>${esc(r.name)}</b></span></td>`
+    + Array.from({ length: CUP_G }, (_, i) => `<td class="${i === n - 1 ? 'now' : ''}">${r.g[i] != null ? r.g[i] : '–'}</td>`).join('')
+    + `<td class="tot">${r.tot}</td><td>${r.avg.toFixed(1)}</td></tr>`).join('');
+  return { rows, html: `<div class="cup-tw"><table class="cup-tbl"><thead>${th}</thead><tbody>${tr}</tbody></table></div>` };
+}
+let CUP_VIEW = null;
+function cupShow(C, fin) {
+  const n = Math.min(C.gi, CUP_G), { rows, html } = cupTable(C, n), me = rows.find(r => r.me), top = rows[0], cut = rows[CUP_CUT - 1];
+  CUP_VIEW = { fin };
+  $('#crTitle').textContent = fin ? 'FINAL STANDINGS' : `GAME ${n} RESULT`;
+  const gap = me.rank <= CUP_CUT ? `10위 안 · 11위와 ${me.tot - rows[CUP_CUT].tot}점 차` : `10위까지 ${cut.tot - me.tot}점`;
+  const head = `<section class="cup-me ${fin && me.rank <= CUP_CUT ? 'top' : ''}"><div class="cm-l"><em>${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><b>${fin ? '최종' : `${n}게임 뒤`} <span>${me.rank}</span>위 <small>/ ${CUP_N}명</small></b>`
+    + `<p>이번 게임 <b>${C.my[n - 1]}</b>점 · 합계 <b>${me.tot}</b> · 에버 <b>${me.avg.toFixed(1)}</b></p><p class="cm-sub">1위 ${esc(top.name)} ${top.tot}점(에버 ${top.avg.toFixed(1)}) · ${gap}</p></div></section>`;
+  const M = cupMeta(), L = M.last;
+  const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>` : '';
+  const btns = fin ? `<div class="cup-btns"><button class="cup-b2" id="crHome">대회 화면</button><button class="cup-b1" id="crAgain">같은 단계 다시</button></div>`
+    : `<div class="cup-btns"><button class="cup-b2" id="crHome">잠시 나가기</button><button class="cup-b1" id="crNext">${n + 1}게임 시작</button></div>`;
+  $('#crBody').innerHTML = head + msg + html + btns;
+  ['#menu', '#tour', '#results'].forEach(s => $(s).hidden = true);
+  $('#cupRes').hidden = false; $('#cupRes').scrollTop = 0;
+  const meRow = $('#crBody tr.me'); if (meRow) setTimeout(() => { const w = $('#crBody .cup-tw'); if (w) w.scrollTop = Math.max(0, meRow.offsetTop - w.clientHeight / 2); }, 30);
+  if (fin && me.rank <= 3) audio.strike(); else audio.ding();
+}
+function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
+$('#cupRes').addEventListener('click', e => {
+  if (e.target.closest('#crNext')) { audio.pick(); $('#cupRes').hidden = true; cupPlay(); }
+  else if (e.target.closest('#crHome')) { audio.tick(); cupResBack(); }
+  else if (e.target.closest('#crAgain')) { audio.tick(); const lv = CUP_VIEW && cupMeta().last ? cupMeta().last.lv : 1; $('#cupRes').hidden = true; cupStart(lv); }
+});
+$('#crBack').addEventListener('click', () => { audio.tick(); cupResBack(); });
+const tourTabsHtml = () => `<div class="cup-tabs" role="tablist"><button data-ttab="solo" role="tab" aria-selected="${tourTab === 'solo'}">1:1 토너먼트</button><button data-ttab="cup" role="tab" aria-selected="${tourTab === 'cup'}">60인 대회</button></div>`;
+function renderCup() {
+  const M = cupMeta(), C = M.cur;
+  let h = tourTabsHtml();
+  if (C) {
+    const P = PATTERNS[C.pattern];
+    h += `<section class="cup-hero"><div class="ch-top"><span>${C.lv}단계 · 진행 중</span><em>${P.name} ${P.len}ft</em></div><h3>${CUP_NAMES[C.lv - 1]}</h3>`
+      + `<div class="ch-g">${Array.from({ length: CUP_G }, (_, i) => `<i class="${i < C.gi ? 'done' : i === C.gi ? 'now' : ''}"><b>${i + 1}G</b><span>${C.my[i] != null ? C.my[i] : i === C.gi ? '다음' : '–'}</span></i>`).join('')}</div>`
+      + (C.gi ? `<p class="ch-rank">지금 ${cupRows(C, C.gi).find(r => r.me).rank}위 / ${CUP_N}명</p>` : '')
+      + `<div class="cup-btns"><button class="cup-b2" id="cupQuit">기권</button><button class="cup-b1" id="cupGo">${C.gi + 1}게임 시작</button></div></section>`;
+  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 번갈아 쳐요. 옆 레인이 던지는 중이면 기다리는 커티시가 적용돼요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p></section>`;
+  h += `<div class="shead"><span>단계 · ${M.open}/10 열림</span></div><div class="cup-lvs">`;
+  for (let lv = 1; lv <= 10; lv++) {
+    const lock = lv > M.open, b = M.best[lv], P = PATTERNS[CUP_PAT[lv - 1]];
+    h += `<button class="cup-lv ${lock ? 'lock' : ''} ${C && C.lv === lv ? 'cur' : ''}" data-cup="${lv}" ${lock ? 'aria-disabled="true"' : ''}><i class="cl-n">${lv}</i><span class="cl-t"><b>${CUP_NAMES[lv - 1]}</b><em>1위 에버 약 ${cupAvgAt(lv, 1)} · 10위 약 ${cupAvgAt(lv, 10)} · ${P.name}</em></span>`
+      + `<span class="cl-r">${lock ? `${LOCK}` : b ? `<small>최고</small><b>${b}위</b>` : '<small>도전</small>'}</span></button>`;
+  }
+  h += '</div>';
+  $('#tourBody').innerHTML = h;
+}
+$('#tourBody').addEventListener('click', async e => {
+  const t = e.target.closest('[data-ttab]');
+  if (t) { if (tourTab !== t.dataset.ttab) { tourTab = t.dataset.ttab; audio.tick(); renderTour(); } return; }
+  if (tourTab !== 'cup') return;
+  const lv = e.target.closest('[data-cup]');
+  if (lv) { audio.tick(); cupStart(+lv.dataset.cup); return; }
+  if (e.target.closest('#cupGo')) { audio.pick(); cupPlay(); return; }
+  if (e.target.closest('#cupQuit')) {
+    if (!await pcConfirm({ title: '대회를 기권할까요?', msg: '지금까지 친 기록은 순위에 남지 않아요.', ok: '기권', cancel: '계속하기', danger: true })) return;
+    cupMeta().cur = null; saveMeta(); renderCup();
+  }
+});
+// 커티시: 내가 어프로치에 올라가 있으면(공을 잡고 휘두르는 중 · 막 던짐) 옆 레인이 기다려요
+const cupMeUp = () => !!swing || (mode === 'roll' && rollT < 1.5);
+let cupWaitToast = 0;
+function cupCourtesyBlock() {
+  if (!session || !session.cup || !BOWLER.neighborUp) return false;
+  if (Date.now() - cupWaitToast > 1800) { cupWaitToast = Date.now(); toast('커티시: 옆 레인이 던지고 나면 올라가요'); }
+  haptic([6, 30, 6]); return true;
+}
+function cupHudTick() {
+  const el = $('#courtesy'); if (!el) return;
+  const on = !!session && !!session.cup && mode === 'aim' && !swing && BOWLER.neighborUp;
+  if (el.hidden === on) el.hidden = !on;
+}
+
 /* 파워 게이지 */
 function showGauge(on) {
   $('#gauge').classList.toggle('on', on); $('#gLabel').classList.toggle('on', on);
@@ -7180,7 +7451,7 @@ function banner(big, sub) {
 let toastTimer = 0;
 function toast(msg, html) { const t = $('#toast'); if (html) t.innerHTML = msg; else t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1900); }
 function haptic(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
-const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#analysis', '#results', '#info', '#shop', '#closet', '#online', '#settings'];
+const OVERLAYS = ['#title', '#menu', '#setup', '#tour', '#cupRes', '#analysis', '#results', '#info', '#shop', '#closet', '#online', '#settings'];
 function showOnly(id) { OVERLAYS.forEach(s => $(s).hidden = s !== id); const bp = document.getElementById('bpick'); if (bp && !bp.hidden) { bp.hidden = true; BP.o = null; } }
 function hideHud() { $('#hud').hidden = true; $('#bottomBar').hidden = true; }
 const LOCK = '<svg viewBox="0 0 24 24" class="lk"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -7615,6 +7886,11 @@ async function askQuit() {
   return true;
 }
 async function askQuitSolo() {
+  if (session && session.cup && mode !== 'over') {
+    if (mode === 'roll') return;
+    if (!await pcConfirm({ title: '대회 경기를 잠시 나갈까요?', msg: '지금 치던 게임은 처음부터 다시 쳐요.\n끝낸 게임 점수와 순위는 그대로예요.', ok: '나가기', cancel: '계속하기' })) return;
+    tourTab = 'cup'; openMenu('solo'); openTour(); return;
+  }
   if (session && session.tour && mode !== 'over') {
     if (mode === 'roll') return;
     if (!await pcConfirm({ title: '토너먼트 경기를 잠시 나갈까요?', msg: '지금까지 던진 기록은 저장돼요.\n토너먼트 화면에서 이어서 할 수 있어요.', ok: '나가기', cancel: '계속하기' })) return;
@@ -8035,6 +8311,7 @@ function handleBack() {
   const open = id => !$(id).hidden;
   if (open('#dlg')) { closeDlg(false); return true; }
   if (open('#gradeUp')) { gradeUpClose(); return true; }
+  if (open('#cupRes')) { cupResBack(); return true; }
   if (open('#diag')) { $('#diag').hidden = true; return true; }
   if (open('#rank')) { closeRank(); return true; }
   if (open('#binfo')) { closeBallInfo(); return true; }
@@ -9059,6 +9336,7 @@ async function startTour(balls) {
 }
 function openTour() { renderTour(); showOnly('#tour'); $('#tour').scrollTop = 0; }
 function renderTour() {
+  if (tourTab === 'cup') { renderCup(); return; }
   const T = meta.tour, A = tourActive();
   const roundsHtml = (t) => `<ol class="trounds">${TOUR_ROUNDS.map((R, i) => {
     const lg = t && t.log.filter(x => x.round === i && x.res !== 'tie').slice(-1)[0];
@@ -9101,7 +9379,7 @@ function renderTour() {
       + `<div id="tourBalls">${bagSumHtml('tourBagBtn', tourPick, max)}</div>`
       + `<button class="btn tstart" id="tourStart" ${tourPick.length ? '' : 'disabled'}>참가하기 <span class="tfee">${COIN}${TOUR_FEE}</span></button><p class="pdesc2 tfee-note">참가비 ${TOUR_FEE} 코인 · 공 ${tourPick.length}개 · 꾹 누르면 공 정보</p>`;
   }
-  $('#tourBody').innerHTML = h;
+  $('#tourBody').innerHTML = tourTabsHtml() + h;
 }
 $('#tourBody').addEventListener('click', async e => {
   if (e.target.closest('#tourBagBtn')) {
@@ -9445,6 +9723,7 @@ function frame(now) {
   try { animLook(performance.now()); } catch (e) {}
   if (quality === 'low') renderer.render(scene, camera); else composer.render();
   if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();
+  cupHudTick();
   requestAnimationFrame(frame);
 }
 
