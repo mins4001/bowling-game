@@ -119,3 +119,13 @@
 #cupRank.land .gu-ok{animation:guUp .4s .55s forwards}
 #cupRank.still .cr-lv,#cupRank.still .cr-ttl,#cupRank.still .cr-ico,#cupRank.still .cr-rank,#cupRank.still .cr-sub,#cupRank.still .gu-ok,#cupRank.still .cr-rays{animation:none!important;opacity:1;transform:none}
 #cupRank.still::after,#cupRank.still .cr-ring,#cupRank.still .cr-conf,#cupRank.still .cr-spk{display:none}
+
+/* 참가비·순위 보상(2026-12-09) */
+.cup-rew{flex:none;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:calc(4px*var(--u)) calc(10px*var(--u));font-weight:900;font-size:calc(14px*var(--u));color:#f6efe3}
+.cup-rew b{color:#ffd84a}.cup-rew .coin{font-family:var(--font-display);font-weight:400}
+.cup-rew small{flex-basis:100%;text-align:center;font-size:calc(11px*var(--u));font-weight:700;opacity:.7}
+.cr-rew{opacity:0}#cupRank.land .cr-rew{animation:guUp .4s .5s forwards}#cupRank.still .cr-rew{animation:none;opacity:1}
+.ch-rw{color:#d8453b!important;font-weight:800}
+.cl-md{display:flex;gap:calc(3px*var(--u));margin-top:calc(2px*var(--u))}
+.cl-md i{width:calc(10px*var(--u));height:calc(10px*var(--u));border-radius:50%;border:calc(1.5px*var(--u)) solid #1b1026}
+.cl-md .m1{background:#ffd23a}.cl-md .m2{background:#dfe6f0}.cl-md .m3{background:#e0904a}

@@ -897,6 +897,16 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 #cupRank.land .gu-ok{animation:guUp .4s .55s forwards}
 #cupRank.still .cr-lv,#cupRank.still .cr-ttl,#cupRank.still .cr-ico,#cupRank.still .cr-rank,#cupRank.still .cr-sub,#cupRank.still .gu-ok,#cupRank.still .cr-rays{animation:none!important;opacity:1;transform:none}
 #cupRank.still::after,#cupRank.still .cr-ring,#cupRank.still .cr-conf,#cupRank.still .cr-spk{display:none}
+
+/* 참가비·순위 보상(2026-12-09) */
+.cup-rew{flex:none;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:calc(4px*var(--u)) calc(10px*var(--u));font-weight:900;font-size:calc(14px*var(--u));color:#f6efe3}
+.cup-rew b{color:#ffd84a}.cup-rew .coin{font-family:var(--font-display);font-weight:400}
+.cup-rew small{flex-basis:100%;text-align:center;font-size:calc(11px*var(--u));font-weight:700;opacity:.7}
+.cr-rew{opacity:0}#cupRank.land .cr-rew{animation:guUp .4s .5s forwards}#cupRank.still .cr-rew{animation:none;opacity:1}
+.ch-rw{color:#d8453b!important;font-weight:800}
+.cl-md{display:flex;gap:calc(3px*var(--u));margin-top:calc(2px*var(--u))}
+.cl-md i{width:calc(10px*var(--u));height:calc(10px*var(--u));border-radius:50%;border:calc(1.5px*var(--u)) solid #1b1026}
+.cl-md .m1{background:#ffd23a}.cl-md .m2{background:#dfe6f0}.cl-md .m3{background:#e0904a}
 /* 36 등급 배지 · 등급 상승 연출 · 연습 투구 · 서는 위치(끌 때 큰 보드 숫자) */
 .gbadge{--gc:#9a95a8;position:relative;display:inline-grid;place-items:center;width:calc(64px*var(--u));height:calc(72px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#0b0614;flex:none}
 .gbadge::before{content:'';position:absolute;inset:calc(4px*var(--u));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff 0%,var(--gc) 30%,color-mix(in srgb,var(--gc) 52%,#12081f) 100%)}
@@ -2547,6 +2557,19 @@ Object.assign(BALLS, {
 });
 Object.assign(BALL_NAMES, { plRocket: '레드 로켓', plRail: '실버 레일', plSlam: '골드 슬래머', ureBoom: '부메랑', ureTempo: '템포', ureGuard: '가디언', hyMid: '미드 리더', hySponge: '스펀지', hySpin: '스핀 부스터', soFeather: '페더 스톰', soAngle: '앵글 헌터', soDual: '듀얼 코어', peFast: '썬더볼트', peSoft: '소프트 터치', peGrip: '스핀 크래커' });
 for (const [k, acc] of [['plRocket', '#ffd84a'], ['plRail', '#4aa3ff'], ['plSlam', '#ff5a4e'], ['ureBoom', '#ffd0a0'], ['ureTempo', '#5a3a20'], ['ureGuard', '#e8c9a0'], ['hyMid', '#0f5f58'], ['hySponge', '#f4ff9a'], ['hySpin', '#b9fff0'], ['soFeather', '#ffffff'], ['soAngle', '#ffd84a'], ['soDual', '#27e1ff'], ['peFast', '#ffd84a'], ['peSoft', '#ffffff'], ['peGrip', '#1b1026']]) { const B = BALLS[k]; B.title = B.name; B.name = BALL_NAMES[k]; B.accent = acc; }
+Object.assign(BALLS, {
+  cup1:  B_('plastic', '동네 챔피언', 0.020, 0.070, 2.62, 0.010, '#ffd23a', 0, '조준 오차가 30% 줄고 가장자리 기울기를 받지 않아 스페어를 정확하게', '훅이 없어 스트라이크용으로는 약해요'),
+  cup2:  B_('urethane', '구청장 컵', 0.036, 0.180, 2.55, 0.031, '#3fc98a', 0, '바깥에서 돌아오는 힘이 있고, 마른 곳에서 과하게 꺾이지 않아요', '안쪽 라인에서는 평범한 우레탄'),
+  cup3:  B_('urethane', '시장 컵', 0.040, 0.170, 2.54, 0.030, '#2e9b4f', 0, '무거워 핀을 밀고, 느리게 던지면 조금 더 휘어요', '빠르게 던지면 곧게 가요'),
+  cup4:  B_('hybrid', '도지사 컵', 0.020, 0.210, 2.49, 0.044, '#38b6ff', 0, '레인 중간(16~30ft)에서 먼저 읽고 꺾인 뒤에도 조금씩 계속 휘어요', '숏 패턴에서는 일찍 힘을 써요'),
+  cup5:  B_('hybrid', '아마추어 킹', 0.018, 0.220, 2.48, 0.047, '#2f6fe0', 0, '회전이 10% 더 붙고 오일을 덜 걷어 내 레인이 오래 그대로', '레인이 마르며 생기는 길을 쓰기 어려워요'),
+  cup6:  B_('solid', '실업 챔피언', 0.024, 0.250, 2.49, 0.052, '#5a7bff', 0, '오일 위에서 일찍 잡고, 비스듬히 갈수록 더 돌아와요', '마른 레인에서는 너무 일찍 힘을 써요'),
+  cup7:  B_('solid', '코리아 크라운', 0.022, 0.245, 2.50, 0.050, '#6b3e9b', 0, '스페어에서는 꺾임이 절반으로 줄고, 맞은 핀이 크게 흩어져요', '첫 공 꺾임은 무난한 정도'),
+  cup8:  B_('pearl', '프로 인비테이셔널', 0.011, 0.255, 2.52, 0.051, '#b25cff', 0, '42ft까지 미끄러지다 꺾이고, 핀을 휘감아 옆 핀을 건드려요', '짧은 패턴에서는 너무 늦게 꺾여요'),
+  cup9:  B_('pearl', '마스터즈 재킷', 0.010, 0.265, 2.50, 0.055, '#ff8a2a', 0, '오일 끝에서 날카롭게 꺾이고, 빠를수록 더 세게', '느리게 던지면 힘이 빠져요'),
+  cup10: B_('solid', '챔피언십 트로피', 0.023, 0.270, 2.47, 0.058, '#ffd23a', 0, '회전을 많이 넣을수록 크게 꺾이고, 무거워 핀을 터뜨려요', '회전이 적으면 평범하고, 다루기 어려워요'),
+});
+for (let i = 1; i <= 10; i++) { const B = BALLS['cup' + i]; B.cup = i; B.title = '대회 우승 한정'; B.accent = i === 10 ? '#1b1026' : '#ffd23a'; }
 const TRAITS = {
   spare:      { n: '스페어 마스터', d: '스페어 투구에서 조준 오차가 30% 줄어요', fx: { aimSp: 0.7 } },
   clearSpare: { n: '레이저', d: '조준 오차가 60% 줄어 보고 던진 곳에 그대로 가요', fx: { aim: 0.4 } },
@@ -2590,6 +2613,16 @@ const TRAITS = {
   peFast:     { n: '썬더', d: '빠를수록 더, 느릴수록 덜 꺾여요', fx: { spd: -0.8 } },
   peSoft:     { n: '소프트 터치', d: '회전이 적을수록 더 꺾여요', fx: { rev: -1.3 } },
   peGrip:     { n: '스핀 크래커', d: '공과 핀 사이 마찰이 2.5배', fx: { pinFric: 0.3 } },
+  cup1:  { n: '동네 명사수', d: '조준 오차 30% 줄고 가장자리 기울기 무시', fx: { aim: 0.7, noEdge: 1 } },
+  cup2:  { n: '구청장 리커버리', d: '바깥 8보드 마찰 1.25배 + 마른 곳 꺾임 줄임', fx: { edge: 1.25, tame: 0.8 } },
+  cup3:  { n: '시장 해머', d: '15.4파운드(7kg) + 느릴수록 더 꺾임', fx: { mass: 7.0, spd: 0.6 } },
+  cup4:  { n: '도지사 아크', d: '16~30ft 마찰 1.5배 + 꺾인 뒤에도 계속 휨', fx: { mid: [16, 30, 1.5], keep: 0.5 } },
+  cup5:  { n: '킹 스핀', d: '회전수 10% 더 + 오일 걷어 내는 양 절반', fx: { rpmMul: 1.1, absorb: 0.5 } },
+  cup6:  { n: '실업 그립', d: '오일 위 마찰 1.35배 + 비스듬히 갈수록 최대 1.6배', fx: { oilMul: 1.35, ang: 0.6 } },
+  cup7:  { n: '크라운 듀얼', d: '스페어 투구 마찰 50% + 맞은 핀이 흩어짐', fx: { spMul: 0.5, blast: 0.15 } },
+  cup8:  { n: '인비테이셔널 스키드', d: '42ft까지 미끄러지다 꺾임 + 공-핀 마찰 2배', fx: { late: [42, 0.4, 1.3], pinFric: 0.2 } },
+  cup9:  { n: '그린 재킷', d: '오일 끝에서 날카롭게 + 빠를수록 더 꺾임', fx: { snap: 4, spd: -0.6, dryMul: 1.12 } },
+  cup10: { n: '트로피 엔진', d: '회전 많을수록 폭발적으로 + 무겁고 핀이 터짐', fx: { rev: 1.3, blast: 0.18, mass: 7.2 } },
 };
 const traitHtml = B => B.trait ? `<p class="trait"><b>${B.trait.n}</b><span>${B.trait.d}</span></p>` : '';
 for (const k in TRAITS) { const B = BALLS[k]; if (!B) continue; B.trait = TRAITS[k]; B.fx = TRAITS[k].fx; if (B.fx.mass) B.mass = B.fx.mass; if (B.fx.absorb) B.absorb = B.fx.absorb; if (B.fx.pinFric) B.pinFric = B.fx.pinFric; }
@@ -2659,7 +2692,7 @@ if (!meta.pid) meta.pid = Math.random().toString(36).slice(2, 10) + Date.now().t
 if (!meta.nick) meta.nick = '볼러' + Math.floor(1000 + Math.random() * 9000);
 if (window.__PID) meta.pid = window.__PID;
 for (const b of ['spare', 'urethane', 'reactive']) if (!meta.balls.includes(b)) meta.balls.push(b);   // 기본 지급 3종
-const ownsBall = b => meta.balls.includes(b) || meta.owned.includes(b);
+const ownsBall = b => meta.balls.includes(b) || meta.owned.includes(b) || (Array.isArray(meta.cupBalls) && meta.cupBalls.includes(b));
 function saveMeta() { meta.updatedAt = Date.now(); try { localStorage.setItem('pincrash5-meta', JSON.stringify(meta)); } catch (e) {} try { cloudSave(); } catch (e) {} }
 function taskVal(id) { return id === 'p180' ? Object.keys(meta.p180).length : (meta.task[id] || 0); }
 function bumpTask(id, n = 1) {
@@ -6384,7 +6417,7 @@ function drawSpeedGraph(d) {
 const SB_URL = 'https://lwktgxvacgvyyvwnrree.supabase.co';
 const SB_KEY = 'sb_publishable_lcH8wxhmzLhHct6ABxCNPg_i5ysmpCh';
 const NET = { kind: null, sb: null, room: null, lobby: null, q: null, qTimer: 0, match: null, connecting: null };
-const NET_V = 13;   // 물리(공 특색)가 바뀌면 올려요: 버전이 다르면 같은 투구도 결과가 달라져서 서로 매칭하지 않아요
+const NET_V = 14;   // 물리(공 특색)가 바뀌면 올려요: 버전이 다르면 같은 투구도 결과가 달라져서 서로 매칭하지 않아요
 /* 같은 기기에서 탭 두 개로 열어도 서로 다른 사람으로 보이도록 탭마다 다른 접속 ID */
 // 접속 ID: 같은 탭에서는 새로고침해도 그대로(경기에 다시 들어가려면 같은 ID여야 해요)
 const MYID = (() => { const k = 'pc-myid', base = (window.__PID || meta.pid) + '.'; try { const v = sessionStorage.getItem(k); if (v && v.startsWith(base)) return v; const n = base + Math.random().toString(36).slice(2, 6); sessionStorage.setItem(k, n); return n; } catch (e) { return base + Math.random().toString(36).slice(2, 6); } })();
@@ -7480,8 +7513,17 @@ const CUP_N = 60, CUP_G = 3, CUP_CUT = 10;
 const CUP_NAMES = ['동네 볼링 대회', '구청장배', '시장배 오픈', '도지사배', '전국 아마추어 오픈', '실업 오픈', '코리아 오픈', '프로 초청 오픈', '마스터즈', '챔피언십'];
 // 단계별 패턴(2026-12-09 「대회 토너먼트 레인 확장」): 새 패턴(블록·크라운·테이퍼)까지 7개를 쉬운 것부터, 8~10단계는 어려운 셋을 다시
 const CUP_PAT = ['house', 'short', 'block', 'crown', 'medium', 'long', 'taper', 'medium', 'long', 'taper'];
+/* 참가비·순위 보상(2026-12-09 대표님 「대회 참가비, 순위별 보상(1-3위만) 다르게 + 10위까지 골드 · 이미 그 대회에서 그 순위를 했으면 골드로 환전」「1등 보상은 새로운 공(상점에서 구매 불가)」)
+   1위 = 그 단계 전용 공(cup1~cup10, 상점에 없음) · 2위 = 은메달 · 3위 = 동메달 — 단계마다 순위별로 한 번만, 다시 하면 코인으로 바꿔 줘요
+   1~10위는 모두 순위별 코인(참가비 배수). 코인은 게스트 지갑(기기)만 — 로그인 서버 지갑은 서버 함수가 생기면(pc_cup_*) */
+const CUP_FEE = [30, 50, 70, 100, 130, 160, 200, 240, 280, 330];
+const CUP_PRIZE_X = [5, 3.5, 2.6, 2, 1.7, 1.5, 1.3, 1.2, 1.1, 1];
+const cupPrize = (lv, r) => r > CUP_CUT ? 0 : Math.round(CUP_FEE[lv - 1] * CUP_PRIZE_X[r - 1] / 10) * 10;
+const cupSwap = (lv, r) => r === 1 ? 400 + 100 * lv : r === 2 ? 150 + 50 * lv : r === 3 ? 80 + 30 * lv : 0;   // 이미 받은 순위 보상 → 코인
+const CUP_ITEM = (lv, r) => r === 1 ? `전용 공 「${BALLS['cup' + lv].name}」` : r === 2 ? '은메달' : r === 3 ? '동메달' : '';
+const cupGot = (M, lv) => (M.got[lv] = M.got[lv] || {});
 let tourTab = 'solo', CUP_LANES = { id: null, lanes: null };
-const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; return meta.cup; };
+const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; if (!meta.cup.got) meta.cup.got = {}; return meta.cup; };
 // 표준정규 분위수(Acklam 근사)
 function probit(p) {
   p = clamp(p, 1e-6, 1 - 1e-6);
@@ -7524,7 +7566,11 @@ function cupRows(C, n) {
 async function cupStart(lv) {
   const M = cupMeta(); if (lv > M.open) { toast(`${lv - 1}단계에서 ${CUP_CUT}위 안에 들면 열려요`); return; }
   if (M.cur && !await pcConfirm({ title: '진행 중인 대회를 그만둘까요?', msg: `${M.cur.lv}단계 대회가 아직 ${M.cur.gi + 1}게임째예요.\n새 대회를 시작하면 지금 대회는 기권 처리돼요.`, ok: '새로 시작', cancel: '취소', danger: true })) return;
-  if (!M.cur && !await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n1게임 전에 연습 투구 4번(건너뛰기 가능)`, ok: '참가', cancel: '취소' })) return;
+  const fee = CUP_FEE[lv - 1], G = cupGot(M, lv), wallet = !ECON.on;
+  if (wallet && meta.coins < fee) { toast(`참가비 ${fee} 코인이 필요해요 · ${fee - meta.coins} 코인 모자라요`); return; }
+  const rw = [1, 2, 3].map(r => `${r}위 ${G[r] ? `코인 ${cupPrize(lv, r) + cupSwap(lv, r)}(${CUP_ITEM(lv, r)} 받음 → 코인)` : `${CUP_ITEM(lv, r)} + 코인 ${cupPrize(lv, r)}`}`).join('\n');
+  if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가비 ${fee} 코인 · 참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n\n${rw}\n4~10위 코인 ${cupPrize(lv, 10)}~${cupPrize(lv, 4)}${wallet ? `\n남는 코인: ${(meta.coins - fee).toLocaleString()}` : '\n로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요'}`, ok: '참가', cancel: '취소', icon: COIN })) return;
+  if (wallet) { meta.coins -= fee; refreshCoinUI(); }
   M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0 };
   saveMeta(); audio.ding(); cupPlay();
 }
@@ -7546,7 +7592,14 @@ function cupFinish(score) {
     M.best[C.lv] = Math.min(M.best[C.lv] || 999, me.rank);
     const up = me.rank <= CUP_CUT && C.lv < 10 && M.open <= C.lv;
     if (up) M.open = C.lv + 1;
-    M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up };
+    const rw = { coins: 0, item: '', swap: 0 };
+    if (me.rank <= CUP_CUT) rw.coins = cupPrize(C.lv, me.rank);
+    if (me.rank <= 3) { const G = cupGot(M, C.lv);
+      if (G[me.rank]) { rw.swap = cupSwap(C.lv, me.rank); rw.coins += rw.swap; }
+      else { G[me.rank] = Date.now(); rw.item = CUP_ITEM(C.lv, me.rank); if (me.rank === 1) { meta.cupBalls = meta.cupBalls || []; if (!meta.cupBalls.includes('cup' + C.lv)) meta.cupBalls.push('cup' + C.lv); } } }
+    if (rw.coins && !ECON.on) { meta.coins += rw.coins; refreshCoinUI(); }
+    rw.local = !ECON.on;
+    M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up, rw };
     M.cur = null;
     if (me.rank === 1) newsPost(`${C.lv}단계 ${CUP_NAMES[C.lv - 1]}에서 우승했어요! (${me.tot}점)`);
   }
@@ -7570,7 +7623,7 @@ function cupShow(C, fin) {
   const head = `<section class="cup-me ${fin && me.rank <= CUP_CUT ? 'top' : ''}"><div class="cm-l"><em>${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><b>${fin ? '최종' : `${n}게임 뒤`} <span>${me.rank}</span>위 <small>/ ${CUP_N}명</small></b>`
     + `</div></section>`;   // 아래 점수 문구(이번 게임·합계·에버·1위·10위 차)는 2026-12-09 대표님 지시로 뺌 — 표에 다 있어요
   const M = cupMeta(), L = M.last;
-  const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>` : '';
+  const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>${L && L.rw ? cupRewHtml(L.rw) : ''}` : '';
   const btns = fin ? `<div class="cup-btns"><button class="cup-b2" id="crHome">대회 화면</button><button class="cup-b1" id="crAgain">같은 단계 다시</button></div>`
     : `<div class="cup-btns"><button class="cup-b2" id="crHome">잠시 나가기</button><button class="cup-b1" id="crNext">${n + 1}게임 시작</button></div>`;
   $('#crBody').innerHTML = head + msg + html + btns;
@@ -7578,6 +7631,10 @@ function cupShow(C, fin) {
   $('#cupRes').hidden = false; $('#cupRes').scrollTop = 0;
   const meRow = $('#crBody tr.me'); if (meRow) setTimeout(() => { const w = $('#crBody .cup-tw'); if (w) w.scrollTop = Math.max(0, meRow.offsetTop - w.clientHeight / 2); }, 30);
   if (fin) cupRankShow(me.rank, C, !!(L && L.up)); else audio.ding();
+}
+function cupRewHtml(rw) {
+  if (!rw.coins && !rw.item) return '';
+  return `<p class="cup-rew">${rw.item ? `<b>${rw.item}</b>` : ''}${rw.coins ? `<span class="coin">${COIN}+${rw.coins}</span>` : ''}${rw.swap ? `<small>이미 받은 순위 보상은 코인 ${rw.swap}으로</small>` : ''}${rw.coins && !rw.local ? '<small>로그인 중엔 코인이 아직 들어오지 않아요</small>' : ''}</p>`;
 }
 function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
 $('#cupRes').addEventListener('click', e => {
@@ -7587,6 +7644,7 @@ $('#cupRes').addEventListener('click', e => {
 });
 $('#crBack').addEventListener('click', () => { audio.tick(); cupResBack(); });
 const tourTabsHtml = () => `<div class="cup-tabs" role="tablist"><button data-ttab="solo" role="tab" aria-selected="${tourTab === 'solo'}">1:1 토너먼트</button><button data-ttab="cup" role="tab" aria-selected="${tourTab === 'cup'}">60인 대회</button></div>`;
+const cupMedals = (M, lv) => { const G = M.got[lv] || {}; return G[1] || G[2] || G[3] ? `<span class="cl-md">${[1, 2, 3].map(r => G[r] ? `<i class="m${r}" title="${r}위"></i>` : '').join('')}</span>` : ''; };
 function renderCup() {
   const M = cupMeta(), C = M.cur;
   let h = tourTabsHtml();
@@ -7596,12 +7654,12 @@ function renderCup() {
       + `<div class="ch-g">${Array.from({ length: CUP_G }, (_, i) => `<i class="${i < C.gi ? 'done' : i === C.gi ? 'now' : ''}"><b>${i + 1}G</b><span>${C.my[i] != null ? C.my[i] : i === C.gi ? '다음' : '–'}</span></i>`).join('')}</div>`
       + (C.gi ? `<p class="ch-rank">지금 ${cupRows(C, C.gi).find(r => r.me).rank}위 / ${CUP_N}명</p>` : '')
       + `<div class="cup-btns"><button class="cup-b2" id="cupQuit">기권</button><button class="cup-b1" id="cupGo">${C.gi + 1}게임 시작</button></div></section>`;
-  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 번갈아 쳐요. 옆 레인이 던지는 중이면 기다리는 커티시가 적용돼요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p></section>`;
+  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 번갈아 쳐요. 옆 레인이 던지는 중이면 기다리는 커티시가 적용돼요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p><p class="ch-sub ch-rw">1위 전용 공 · 2위 은메달 · 3위 동메달 · 10위까지 코인 — 이미 받은 순위 보상은 코인으로</p></section>`;
   h += `<div class="shead"><span>단계 · ${M.open}/10 열림</span></div><div class="cup-lvs">`;
   for (let lv = 1; lv <= 10; lv++) {
     const lock = lv > M.open, b = M.best[lv], P = PATTERNS[CUP_PAT[lv - 1]];
-    h += `<button class="cup-lv ${lock ? 'lock' : ''} ${C && C.lv === lv ? 'cur' : ''}" data-cup="${lv}" ${lock ? 'aria-disabled="true"' : ''}><i class="cl-n">${lv}</i><span class="cl-t"><b>${CUP_NAMES[lv - 1]}</b><em>1위 에버 약 ${cupAvgAt(lv, 1)} · 10위 약 ${cupAvgAt(lv, 10)} · ${P.name}</em></span>`
-      + `<span class="cl-r">${lock ? `${LOCK}` : b ? `<small>최고</small><b>${b}위</b>` : '<small>도전</small>'}</span></button>`;
+    h += `<button class="cup-lv ${lock ? 'lock' : ''} ${C && C.lv === lv ? 'cur' : ''}" data-cup="${lv}" ${lock ? 'aria-disabled="true"' : ''}><i class="cl-n">${lv}</i><span class="cl-t"><b>${CUP_NAMES[lv - 1]}</b><em>${P.name} · 참가비 ${COIN}${CUP_FEE[lv - 1]}</em></span>`
+      + `<span class="cl-r">${lock ? `${LOCK}` : b ? `<small>최고</small><b>${b}위</b>` : '<small>도전</small>'}${cupMedals(M, lv)}</span></button>`;
   }
   h += '</div>';
   $('#tourBody').innerHTML = h;
@@ -7698,7 +7756,7 @@ function cupRankShow(rank, C, up) {
     + `<em class="cr-lv">${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><div class="cr-ttl">${ttl}</div>`
     + `<div class="cr-mid">${icon ? `<span class="cr-ico">${icon}</span>` : ''}${spark ? `<span class="cr-spk">${spark}</span>` : ''}<span class="cr-ring"></span><span class="cr-ring r2"></span></div>`
     + `<div class="cr-rank"><b id="crNum">${still ? rank : CUP_N}</b><span>위</span><small>/ ${CUP_N}명</small></div>`
-    + `<p class="cr-sub">${sub}</p><button class="gu-ok" id="crOk">순위표 보기</button></div>`;
+    + `<p class="cr-sub">${sub}</p>${cupMeta().last && cupMeta().last.rw ? cupRewHtml(cupMeta().last.rw).replace('cup-rew', 'cup-rew cr-rew') : ''}<button class="gu-ok" id="crOk">순위표 보기</button></div>`;
   el.hidden = false; void el.offsetWidth; el.classList.add('go');
   clearInterval(crTimer);
   const num = $('#crNum'), T0 = performance.now(), DUR = still ? 0 : tier === 1 ? 1700 : tier <= 3 ? 1400 : 1000;
@@ -7917,7 +7975,7 @@ function ballTiles(sel, list) {
 }
 /* 가방 공 분류: 전체 · 가방 속 · 커버 종류별 · 배틀패스 (가진 공이 있는 칸만 보여요) */
 let bagCat = settings.bagCat || 'all';
-const BAG_CATS = [['all', '전체', () => true], ['in', '가방 속', b => bagArr().includes(b)], ['plastic', '플라스틱', b => BALLS[b].type === 'plastic'], ['urethane', '우레탄', b => BALLS[b].type === 'urethane'], ['hybrid', '하이브리드', b => BALLS[b].type === 'hybrid'], ['solid', '솔리드', b => BALLS[b].type === 'solid'], ['pearl', '펄', b => BALLS[b].type === 'pearl'], ['pass', '패스', b => !!BALLS[b].pass]];
+const BAG_CATS = [['all', '전체', () => true], ['in', '가방 속', b => bagArr().includes(b)], ['plastic', '플라스틱', b => BALLS[b].type === 'plastic'], ['urethane', '우레탄', b => BALLS[b].type === 'urethane'], ['hybrid', '하이브리드', b => BALLS[b].type === 'hybrid'], ['solid', '솔리드', b => BALLS[b].type === 'solid'], ['pearl', '펄', b => BALLS[b].type === 'pearl'], ['pass', '패스', b => !!BALLS[b].pass], ['cup', '대회', b => !!BALLS[b].cup]];
 function bagCatOf() { const c = BAG_CATS.find(c => c[0] === bagCat); return c && ownedBalls().some(c[2]) ? c : BAG_CATS[0]; }
 const bagFiltered = () => ownedBalls().filter(bagCatOf()[2]);
 function bagCatsHtml() {
@@ -8374,7 +8432,7 @@ function openShop() { renderShop(); showOnly('#shop'); $('#shop').scrollTop = 0;
 function renderShop() {
   $('#shCoins').innerHTML = coinTxt(meta.coins);
   $('#shTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === shopFilter)));
-  const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter && !BALLS[b].pass);
+  const list = Object.keys(BALLS).filter(b => BALLS[b].type === shopFilter && !BALLS[b].pass && !BALLS[b].cup);
   const bagCard = `<div class="shopcard bagcard ${meta.bag3 ? 'isown' : ''}"><div class="sc-head"><span class="orb2"><svg viewBox="0 0 64 64" class="bagsvg" aria-hidden="true"><path d="M22 20c0-7 4-11 10-11s10 4 10 11" fill="none" stroke="#1b1026" stroke-width="5" stroke-linecap="round"/><path d="M22 20c0-7 4-11 10-11s10 4 10 11" fill="none" stroke="#8a6ad8" stroke-width="2" stroke-linecap="round"/><rect x="8" y="20" width="48" height="36" rx="12" fill="#a04bff" stroke="#1b1026" stroke-width="3.2"/><path d="M8 34h48" stroke="#1b1026" stroke-width="2.4"/><path d="M14 27h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="21" cy="45" r="6" fill="#1b1026"/><circle cx="32" cy="45" r="6" fill="#1b1026"/><circle cx="43" cy="45" r="6" fill="#ffd84a" stroke="#1b1026" stroke-width="2"/><text x="43" y="48.5" text-anchor="middle" font-size="9" font-weight="900" fill="#1b1026" font-family="system-ui,sans-serif">+</text></svg></span><div class="sc-t"><span class="chiprow"><span class="tchip">가방</span>${meta.bag3 ? '' : '<span class="salechip">50% 할인</span>'}</span><b>3볼백</b><small class="ttl">「가방 업그레이드」</small></div>${meta.bag3 ? '<span class="pbadge own">보유</span>' : `<div class="saleprice"><s>${BAG_LIST.toLocaleString()}</s><button class="pbuy ${meta.coins < BAG_PRICE ? 'poor' : ''}" data-bag="1">${COIN}${BAG_PRICE.toLocaleString()}</button></div>`}</div><p class="good">경기에 공을 3개까지 들고 갈 수 있어요. 스트라이크용·스페어용·변한 레인용을 함께 챙겨요</p><p class="bagnow">지금: ${meta.bag3 ? '3볼백' : '2볼백 (공 2개)'}</p></div>`;
   const emoCards = Object.keys(EMO_PACKS).filter(p => !EMO_PACKS[p].pass).map(p => {
     const P = EMO_PACKS[p], own = meta.owned.includes(p);

@@ -5,8 +5,17 @@ const CUP_N = 60, CUP_G = 3, CUP_CUT = 10;
 const CUP_NAMES = ['동네 볼링 대회', '구청장배', '시장배 오픈', '도지사배', '전국 아마추어 오픈', '실업 오픈', '코리아 오픈', '프로 초청 오픈', '마스터즈', '챔피언십'];
 // 단계별 패턴(2026-12-09 「대회 토너먼트 레인 확장」): 새 패턴(블록·크라운·테이퍼)까지 7개를 쉬운 것부터, 8~10단계는 어려운 셋을 다시
 const CUP_PAT = ['house', 'short', 'block', 'crown', 'medium', 'long', 'taper', 'medium', 'long', 'taper'];
+/* 참가비·순위 보상(2026-12-09 대표님 「대회 참가비, 순위별 보상(1-3위만) 다르게 + 10위까지 골드 · 이미 그 대회에서 그 순위를 했으면 골드로 환전」「1등 보상은 새로운 공(상점에서 구매 불가)」)
+   1위 = 그 단계 전용 공(cup1~cup10, 상점에 없음) · 2위 = 은메달 · 3위 = 동메달 — 단계마다 순위별로 한 번만, 다시 하면 코인으로 바꿔 줘요
+   1~10위는 모두 순위별 코인(참가비 배수). 코인은 게스트 지갑(기기)만 — 로그인 서버 지갑은 서버 함수가 생기면(pc_cup_*) */
+const CUP_FEE = [30, 50, 70, 100, 130, 160, 200, 240, 280, 330];
+const CUP_PRIZE_X = [5, 3.5, 2.6, 2, 1.7, 1.5, 1.3, 1.2, 1.1, 1];
+const cupPrize = (lv, r) => r > CUP_CUT ? 0 : Math.round(CUP_FEE[lv - 1] * CUP_PRIZE_X[r - 1] / 10) * 10;
+const cupSwap = (lv, r) => r === 1 ? 400 + 100 * lv : r === 2 ? 150 + 50 * lv : r === 3 ? 80 + 30 * lv : 0;   // 이미 받은 순위 보상 → 코인
+const CUP_ITEM = (lv, r) => r === 1 ? `전용 공 「${BALLS['cup' + lv].name}」` : r === 2 ? '은메달' : r === 3 ? '동메달' : '';
+const cupGot = (M, lv) => (M.got[lv] = M.got[lv] || {});
 let tourTab = 'solo', CUP_LANES = { id: null, lanes: null };
-const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; return meta.cup; };
+const cupMeta = () => { if (!meta.cup || typeof meta.cup !== 'object') meta.cup = { open: 1, best: {}, cur: null, last: null }; if (!meta.cup.best) meta.cup.best = {}; if (!meta.cup.got) meta.cup.got = {}; return meta.cup; };
 // 표준정규 분위수(Acklam 근사)
 function probit(p) {
   p = clamp(p, 1e-6, 1 - 1e-6);
@@ -49,7 +58,11 @@ function cupRows(C, n) {
 async function cupStart(lv) {
   const M = cupMeta(); if (lv > M.open) { toast(`${lv - 1}단계에서 ${CUP_CUT}위 안에 들면 열려요`); return; }
   if (M.cur && !await pcConfirm({ title: '진행 중인 대회를 그만둘까요?', msg: `${M.cur.lv}단계 대회가 아직 ${M.cur.gi + 1}게임째예요.\n새 대회를 시작하면 지금 대회는 기권 처리돼요.`, ok: '새로 시작', cancel: '취소', danger: true })) return;
-  if (!M.cur && !await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n1게임 전에 연습 투구 4번(건너뛰기 가능)`, ok: '참가', cancel: '취소' })) return;
+  const fee = CUP_FEE[lv - 1], G = cupGot(M, lv), wallet = !ECON.on;
+  if (wallet && meta.coins < fee) { toast(`참가비 ${fee} 코인이 필요해요 · ${fee - meta.coins} 코인 모자라요`); return; }
+  const rw = [1, 2, 3].map(r => `${r}위 ${G[r] ? `코인 ${cupPrize(lv, r) + cupSwap(lv, r)}(${CUP_ITEM(lv, r)} 받음 → 코인)` : `${CUP_ITEM(lv, r)} + 코인 ${cupPrize(lv, r)}`}`).join('\n');
+  if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가비 ${fee} 코인 · 참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n\n${rw}\n4~10위 코인 ${cupPrize(lv, 10)}~${cupPrize(lv, 4)}${wallet ? `\n남는 코인: ${(meta.coins - fee).toLocaleString()}` : '\n로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요'}`, ok: '참가', cancel: '취소', icon: COIN })) return;
+  if (wallet) { meta.coins -= fee; refreshCoinUI(); }
   M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0 };
   saveMeta(); audio.ding(); cupPlay();
 }
@@ -71,7 +84,14 @@ function cupFinish(score) {
     M.best[C.lv] = Math.min(M.best[C.lv] || 999, me.rank);
     const up = me.rank <= CUP_CUT && C.lv < 10 && M.open <= C.lv;
     if (up) M.open = C.lv + 1;
-    M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up };
+    const rw = { coins: 0, item: '', swap: 0 };
+    if (me.rank <= CUP_CUT) rw.coins = cupPrize(C.lv, me.rank);
+    if (me.rank <= 3) { const G = cupGot(M, C.lv);
+      if (G[me.rank]) { rw.swap = cupSwap(C.lv, me.rank); rw.coins += rw.swap; }
+      else { G[me.rank] = Date.now(); rw.item = CUP_ITEM(C.lv, me.rank); if (me.rank === 1) { meta.cupBalls = meta.cupBalls || []; if (!meta.cupBalls.includes('cup' + C.lv)) meta.cupBalls.push('cup' + C.lv); } } }
+    if (rw.coins && !ECON.on) { meta.coins += rw.coins; refreshCoinUI(); }
+    rw.local = !ECON.on;
+    M.last = { lv: C.lv, rank: me.rank, tot: me.tot, up, rw };
     M.cur = null;
     if (me.rank === 1) newsPost(`${C.lv}단계 ${CUP_NAMES[C.lv - 1]}에서 우승했어요! (${me.tot}점)`);
   }
@@ -95,7 +115,7 @@ function cupShow(C, fin) {
   const head = `<section class="cup-me ${fin && me.rank <= CUP_CUT ? 'top' : ''}"><div class="cm-l"><em>${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><b>${fin ? '최종' : `${n}게임 뒤`} <span>${me.rank}</span>위 <small>/ ${CUP_N}명</small></b>`
     + `</div></section>`;   // 아래 점수 문구(이번 게임·합계·에버·1위·10위 차)는 2026-12-09 대표님 지시로 뺌 — 표에 다 있어요
   const M = cupMeta(), L = M.last;
-  const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>` : '';
+  const msg = fin ? `<p class="cup-msg ${L && L.up ? 'up' : ''}">${me.rank === 1 ? '우승! ' : ''}${L && L.up ? `${C.lv + 1}단계 「${CUP_NAMES[C.lv]}」가 열렸어요` : me.rank <= CUP_CUT ? '10위 안에 들었어요' : `${CUP_CUT}위 안에 들면 다음 단계가 열려요`}</p>${L && L.rw ? cupRewHtml(L.rw) : ''}` : '';
   const btns = fin ? `<div class="cup-btns"><button class="cup-b2" id="crHome">대회 화면</button><button class="cup-b1" id="crAgain">같은 단계 다시</button></div>`
     : `<div class="cup-btns"><button class="cup-b2" id="crHome">잠시 나가기</button><button class="cup-b1" id="crNext">${n + 1}게임 시작</button></div>`;
   $('#crBody').innerHTML = head + msg + html + btns;
@@ -103,6 +123,10 @@ function cupShow(C, fin) {
   $('#cupRes').hidden = false; $('#cupRes').scrollTop = 0;
   const meRow = $('#crBody tr.me'); if (meRow) setTimeout(() => { const w = $('#crBody .cup-tw'); if (w) w.scrollTop = Math.max(0, meRow.offsetTop - w.clientHeight / 2); }, 30);
   if (fin) cupRankShow(me.rank, C, !!(L && L.up)); else audio.ding();
+}
+function cupRewHtml(rw) {
+  if (!rw.coins && !rw.item) return '';
+  return `<p class="cup-rew">${rw.item ? `<b>${rw.item}</b>` : ''}${rw.coins ? `<span class="coin">${COIN}+${rw.coins}</span>` : ''}${rw.swap ? `<small>이미 받은 순위 보상은 코인 ${rw.swap}으로</small>` : ''}${rw.coins && !rw.local ? '<small>로그인 중엔 코인이 아직 들어오지 않아요</small>' : ''}</p>`;
 }
 function cupResBack() { $('#cupRes').hidden = true; tourTab = 'cup'; openMenu('solo'); openTour(); }
 $('#cupRes').addEventListener('click', e => {
@@ -112,6 +136,7 @@ $('#cupRes').addEventListener('click', e => {
 });
 $('#crBack').addEventListener('click', () => { audio.tick(); cupResBack(); });
 const tourTabsHtml = () => `<div class="cup-tabs" role="tablist"><button data-ttab="solo" role="tab" aria-selected="${tourTab === 'solo'}">1:1 토너먼트</button><button data-ttab="cup" role="tab" aria-selected="${tourTab === 'cup'}">60인 대회</button></div>`;
+const cupMedals = (M, lv) => { const G = M.got[lv] || {}; return G[1] || G[2] || G[3] ? `<span class="cl-md">${[1, 2, 3].map(r => G[r] ? `<i class="m${r}" title="${r}위"></i>` : '').join('')}</span>` : ''; };
 function renderCup() {
   const M = cupMeta(), C = M.cur;
   let h = tourTabsHtml();
@@ -121,12 +146,12 @@ function renderCup() {
       + `<div class="ch-g">${Array.from({ length: CUP_G }, (_, i) => `<i class="${i < C.gi ? 'done' : i === C.gi ? 'now' : ''}"><b>${i + 1}G</b><span>${C.my[i] != null ? C.my[i] : i === C.gi ? '다음' : '–'}</span></i>`).join('')}</div>`
       + (C.gi ? `<p class="ch-rank">지금 ${cupRows(C, C.gi).find(r => r.me).rank}위 / ${CUP_N}명</p>` : '')
       + `<div class="cup-btns"><button class="cup-b2" id="cupQuit">기권</button><button class="cup-b1" id="cupGo">${C.gi + 1}게임 시작</button></div></section>`;
-  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 번갈아 쳐요. 옆 레인이 던지는 중이면 기다리는 커티시가 적용돼요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p></section>`;
+  } else h += `<section class="cup-hero intro"><div class="ch-top"><span>LEAGUE CUP</span><em>참가자 ${CUP_N}명</em></div><h3>3게임 올핀 리그전</h3><p class="ch-sub">모든 레인이 꽉 찬 볼링장에서 두 레인을 번갈아 쳐요. 옆 레인이 던지는 중이면 기다리는 커티시가 적용돼요. ${CUP_CUT}위 안에 들면 다음 단계가 열려요.</p><p class="ch-sub ch-rw">1위 전용 공 · 2위 은메달 · 3위 동메달 · 10위까지 코인 — 이미 받은 순위 보상은 코인으로</p></section>`;
   h += `<div class="shead"><span>단계 · ${M.open}/10 열림</span></div><div class="cup-lvs">`;
   for (let lv = 1; lv <= 10; lv++) {
     const lock = lv > M.open, b = M.best[lv], P = PATTERNS[CUP_PAT[lv - 1]];
-    h += `<button class="cup-lv ${lock ? 'lock' : ''} ${C && C.lv === lv ? 'cur' : ''}" data-cup="${lv}" ${lock ? 'aria-disabled="true"' : ''}><i class="cl-n">${lv}</i><span class="cl-t"><b>${CUP_NAMES[lv - 1]}</b><em>1위 에버 약 ${cupAvgAt(lv, 1)} · 10위 약 ${cupAvgAt(lv, 10)} · ${P.name}</em></span>`
-      + `<span class="cl-r">${lock ? `${LOCK}` : b ? `<small>최고</small><b>${b}위</b>` : '<small>도전</small>'}</span></button>`;
+    h += `<button class="cup-lv ${lock ? 'lock' : ''} ${C && C.lv === lv ? 'cur' : ''}" data-cup="${lv}" ${lock ? 'aria-disabled="true"' : ''}><i class="cl-n">${lv}</i><span class="cl-t"><b>${CUP_NAMES[lv - 1]}</b><em>${P.name} · 참가비 ${COIN}${CUP_FEE[lv - 1]}</em></span>`
+      + `<span class="cl-r">${lock ? `${LOCK}` : b ? `<small>최고</small><b>${b}위</b>` : '<small>도전</small>'}${cupMedals(M, lv)}</span></button>`;
   }
   h += '</div>';
   $('#tourBody').innerHTML = h;
@@ -223,7 +248,7 @@ function cupRankShow(rank, C, up) {
     + `<em class="cr-lv">${C.lv}단계 · ${CUP_NAMES[C.lv - 1]}</em><div class="cr-ttl">${ttl}</div>`
     + `<div class="cr-mid">${icon ? `<span class="cr-ico">${icon}</span>` : ''}${spark ? `<span class="cr-spk">${spark}</span>` : ''}<span class="cr-ring"></span><span class="cr-ring r2"></span></div>`
     + `<div class="cr-rank"><b id="crNum">${still ? rank : CUP_N}</b><span>위</span><small>/ ${CUP_N}명</small></div>`
-    + `<p class="cr-sub">${sub}</p><button class="gu-ok" id="crOk">순위표 보기</button></div>`;
+    + `<p class="cr-sub">${sub}</p>${cupMeta().last && cupMeta().last.rw ? cupRewHtml(cupMeta().last.rw).replace('cup-rew', 'cup-rew cr-rew') : ''}<button class="gu-ok" id="crOk">순위표 보기</button></div>`;
   el.hidden = false; void el.offsetWidth; el.classList.add('go');
   clearInterval(crTimer);
   const num = $('#crNum'), T0 = performance.now(), DUR = still ? 0 : tier === 1 ? 1700 : tier <= 3 ? 1400 : 1000;
