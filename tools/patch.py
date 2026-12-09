@@ -1523,5 +1523,56 @@ rep("  session.cup = opts.cup || null; BOWLER.setCourtesy(!!opts.cup, cupMeUp); 
     "  session.cup = opts.cup || null; BOWLER.setCourtesy(false, cupMeUp); BOWLER.setCrowd(!!opts.cup);")
 rep("npcSlots = session && session.cup ? [-1, 1, 2, -2, 3] : [-1, 2];", "npcSlots = session && session.cup ? [-1, 2, -2, 3] : [-1, 2];   // 대회도 짝 레인(1)은 비워 둬요 — 두 레인을 나 혼자")
 
+# 43) 대회 새로고침 · 확인 창 다듬기(2026-12-09 대표님 「대회에서 새로고침하면 일반게임으로 넘어가지는 버그」「팝업창 가독성 좋고 스타일 좋게」)
+#   원인: 새로고침 저장(screenSnap)에 session.cup이 빠져 되살린 경기가 일반 경기였음 → 끝나면 대회 기록도 안 됨.
+#   이제 cup을 함께 저장하고, 대회가 그대로(같은 id·같은 게임)일 때만 그 게임을 이어서. 이미 끝났거나 기권했으면 대회 화면으로.
+#   대회 결과표·순위 연출 화면에서 새로고침해도(전에는 지난 게임 마지막 프레임이 다시 열렸음) 대회 화면으로
+rep("  if (session && session.tour) return { v: 'tour' };\n",
+    "  if (session && session.tour) return { v: 'tour' };\n  if (!$('#cupRes').hidden || !$('#cupRank').hidden) return { v: 'cup' };\n")
+rep("mode: S.mode, crz: S.crz, spareRandom: S.spareRandom,", "mode: S.mode, crz: S.crz, cup: S.cup || null, spareRandom: S.spareRandom,")
+rep("""    if (s.v === 'game' && s.S) {
+      const S = s.S;
+      newSession(S.kind, { pattern: S.pattern, frames: S.n, ball: s.ball, oilChange: S.oilChange, spare: S.spare });""",
+"""    if (s.v === 'cup' || (s.v === 'game' && s.S && s.S.cup && !(cupMeta().cur && cupMeta().cur.id === s.S.cup.id && cupMeta().cur.gi === s.S.cup.gi))) {
+      SS.set('pc-screen', { v: 'tour' }); tourTab = 'cup'; openMenu('solo'); openTour(); return true;
+    }
+    if (s.v === 'game' && s.S) {
+      const S = s.S;
+      newSession(S.kind, { pattern: S.pattern, frames: S.n, ball: s.ball, oilChange: S.oilChange, spare: S.spare, cup: S.cup || null });""")
+rep("""      if (S.lanes) { session.lanes = S.lanes.map(l => ({ no: l.no, c: l.c, oil: Float32Array.from(l.oil) })); session.oil = laneNow(session).oil; } else session.lanes = null;""",
+"""      if (S.lanes) { session.lanes = S.lanes.map(l => ({ no: l.no, c: l.c, oil: Float32Array.from(l.oil) })); session.oil = laneNow(session).oil; } else session.lanes = null;
+      if (S.cup && session.lanes) { session.lanes0 = session.lanes.slice().sort((a, b) => a.no - b.no); CUP_LANES = { id: S.cup.id, lanes: session.lanes0 }; }   // 다음 게임도 같은 레인·오일, 시작 레인 번갈아""")
+rep("      startRoll(); toast('하던 경기를 이어서 해요');", "      startRoll(); toast(S.cup ? `대회 ${S.cup.gi + 1}게임을 이어서 해요` : '하던 경기를 이어서 해요');")
+#   확인 창: 글 대비·크기 키움, 긴 안내는 o.html로 칸을 나눠 보여 줘요(대회 참가 창: 정보 칩 · 패턴 · 순위 보상 표 · 남는 코인)
+rep('<p id="dlgMsg"></p>', '<div id="dlgMsg"></div>')
+rep("  $('#dlgMsg').textContent = o.msg || '';", "  if (o.html) $('#dlgMsg').innerHTML = o.html; else $('#dlgMsg').textContent = o.msg || '';")
+rep("  $('#dlg').className = o.danger ? 'danger' : '';", "  $('#dlg').className = (o.danger ? 'danger' : '') + (o.html ? ' rich' : '');")
+rep("#dlgTitle{font-family:var(--font-display);font-weight:400;font-size:calc(20px*var(--u))}\n#dlgMsg{margin:0;font-size:calc(13px*var(--u));line-height:1.5;opacity:.8;white-space:pre-line}",
+"""#dlgTitle{font-family:var(--font-display);font-weight:400;font-size:calc(21px*var(--u));line-height:1.25;word-break:keep-all}
+#dlgMsg{margin:0;font-size:calc(14px*var(--u));line-height:1.55;color:#4a3d58;font-weight:600;white-space:pre-line;word-break:keep-all}
+#dlg.rich .dlgbox{width:min(100%,calc(344px*var(--u)));max-height:calc(100% - 8px);padding-top:calc(32px*var(--u))}
+#dlg.rich #dlgMsg{width:100%;white-space:normal;text-align:left;color:var(--ink2);display:grid;gap:calc(8px*var(--u))}
+.cfm-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px*var(--u))}
+.cfm-chips span{display:grid;justify-items:center;gap:calc(1px*var(--u));padding:calc(6px*var(--u)) 0;border-radius:calc(10px*var(--u));background:var(--paper2);border:calc(2px*var(--u)) solid var(--ink2)}
+.cfm-chips i{font-style:normal;font-size:calc(10.5px*var(--u));font-weight:800;color:#6b5a7a}
+.cfm-chips b{display:flex;align-items:center;gap:calc(3px*var(--u));font-weight:900;font-size:calc(15px*var(--u));font-variant-numeric:tabular-nums}
+.cfm-chips .cicon,.cfm-rw .cicon,.cfm-foot .cicon{width:calc(15px*var(--u));height:calc(15px*var(--u))}
+.cfm-pat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:calc(8px*var(--u));padding:calc(6px*var(--u)) calc(10px*var(--u));border-radius:calc(10px*var(--u));background:#fff;border:calc(2px*var(--u)) solid var(--ink2)}
+.cfm-pat b{font-weight:900;font-size:calc(14px*var(--u))}.cfm-pat small{display:block;font-size:calc(11px*var(--u));font-weight:700;color:#6b5a7a}
+.cfm-pat .oilsvg{width:calc(84px*var(--u));height:calc(24px*var(--u));fill:#e8a93a}
+.cfm-h{font-size:calc(11px*var(--u));font-weight:900;letter-spacing:.06em;color:#6b5a7a;margin-top:calc(2px*var(--u))}
+.cfm-rw{list-style:none;margin:0;padding:0;border-radius:calc(12px*var(--u));overflow:hidden;border:calc(2px*var(--u)) solid var(--ink2);background:#fff}
+.cfm-rw li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(8px*var(--u));padding:calc(7px*var(--u)) calc(10px*var(--u));font-size:calc(13.5px*var(--u));font-weight:800}
+.cfm-rw li+li{border-top:calc(1.5px*var(--u)) dashed rgba(27,16,38,.22)}
+.cfm-rw li.r1{background:#fff3c2}
+.cfm-rw .rk{font-size:calc(12px*var(--u));min-width:calc(24px*var(--u));height:calc(24px*var(--u))}
+.cfm-rw .rk.r4{min-width:calc(42px*var(--u));background:var(--paper2);border:calc(2px*var(--u)) solid var(--ink2)}
+.cfm-rw li>span{line-height:1.3;word-break:keep-all}.cfm-rw li>span small{display:block;font-size:calc(10.5px*var(--u));font-weight:700;color:#8a6a2a}
+.cfm-rw li>b{display:flex;align-items:center;gap:calc(3px*var(--u));font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cfm-foot{display:flex;justify-content:space-between;align-items:center;padding:calc(7px*var(--u)) calc(10px*var(--u));border-radius:calc(10px*var(--u));background:var(--ink2);color:#fff;font-size:calc(13px*var(--u));font-weight:800}
+.cfm-foot b{display:flex;align-items:center;gap:calc(4px*var(--u));color:#ffd84a;font-weight:900;font-size:calc(15px*var(--u));font-variant-numeric:tabular-nums}
+.cfm-foot.warn{background:#fff;color:#b3261e;border:calc(2px*var(--u)) solid #b3261e;justify-content:center;text-align:center;font-size:calc(12px*var(--u))}
+@media (max-height:640px){#dlg.rich .dlgbox{gap:calc(6px*var(--u))}#dlg.rich #dlgMsg{gap:calc(6px*var(--u))}.cfm-rw li{padding:calc(5px*var(--u)) calc(10px*var(--u))}}""")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

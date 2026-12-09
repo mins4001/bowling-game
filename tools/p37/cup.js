@@ -60,8 +60,15 @@ async function cupStart(lv) {
   if (M.cur && !await pcConfirm({ title: '진행 중인 대회를 그만둘까요?', msg: `${M.cur.lv}단계 대회가 아직 ${M.cur.gi + 1}게임째예요.\n새 대회를 시작하면 지금 대회는 기권 처리돼요.`, ok: '새로 시작', cancel: '취소', danger: true })) return;
   const fee = CUP_FEE[lv - 1], G = cupGot(M, lv), wallet = !ECON.on;
   if (wallet && meta.coins < fee) { toast(`참가비 ${fee} 코인이 필요해요 · ${fee - meta.coins} 코인 모자라요`); return; }
-  const rw = [1, 2, 3].map(r => `${r}위 ${G[r] ? `코인 ${cupPrize(lv, r) + cupSwap(lv, r)}(${CUP_ITEM(lv, r)} 받음 → 코인)` : `${CUP_ITEM(lv, r)} + 코인 ${cupPrize(lv, r)}`}`).join('\n');
-  if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가비 ${fee} 코인 · 참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n\n${rw}\n4~10위 코인 ${cupPrize(lv, 10)}~${cupPrize(lv, 4)}${wallet ? `\n남는 코인: ${(meta.coins - fee).toLocaleString()}` : '\n로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요'}`, ok: '참가', cancel: '취소', icon: COIN })) return;
+  // 참가 확인 창(2026-12-09 대표님 「팝업창 가독성 좋고 스타일 좋게」): 한 줄 글 나열 → 정보 칩 · 패턴 · 순위 보상 표 · 남는 코인
+  const P = PATTERNS[CUP_PAT[lv - 1]], ITEM = r => r === 1 ? `전용 공 「${BALLS['cup' + lv].name}」` : CUP_ITEM(lv, r);
+  const rw = [1, 2, 3].map(r => `<li class="r${r}"><i class="rk r${r}">${r}위</i><span>${G[r] ? `코인으로 받아요<small>${ITEM(r)}은 이미 받았어요</small>` : ITEM(r)}</span><b>${COIN}${cupPrize(lv, r) + (G[r] ? cupSwap(lv, r) : 0)}</b></li>`).join('')
+    + `<li><i class="rk r4">4~10위</i><span>코인</span><b>${COIN}${cupPrize(lv, 10)}~${cupPrize(lv, 4)}</b></li>`;
+  const html = `<div class="cfm-chips"><span><i>참가비</i><b>${COIN}${fee}</b></span><span><i>참가자</i><b>${CUP_N}명</b></span><span><i>경기</i><b>${CUP_G}게임</b></span></div>`
+    + `<div class="cfm-pat"><span><b>${P.name} ${P.len}ft</b><small>올핀 · 리그전 · 두 레인 번갈아</small></span>${oilSvg(CUP_PAT[lv - 1])}</div>`
+    + `<div class="cfm-h">순위 보상</div><ul class="cfm-rw">${rw}</ul>`
+    + (wallet ? `<div class="cfm-foot"><span>참가 후 남는 코인</span><b>${COIN}${(meta.coins - fee).toLocaleString()}</b></div>` : '<div class="cfm-foot warn">로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요</div>');
+  if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, html, ok: `참가하기`, cancel: '취소', icon: COIN })) return;
   if (wallet) { meta.coins -= fee; refreshCoinUI(); }
   M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0, s0: Math.random() < 0.5 ? 0 : 1 };   // s0: 1게임 시작 레인(0 왼쪽·1 오른쪽, 무작위) → 게임마다 반대
   saveMeta(); audio.ding(); cupPlay();

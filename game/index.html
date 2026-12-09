@@ -722,8 +722,31 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .dlgbox{position:relative;width:min(100%,calc(320px*var(--u)));display:grid;justify-items:center;gap:calc(8px*var(--u));background:var(--paper);color:var(--ink2);border:calc(3px*var(--u)) solid var(--ink2);border-radius:calc(18px*var(--u));box-shadow:0 calc(6px*var(--u)) 0 var(--ink2);padding:calc(30px*var(--u)) calc(18px*var(--u)) calc(16px*var(--u));text-align:center;animation:dlgPop .25s cubic-bezier(.2,1.4,.4,1)}
 #dlgIcon{position:absolute;top:calc(-24px*var(--u));width:calc(44px*var(--u));height:calc(44px*var(--u));border-radius:50%;display:grid;place-items:center;background:#ffd84a;border:calc(3px*var(--u)) solid var(--ink2);font-family:var(--font-display);font-size:calc(22px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
 #dlg.danger #dlgIcon{background:#ff5a4e;color:#fff}
-#dlgTitle{font-family:var(--font-display);font-weight:400;font-size:calc(20px*var(--u))}
-#dlgMsg{margin:0;font-size:calc(13px*var(--u));line-height:1.5;opacity:.8;white-space:pre-line}
+#dlgTitle{font-family:var(--font-display);font-weight:400;font-size:calc(21px*var(--u));line-height:1.25;word-break:keep-all}
+#dlgMsg{margin:0;font-size:calc(14px*var(--u));line-height:1.55;color:#4a3d58;font-weight:600;white-space:pre-line;word-break:keep-all}
+#dlg.rich .dlgbox{width:min(100%,calc(344px*var(--u)));max-height:calc(100% - 8px);padding-top:calc(32px*var(--u))}
+#dlg.rich #dlgMsg{width:100%;white-space:normal;text-align:left;color:var(--ink2);display:grid;gap:calc(8px*var(--u))}
+.cfm-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6px*var(--u))}
+.cfm-chips span{display:grid;justify-items:center;gap:calc(1px*var(--u));padding:calc(6px*var(--u)) 0;border-radius:calc(10px*var(--u));background:var(--paper2);border:calc(2px*var(--u)) solid var(--ink2)}
+.cfm-chips i{font-style:normal;font-size:calc(10.5px*var(--u));font-weight:800;color:#6b5a7a}
+.cfm-chips b{display:flex;align-items:center;gap:calc(3px*var(--u));font-weight:900;font-size:calc(15px*var(--u));font-variant-numeric:tabular-nums}
+.cfm-chips .cicon,.cfm-rw .cicon,.cfm-foot .cicon{width:calc(15px*var(--u));height:calc(15px*var(--u))}
+.cfm-pat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:calc(8px*var(--u));padding:calc(6px*var(--u)) calc(10px*var(--u));border-radius:calc(10px*var(--u));background:#fff;border:calc(2px*var(--u)) solid var(--ink2)}
+.cfm-pat b{font-weight:900;font-size:calc(14px*var(--u))}.cfm-pat small{display:block;font-size:calc(11px*var(--u));font-weight:700;color:#6b5a7a}
+.cfm-pat .oilsvg{width:calc(84px*var(--u));height:calc(24px*var(--u));fill:#e8a93a}
+.cfm-h{font-size:calc(11px*var(--u));font-weight:900;letter-spacing:.06em;color:#6b5a7a;margin-top:calc(2px*var(--u))}
+.cfm-rw{list-style:none;margin:0;padding:0;border-radius:calc(12px*var(--u));overflow:hidden;border:calc(2px*var(--u)) solid var(--ink2);background:#fff}
+.cfm-rw li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(8px*var(--u));padding:calc(7px*var(--u)) calc(10px*var(--u));font-size:calc(13.5px*var(--u));font-weight:800}
+.cfm-rw li+li{border-top:calc(1.5px*var(--u)) dashed rgba(27,16,38,.22)}
+.cfm-rw li.r1{background:#fff3c2}
+.cfm-rw .rk{font-size:calc(12px*var(--u));min-width:calc(24px*var(--u));height:calc(24px*var(--u))}
+.cfm-rw .rk.r4{min-width:calc(42px*var(--u));background:var(--paper2);border:calc(2px*var(--u)) solid var(--ink2)}
+.cfm-rw li>span{line-height:1.3;word-break:keep-all}.cfm-rw li>span small{display:block;font-size:calc(10.5px*var(--u));font-weight:700;color:#8a6a2a}
+.cfm-rw li>b{display:flex;align-items:center;gap:calc(3px*var(--u));font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cfm-foot{display:flex;justify-content:space-between;align-items:center;padding:calc(7px*var(--u)) calc(10px*var(--u));border-radius:calc(10px*var(--u));background:var(--ink2);color:#fff;font-size:calc(13px*var(--u));font-weight:800}
+.cfm-foot b{display:flex;align-items:center;gap:calc(4px*var(--u));color:#ffd84a;font-weight:900;font-size:calc(15px*var(--u));font-variant-numeric:tabular-nums}
+.cfm-foot.warn{background:#fff;color:#b3261e;border:calc(2px*var(--u)) solid #b3261e;justify-content:center;text-align:center;font-size:calc(12px*var(--u))}
+@media (max-height:640px){#dlg.rich .dlgbox{gap:calc(6px*var(--u))}#dlg.rich #dlgMsg{gap:calc(6px*var(--u))}.cfm-rw li{padding:calc(5px*var(--u)) calc(10px*var(--u))}}
 .dlgbtns{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u));width:100%;margin-top:calc(8px*var(--u))}
 .dlgbtns:has(#dlgCancel[hidden]){grid-template-columns:1fr}
 .dlgbtns button{all:unset;box-sizing:border-box;text-align:center;font-weight:800;font-size:calc(14px*var(--u));padding:calc(11px*var(--u)) 0;border-radius:calc(12px*var(--u));border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2);cursor:pointer}
@@ -2106,7 +2129,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
       <div class="bibox" id="biBox"></div>
     </div>
     <div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
-      <div class="dlgbox"><span id="dlgIcon">?</span><b id="dlgTitle"></b><p id="dlgMsg"></p><div class="dlgbtns"><button id="dlgCancel">취소</button><button id="dlgOk">확인</button></div></div>
+      <div class="dlgbox"><span id="dlgIcon">?</span><b id="dlgTitle"></b><div id="dlgMsg"></div><div class="dlgbtns"><button id="dlgCancel">취소</button><button id="dlgOk">확인</button></div></div>
     </div>
     <section class="overlay" id="settings" hidden>
       <div class="mapHead"><div class="mh-l"><button class="hbtn backbtn" data-click="#closeSettings" aria-label="뒤로">←</button><h2>SETTINGS</h2></div></div>
@@ -7569,8 +7592,15 @@ async function cupStart(lv) {
   if (M.cur && !await pcConfirm({ title: '진행 중인 대회를 그만둘까요?', msg: `${M.cur.lv}단계 대회가 아직 ${M.cur.gi + 1}게임째예요.\n새 대회를 시작하면 지금 대회는 기권 처리돼요.`, ok: '새로 시작', cancel: '취소', danger: true })) return;
   const fee = CUP_FEE[lv - 1], G = cupGot(M, lv), wallet = !ECON.on;
   if (wallet && meta.coins < fee) { toast(`참가비 ${fee} 코인이 필요해요 · ${fee - meta.coins} 코인 모자라요`); return; }
-  const rw = [1, 2, 3].map(r => `${r}위 ${G[r] ? `코인 ${cupPrize(lv, r) + cupSwap(lv, r)}(${CUP_ITEM(lv, r)} 받음 → 코인)` : `${CUP_ITEM(lv, r)} + 코인 ${cupPrize(lv, r)}`}`).join('\n');
-  if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, msg: `참가비 ${fee} 코인 · 참가자 ${CUP_N}명 · ${CUP_G}게임 올핀 · 리그전\n오일 패턴: ${PATTERNS[CUP_PAT[lv - 1]].name} ${PATTERNS[CUP_PAT[lv - 1]].len}ft\n\n${rw}\n4~10위 코인 ${cupPrize(lv, 10)}~${cupPrize(lv, 4)}${wallet ? `\n남는 코인: ${(meta.coins - fee).toLocaleString()}` : '\n로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요'}`, ok: '참가', cancel: '취소', icon: COIN })) return;
+  // 참가 확인 창(2026-12-09 대표님 「팝업창 가독성 좋고 스타일 좋게」): 한 줄 글 나열 → 정보 칩 · 패턴 · 순위 보상 표 · 남는 코인
+  const P = PATTERNS[CUP_PAT[lv - 1]], ITEM = r => r === 1 ? `전용 공 「${BALLS['cup' + lv].name}」` : CUP_ITEM(lv, r);
+  const rw = [1, 2, 3].map(r => `<li class="r${r}"><i class="rk r${r}">${r}위</i><span>${G[r] ? `코인으로 받아요<small>${ITEM(r)}은 이미 받았어요</small>` : ITEM(r)}</span><b>${COIN}${cupPrize(lv, r) + (G[r] ? cupSwap(lv, r) : 0)}</b></li>`).join('')
+    + `<li><i class="rk r4">4~10위</i><span>코인</span><b>${COIN}${cupPrize(lv, 10)}~${cupPrize(lv, 4)}</b></li>`;
+  const html = `<div class="cfm-chips"><span><i>참가비</i><b>${COIN}${fee}</b></span><span><i>참가자</i><b>${CUP_N}명</b></span><span><i>경기</i><b>${CUP_G}게임</b></span></div>`
+    + `<div class="cfm-pat"><span><b>${P.name} ${P.len}ft</b><small>올핀 · 리그전 · 두 레인 번갈아</small></span>${oilSvg(CUP_PAT[lv - 1])}</div>`
+    + `<div class="cfm-h">순위 보상</div><ul class="cfm-rw">${rw}</ul>`
+    + (wallet ? `<div class="cfm-foot"><span>참가 후 남는 코인</span><b>${COIN}${(meta.coins - fee).toLocaleString()}</b></div>` : '<div class="cfm-foot warn">로그인 중엔 참가비·상금 코인이 아직 빠지고 들어오지 않아요</div>');
+  if (!await pcConfirm({ title: `${lv}단계 · ${CUP_NAMES[lv - 1]}`, html, ok: `참가하기`, cancel: '취소', icon: COIN })) return;
   if (wallet) { meta.coins -= fee; refreshCoinUI(); }
   M.cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), lv, pattern: CUP_PAT[lv - 1], field: cupField(lv), my: [], gi: 0, s0: Math.random() < 0.5 ? 0 : 1 };   // s0: 1게임 시작 레인(0 왼쪽·1 오른쪽, 무작위) → 게임마다 반대
   saveMeta(); audio.ding(); cupPlay();
@@ -8214,12 +8244,12 @@ let dlgResolve = null;
 function pcConfirm(o) {
   if (dlgResolve) dlgResolve(false);
   $('#dlgTitle').textContent = o.title || '';
-  $('#dlgMsg').textContent = o.msg || '';
+  if (o.html) $('#dlgMsg').innerHTML = o.html; else $('#dlgMsg').textContent = o.msg || '';
   $('#dlgIcon').innerHTML = o.icon || (o.danger ? '!' : '?'); $('#dlgIcon').classList.toggle('img', !!(o.icon && o.icon.startsWith('<img')));
   $('#dlgOk').textContent = o.ok || '확인';
   $('#dlgCancel').textContent = o.cancel || '취소';
   $('#dlgCancel').hidden = o.cancel === false;
-  $('#dlg').className = o.danger ? 'danger' : '';
+  $('#dlg').className = (o.danger ? 'danger' : '') + (o.html ? ' rich' : '');
   $('#dlg').hidden = false; audio.tick();
   setTimeout(() => $('#dlgOk').focus(), 30);
   return new Promise(res => { dlgResolve = res; });
@@ -9144,12 +9174,13 @@ function screenSnap() {
   if (session && session.online && NET.match && NET.match.started && !NET.match.finished) return onlineSnap();
   if (session && session.trial) return null;
   if (session && session.tour) return { v: 'tour' };
+  if (!$('#cupRes').hidden || !$('#cupRank').hidden) return { v: 'cup' };
   if (!$('#tour').hidden) return { v: 'tour' };
   if (session && !session.online && mode !== 'over' && mode !== 'menu') {
     const S = session;
     const last = SS.get('pc-screen');
     if (mode !== 'aim') return last && last.v === 'game' ? last : null;   // 굴러가는 중에는 직전 조준 상태를 유지
-    return { v: 'game', S: { kind: S.kind, n: S.n, pattern: S.pattern, oil: Array.from(S.oil, x => Math.round(x * 1000) / 1000), oilChange: S.oilChange, frames: S.frames, fi: S.fi, rack: S.rack, spare: S.spare, spareIdx: S.spareIdx, made: S.made, tried: S.tried, streak: S.streak, pocket4: S.pocket4, mode: S.mode, crz: S.crz, spareRandom: S.spareRandom, lanes: S.lanes ? S.lanes.map(l => ({ no: l.no, c: l.c, oil: Array.from(l.oil, x => Math.round(x * 1000) / 1000) })) : null,
+    return { v: 'game', S: { kind: S.kind, n: S.n, pattern: S.pattern, oil: Array.from(S.oil, x => Math.round(x * 1000) / 1000), oilChange: S.oilChange, frames: S.frames, fi: S.fi, rack: S.rack, spare: S.spare, spareIdx: S.spareIdx, made: S.made, tried: S.tried, streak: S.streak, pocket4: S.pocket4, mode: S.mode, crz: S.crz, cup: S.cup || null, spareRandom: S.spareRandom, lanes: S.lanes ? S.lanes.map(l => ({ no: l.no, c: l.c, oil: Array.from(l.oil, x => Math.round(x * 1000) / 1000) })) : null,
       throws: S.throws.map(t => ({ kmh: t.kmh, spareShot: t.spareShot, result: { standIds: t.result ? t.result.standIds : [], ana: { entry: t.result && t.result.ana.entry, pocket: t.result && t.result.ana.pocket } } })) },
       ball: curBall, x: ballX, off: aimOff, oilMap: typeof oilMapOn !== 'undefined' ? oilMapOn : false };
   }
@@ -9172,14 +9203,18 @@ function restoreScreen() {
   const unlockAudio = () => { audio.init(); audio.resume(); document.removeEventListener('pointerdown', unlockAudio, true); };
   document.addEventListener('pointerdown', unlockAudio, true);
   try {
+    if (s.v === 'cup' || (s.v === 'game' && s.S && s.S.cup && !(cupMeta().cur && cupMeta().cur.id === s.S.cup.id && cupMeta().cur.gi === s.S.cup.gi))) {
+      SS.set('pc-screen', { v: 'tour' }); tourTab = 'cup'; openMenu('solo'); openTour(); return true;
+    }
     if (s.v === 'game' && s.S) {
       const S = s.S;
-      newSession(S.kind, { pattern: S.pattern, frames: S.n, ball: s.ball, oilChange: S.oilChange, spare: S.spare });
+      newSession(S.kind, { pattern: S.pattern, frames: S.n, ball: s.ball, oilChange: S.oilChange, spare: S.spare, cup: S.cup || null });
       Object.assign(session, S, { oil: Float32Array.from(S.oil) });
       if (S.lanes) { session.lanes = S.lanes.map(l => ({ no: l.no, c: l.c, oil: Float32Array.from(l.oil) })); session.oil = laneNow(session).oil; } else session.lanes = null;
+      if (S.cup && session.lanes) { session.lanes0 = session.lanes.slice().sort((a, b) => a.no - b.no); CUP_LANES = { id: S.cup.id, lanes: session.lanes0 }; }   // 다음 게임도 같은 레인·오일, 시작 레인 번갈아
       curBall = canUseBall(s.ball) ? s.ball : meta.bag[0]; ballX = s.x; aimOff = s.off;
       if ((S.kind === 'practice' || S.kind === 'game') && typeof setOilMap === 'function') setOilMap(!!s.oilMap);
-      startRoll(); toast('하던 경기를 이어서 해요');
+      startRoll(); toast(S.cup ? `대회 ${S.cup.gi + 1}게임을 이어서 해요` : '하던 경기를 이어서 해요');
       return true;
     }
     if (s.v === 'online' && s.R && s.R.S && Date.now() - (s.t || 0) < 50000) {
