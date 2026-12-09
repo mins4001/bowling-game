@@ -1252,6 +1252,10 @@ repx("  if (s.phase === 'grab' && Math.abs(p.x - s.x0) > 12 && Math.abs(p.x - s.
 rep("  if (gesture.phase === 'aim') setAimToward(p.x, p.y);", "  if (gesture.phase === 'pos') { posMove(p); return; }\n  if (gesture.phase === 'aim') setAimToward(p.x, p.y);")
 rep("  if (gesture && e.pointerId === gesture.id) gesture = null;\n}", "  if (gesture && e.pointerId === gesture.id) { const g = gesture; gesture = null; if (g.phase === 'pos') posEnd(); }\n}")
 rep("$('#aimInfo').textContent = `서는 곳 ${fmtB(boardOf(ballX))} →", "$('#aimInfo').textContent = `서는 곳 ${Math.round(boardOf(ballX))} →")
+# 36-5 에이밍 스팟(화살표 조준)도 한 보드씩(2026-12-09 대표님 「에이밍 스팟도 한 보드씩 끊어 움직이게」): 손가락 위치를 가까운 정수 보드로, 바뀔 때 틱·진동
+rep("  aimOff = (p.x - ballX) * (ARROW_Y - BALL_START_Y) / (p.y - BALL_START_Y);\n  clampAim(); updateAimInfo();",
+    "  const b0 = Math.round(boardOf(ballX + aimOff)), u = boardOf(-lane.half + 1), v = boardOf(lane.half - 1);\n  const bd = clamp(Math.round(boardOf(ballX + (p.x - ballX) * (ARROW_Y - BALL_START_Y) / (p.y - BALL_START_Y))), Math.ceil(Math.min(u, v) - 1e-6), Math.floor(Math.max(u, v) + 1e-6));\n  aimOff = xOfBoard(bd) - ballX; updateAimInfo();\n  if (bd !== b0) { audio.tick(0.3); haptic(6); }")
+rep("→ 화살표 ${fmtB(boardOf(ballX + aimOff))}`;", "→ 화살표 ${Math.round(boardOf(ballX + aimOff))}`;")
 rep("function beginRoll(isReplay) {\n", "function beginRoll(isReplay) {\n  posEnd();\n")
 rep("  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  requestAnimationFrame(frame);",
     "  if (quality === 'low') renderer.render(scene, camera); else composer.render();\n  if (PP.on && (mode !== 'aim' || !session || !gesture || gesture.phase !== 'pos')) posEnd();\n  requestAnimationFrame(frame);")

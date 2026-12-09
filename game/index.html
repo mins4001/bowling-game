@@ -6938,8 +6938,10 @@ function screenToLane(sx, sy) {
 function clampAim() { const mx = clamp(ballX + aimOff, -lane.half + 1, lane.half - 1); aimOff = mx - ballX; }
 function setAimToward(sx, sy) {
   const p = screenToLane(sx, sy); if (!p || p.y < 30) return;
-  aimOff = (p.x - ballX) * (ARROW_Y - BALL_START_Y) / (p.y - BALL_START_Y);
-  clampAim(); updateAimInfo();
+  const b0 = Math.round(boardOf(ballX + aimOff)), u = boardOf(-lane.half + 1), v = boardOf(lane.half - 1);
+  const bd = clamp(Math.round(boardOf(ballX + (p.x - ballX) * (ARROW_Y - BALL_START_Y) / (p.y - BALL_START_Y))), Math.ceil(Math.min(u, v) - 1e-6), Math.floor(Math.max(u, v) + 1e-6));
+  aimOff = xOfBoard(bd) - ballX; updateAimInfo();
+  if (bd !== b0) { audio.tick(0.3); haptic(6); }
 }
 const handQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.6, 0.3, 0));
 const _hq = new THREE.Quaternion();   // 리턴기 공 회전(BOWLER.ballPos().q)을 손 회전 앞에 곱해요
@@ -7509,7 +7511,7 @@ function updateOppBar() {
 }
 function updateAimInfo() {
   if (!session) return;
-  $('#aimInfo').textContent = `서는 곳 ${Math.round(boardOf(ballX))} → 화살표 ${fmtB(boardOf(ballX + aimOff))}`;
+  $('#aimInfo').textContent = `서는 곳 ${Math.round(boardOf(ballX))} → 화살표 ${Math.round(boardOf(ballX + aimOff))}`;
 }
 /* ================= 볼 리턴기: 위에서 내려다본 리턴기에서 가방 속 공을 터치로 집기 ================= */
 const RET_SVG = `<svg viewBox="0 0 300 330" class="retsvg" aria-hidden="true">
