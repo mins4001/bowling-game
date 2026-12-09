@@ -1299,5 +1299,51 @@ rep('    <section class="overlay" id="tour" hidden>', P37_HTML + '    <section c
 rep("/* 파워 게이지 */\nfunction showGauge(on) {", P37_JS + "\n/* 파워 게이지 */\nfunction showGauge(on) {")
 rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n' + P37_CSS)
 
+# 38) 에이밍 스팟 모양(2026-12-09 대표님 참고 그림 「에이밍 스팟 스타일 위처럼」 + 「기존 화살표 제거」):
+#   빨간 마름모 표시·크림 점선 띠 → 갈색 동그라미 보드 번호 핀(화살표를 가리킴) + 공에서 화살표까지 주황 선
+rep("  markerMesh.rotation.x = -Math.PI / 2; markerMesh.renderOrder = 3; scene.add(markerMesh);",
+    "  markerMesh.rotation.x = -Math.PI / 2; markerMesh.renderOrder = 3; markerMesh.visible = false;   // 2026-12-09 빨간 화살표 표시는 안 씀(#aimTag)")
+repx("  const dashTex = canvasTex(32, 64, (g, w, h) => {", "  dashTex.wrapS = THREE.ClampToEdgeWrapping; dashTex.wrapT = THREE.RepeatWrapping;\n",
+    """  const dashTex = canvasTex(32, 128, (g, w, h) => {   // 주황 선: 가운데 밝은 심 + 옆으로 번지는 빛, 양끝은 흐려져요
+    g.clearRect(0, 0, w, h);
+    const gx = g.createLinearGradient(0, 0, w, 0);
+    gx.addColorStop(0, 'rgba(255,100,10,0)'); gx.addColorStop(.18, 'rgba(255,100,10,.5)'); gx.addColorStop(.32, '#ff6a12'); gx.addColorStop(.5, '#ff9a3c'); gx.addColorStop(.68, '#ff6a12'); gx.addColorStop(.82, 'rgba(255,100,10,.5)'); gx.addColorStop(1, 'rgba(255,100,10,0)');
+    g.fillStyle = gx; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in';
+    const gy = g.createLinearGradient(0, 0, 0, h);
+    gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(.12, '#000'); gy.addColorStop(.85, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gy; g.fillRect(0, 0, w, h);
+  });
+  dashTex.wrapS = dashTex.wrapT = THREE.ClampToEdgeWrapping;
+""")
+rep("function hideAimVisuals() { markerMesh.visible = guideLine.visible = rangeLine.visible = hookLine.visible = false; if (aimRibbon) aimRibbon.visible = false; }",
+    "function hideAimVisuals() { markerMesh.visible = guideLine.visible = rangeLine.visible = hookLine.visible = false; if (aimRibbon) aimRibbon.visible = false; aimTag(null); }\n" + r"""// 에이밍 스팟 핀: 갈색 동그라미 보드 번호 + 아래로 화살표를 가리키는 꼬리(화면 위 HTML, 캔버스 좌표)
+let aimTagB = null;
+function aimTag(p, b) {
+  const el = $('#aimTag'); if (!el) return;
+  if (!p || p.behind) { if (!el.hidden) el.hidden = true; return; }
+  if (el.hidden) el.hidden = false;
+  el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
+  if (b !== aimTagB) { aimTagB = b; el.firstElementChild.textContent = b; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}""")
+rep("  markerMesh.visible = show; guideLine.visible = false; rangeLine.visible = false; hookLine.visible = false;\n  if (aimRibbon) aimRibbon.visible = show;\n  if (!show) return;",
+    "  markerMesh.visible = false; guideLine.visible = false; rangeLine.visible = false; hookLine.visible = false;\n  if (aimRibbon) aimRibbon.visible = show;\n  if (!show) { aimTag(null); return; }")
+rep("  markerMesh.position.copy(T3(mx, ARROW_Y, 0.15)); markerMesh.scale.setScalar(pulse);",
+    "  aimTag(toScreen(mx, ARROW_Y, 0), Math.round(boardOf(ballX + aimOff)));")
+rep("  const endY = ARROW_Y;   // 조준선은 가운데 화살표(에이밍 스팟)까지만",
+    "  const endY = ARROW_Y - 2;   // 주황 선은 화살표(에이밍 스팟) 바로 앞까지")
+rep("aimRibbon.scale.set(1.5, 1, len);\n    aimRibbon.material.map.repeat.set(1, len / 16);\n    aimRibbon.material.map.offset.y = -(performance.now() / 1000 * 0.6) % 1;   // 점선이 천천히 앞으로 흘러요",
+    "aimRibbon.scale.set(2.2, 1, len);")
+rep('    <canvas id="cv" aria-label="볼링 레인 화면"></canvas>\n',
+    '    <canvas id="cv" aria-label="볼링 레인 화면"></canvas>\n    <div id="aimTag" hidden aria-hidden="true"><b></b></div>\n')
+rep('#chatFab[hidden]{display:none}\n', '#chatFab[hidden]{display:none}\n'
+    '#aimTag{position:absolute;left:0;top:0;pointer-events:none;z-index:1;will-change:transform}\n'
+    '#aimTag[hidden]{display:none}\n'
+    '#aimTag b{position:absolute;left:0;bottom:calc(18px*var(--u));transform:translateX(-50%);display:grid;place-items:center;min-width:calc(36px*var(--u));height:calc(36px*var(--u));padding:0 calc(3px*var(--u));box-sizing:border-box;border-radius:999px;background:rgba(122,90,58,.9);border:calc(2px*var(--u)) solid rgba(255,238,214,.6);color:#fff;font:800 calc(18px*var(--u))/1 system-ui,sans-serif;letter-spacing:-.02em;box-shadow:0 calc(2px*var(--u)) calc(6px*var(--u)) rgba(40,24,10,.35)}\n'
+    '#aimTag::after{content:"";position:absolute;left:calc(-2.5px*var(--u));bottom:0;width:calc(5px*var(--u));height:calc(20px*var(--u));background:#4a3424;clip-path:polygon(0 0,100% 0,50% 100%)}\n'
+    '#aimTag.bump b{animation:atBump .18s ease-out}\n'
+    '@keyframes atBump{0%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}\n'
+    '@media (prefers-reduced-motion:reduce){#aimTag.bump b{animation:none}}\n')
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

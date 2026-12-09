@@ -769,6 +769,13 @@ img.bimg{display:block;width:100%;height:100%;object-fit:contain}
 .hcard.hasart:hover .hart,.hcard.hasart:active .hart{transform:translateX(calc(-4px*var(--u)))}
 #chatFab{all:unset;position:absolute;right:calc(16px*var(--u));bottom:calc(18px*var(--u) + env(safe-area-inset-bottom));z-index:30;width:calc(58px*var(--u));height:calc(58px*var(--u));border-radius:50%;background:#ff5a4e;border:calc(3px*var(--u)) solid #1b1026;box-shadow:0 calc(4px*var(--u)) 0 #1b1026;display:grid;place-items:center;cursor:pointer}
 #chatFab[hidden]{display:none}
+#aimTag{position:absolute;left:0;top:0;pointer-events:none;z-index:1;will-change:transform}
+#aimTag[hidden]{display:none}
+#aimTag b{position:absolute;left:0;bottom:calc(18px*var(--u));transform:translateX(-50%);display:grid;place-items:center;min-width:calc(36px*var(--u));height:calc(36px*var(--u));padding:0 calc(3px*var(--u));box-sizing:border-box;border-radius:999px;background:rgba(122,90,58,.9);border:calc(2px*var(--u)) solid rgba(255,238,214,.6);color:#fff;font:800 calc(18px*var(--u))/1 system-ui,sans-serif;letter-spacing:-.02em;box-shadow:0 calc(2px*var(--u)) calc(6px*var(--u)) rgba(40,24,10,.35)}
+#aimTag::after{content:"";position:absolute;left:calc(-2.5px*var(--u));bottom:0;width:calc(5px*var(--u));height:calc(20px*var(--u));background:#4a3424;clip-path:polygon(0 0,100% 0,50% 100%)}
+#aimTag.bump b{animation:atBump .18s ease-out}
+@keyframes atBump{0%{transform:translateX(-50%) scale(1.18)}100%{transform:translateX(-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){#aimTag.bump b{animation:none}}
 /* 37 60인 대회: 탭·단계 카드·진행 카드·순위표(기존 카툰풍: 종이 바탕·먹선·아래 먹 그림자) */
 .cup-tabs{display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--u))}
 .cup-tabs button{all:unset;cursor:pointer;box-sizing:border-box;text-align:center;padding:calc(9px*var(--u)) 0;border-radius:calc(12px*var(--u));font-weight:900;font-size:calc(14px*var(--u));color:var(--ink2);background:var(--paper2);border:calc(2.5px*var(--u)) solid var(--ink2);box-shadow:0 calc(3px*var(--u)) 0 var(--ink2)}
@@ -1838,6 +1845,7 @@ canvas.hitpunch{animation:hitPunch .2s cubic-bezier(.2,.8,.3,1)}
 </head><body><div id="app">
   <div id="stage">
     <canvas id="cv" aria-label="볼링 레인 화면"></canvas>
+    <div id="aimTag" hidden aria-hidden="true"><b></b></div>
     <div id="rackPick" hidden role="group" aria-label="리턴기에서 공 고르기"><div class="rpkhead"><b>공 고르기</b><span>리턴기에 올라온 공을 눌러 집어요</span></div><div class="rpklist" id="rkList"></div></div>
     <svg id="hookTrail" aria-hidden="true"><path/></svg>
     <div id="vignette"></div>
@@ -3105,16 +3113,21 @@ function initThree() {
   // 조준 표시
   const shape = new THREE.Shape(); shape.moveTo(0, 7); shape.lineTo(2.6, 0); shape.lineTo(0, -2.2); shape.lineTo(-2.6, 0); shape.closePath();
   markerMesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0xff2a48, toneMapped: false, transparent: true, depthWrite: false }));
-  markerMesh.rotation.x = -Math.PI / 2; markerMesh.renderOrder = 3; scene.add(markerMesh);
+  markerMesh.rotation.x = -Math.PI / 2; markerMesh.renderOrder = 3; markerMesh.visible = false;   // 2026-12-09 빨간 화살표 표시는 안 씀(#aimTag)
   guideLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineDashedMaterial({ color: 0x1a0d06, dashSize: 4, gapSize: 5, transparent: true, opacity: 0.55, depthWrite: false }));
   guideLine.renderOrder = 3; scene.add(guideLine); guideLine.visible = false;
   // 조준선: 레인 위에 눕힌 얇은 띠. 크림색 점선 + 진한 테두리라 나무 레인 위에서도 또렷해요
-  const dashTex = canvasTex(32, 64, (g, w, h) => {
+  const dashTex = canvasTex(32, 128, (g, w, h) => {   // 주황 선: 가운데 밝은 심 + 옆으로 번지는 빛, 양끝은 흐려져요
     g.clearRect(0, 0, w, h);
-    g.fillStyle = 'rgba(27,16,38,.85)'; g.beginPath(); g.roundRect(2, 6, w - 4, 34, 12); g.fill();
-    g.fillStyle = '#fff6df'; g.beginPath(); g.roundRect(8, 11, w - 16, 24, 7); g.fill();
+    const gx = g.createLinearGradient(0, 0, w, 0);
+    gx.addColorStop(0, 'rgba(255,100,10,0)'); gx.addColorStop(.18, 'rgba(255,100,10,.5)'); gx.addColorStop(.32, '#ff6a12'); gx.addColorStop(.5, '#ff9a3c'); gx.addColorStop(.68, '#ff6a12'); gx.addColorStop(.82, 'rgba(255,100,10,.5)'); gx.addColorStop(1, 'rgba(255,100,10,0)');
+    g.fillStyle = gx; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-in';
+    const gy = g.createLinearGradient(0, 0, 0, h);
+    gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(.12, '#000'); gy.addColorStop(.85, '#000'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gy; g.fillRect(0, 0, w, h);
   });
-  dashTex.wrapS = THREE.ClampToEdgeWrapping; dashTex.wrapT = THREE.RepeatWrapping;
+  dashTex.wrapS = dashTex.wrapT = THREE.ClampToEdgeWrapping;
   const rg = new THREE.PlaneGeometry(1, 1); rg.rotateX(-Math.PI / 2); rg.translate(0, 0, -0.5);
   aimRibbon = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: dashTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.95 }));
   aimRibbon.renderOrder = 3; aimRibbon.visible = false; scene.add(aimRibbon);
@@ -3790,24 +3803,31 @@ function previewPath(params) {
   previewPts = pts;
   return pts;
 }
-function hideAimVisuals() { markerMesh.visible = guideLine.visible = rangeLine.visible = hookLine.visible = false; if (aimRibbon) aimRibbon.visible = false; }
+function hideAimVisuals() { markerMesh.visible = guideLine.visible = rangeLine.visible = hookLine.visible = false; if (aimRibbon) aimRibbon.visible = false; aimTag(null); }
+// 에이밍 스팟 핀: 갈색 동그라미 보드 번호 + 아래로 화살표를 가리키는 꼬리(화면 위 HTML, 캔버스 좌표)
+let aimTagB = null;
+function aimTag(p, b) {
+  const el = $('#aimTag'); if (!el) return;
+  if (!p || p.behind) { if (!el.hidden) el.hidden = true; return; }
+  if (el.hidden) el.hidden = false;
+  el.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
+  if (b !== aimTagB) { aimTagB = b; el.firstElementChild.textContent = b; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
 function updateAimVisuals() {
   const show = mode === 'aim' || (mode === 'spectate' && !!specAim);
-  markerMesh.visible = show; guideLine.visible = false; rangeLine.visible = false; hookLine.visible = false;
+  markerMesh.visible = false; guideLine.visible = false; rangeLine.visible = false; hookLine.visible = false;
   if (aimRibbon) aimRibbon.visible = show;
-  if (!show) return;
+  if (!show) { aimTag(null); return; }
   let off = aimOff;
   if (swing && swing.holdOver > 0) off += Math.sin(performance.now() * 0.03) * Math.min(3, swing.holdOver * 2) * lane.boardW;
   const mx = ballX + off;
   const pulse = 1 + Math.sin(performance.now() * 0.006) * 0.12;
-  markerMesh.position.copy(T3(mx, ARROW_Y, 0.15)); markerMesh.scale.setScalar(pulse);
+  aimTag(toScreen(mx, ARROW_Y, 0), Math.round(boardOf(ballX + aimOff)));
   const ang = Math.atan2(off, ARROW_Y - BALL_START_Y);
-  const endY = ARROW_Y;   // 조준선은 가운데 화살표(에이밍 스팟)까지만
+  const endY = ARROW_Y - 2;   // 주황 선은 화살표(에이밍 스팟) 바로 앞까지
   if (aimRibbon) {
     const y0 = 10, len = (endY - y0) / Math.cos(ang), p0 = T3(ballX + Math.tan(ang) * y0, y0, 0.25);
-    aimRibbon.position.copy(p0); aimRibbon.rotation.y = -ang; aimRibbon.scale.set(1.5, 1, len);
-    aimRibbon.material.map.repeat.set(1, len / 16);
-    aimRibbon.material.map.offset.y = -(performance.now() / 1000 * 0.6) % 1;   // 점선이 천천히 앞으로 흘러요
+    aimRibbon.position.copy(p0); aimRibbon.rotation.y = -ang; aimRibbon.scale.set(2.2, 1, len);
   }
   if (asst('guide') && swing && (swing.phase === 'fwd' || swing.phase === 'hook') && swing.samples.length > 3) {
     const g = gestureParams(swing, true);
