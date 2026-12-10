@@ -591,11 +591,26 @@ const BOWLER = (() => {
     r.traverse(o => { o.layers.set(1); if (o.isMesh) o.castShadow = false; });
     try { camera.layers.enable(1); } catch (e) { }
     scene.add(r);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), BMAT()); ball.scale.setScalar(BALL_R); ball.castShadow = true;
-    try { addOutline(ball, outlineBallMat); } catch (e) { }
-    try { const ids = Object.keys(BALLS), id = ids[(i * 7 + 3) % ids.length]; ball.material.map = ballTexOf(id); ball.material.needsUpdate = true; setGloss(ball.material, id); } catch (e) { }
-    scene.add(ball);
-    return { i, root: r, bones, sz: KS * (0.96 + 0.05 * (i % 3)), ball, st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
+    const bag = npcBag(i), balls = { [bag[0]]: npcBallMesh(bag[0]) };   // 나머지 가방 공은 리턴기에 처음 놓을 때 만들어요(기다리는 사람은 안 만듦)
+    return { i, root: r, bones, sz: KS * (0.96 + 0.05 * (i % 3)), ball: balls[bag[0]], bag, balls, cur: bag[0], st: NPC_ST[i % NPC_ST.length], ph: 'addr', t: 0, wait: 0.8 + i * 2.6, bx: 8 + i * 3, roll: null, pins: null, pt: 0 };
+  }
+  /* 봇 가방(2026-12-10 대표님 「봇들도 공 여러 개를 리턴기에 놓고 원하는 공 들도록 · 지금은 공을 들면 색이 바뀜」)
+     스트라이크 공(aiThrowFor의 reactive) · 스페어 공(spare 하드볼) · 장식 공 하나를 리턴기 받침에 두고, 다음 투구 공(npcPlan)을 그 칸에서 집어요 */
+  function npcBag(i) { const d = Object.keys(BALLS).filter(b => b !== 'reactive' && b !== 'spare' && !BALLS[b].cup); return ['reactive', 'spare', d[(i * 7 + 3) % d.length]].filter(b => BALLS[b]); }
+  function npcBallMesh(id) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), BMAT()); m.scale.setScalar(BALL_R); m.castShadow = true; m.visible = false;
+    try { addOutline(m, outlineBallMat); } catch (e) { }
+    try { m.material.map = ballTexOf(id); m.material.needsUpdate = true; setGloss(m.material, id); } catch (e) { }
+    scene.add(m); return m;
+  }
+  function npcUse(n, id) {   // 손에 들 공 바꾸기(전에 들던 공은 받침 자기 칸으로)
+    if (!BALLS[id]) return; if (!n.bag.includes(id)) n.bag.push(id);
+    if (!n.balls[id]) n.balls[id] = npcBallMesh(id);
+    if (n.cur === id) return; const old = n.ball; n.cur = id; n.ball = n.balls[id]; n.ball.quaternion.identity(); n.ball.visible = old.visible; old.quaternion.identity();
+  }
+  const npcSlot = (n, id) => slotZ(Math.max(0, n.bag.indexOf(id)));
+  function npcRackDraw(n, L, on) {   // 받침의 다른 가방 공(손에 든 공·굴러가는 공 = n.ball 은 npcStep이 그려요)
+    for (const id of n.bag) { if (id === n.cur) continue; if (!n.balls[id]) { if (!on) continue; n.balls[id] = npcBallMesh(id); } const m = n.balls[id]; m.visible = on && !!RET; if (m.visible) m.position.set(L.rx, RET.cy, npcSlot(n, id)); }
   }
   function npcRetarget(n) {
     for (const m of glb.maps) rlQuat(j[m.drv], m.D);
@@ -621,13 +636,13 @@ const BOWLER = (() => {
   }
   // 다음 투구 고르기(공을 들어 올린 뒤): 첫 공은 가끔 일부러 흐트러지게(keep), 스페어는 남은 핀을 노려요. 스타일마다 회전·속도를 조금씩
   function npcPlan(n) {
-    if (!npcSimOk() || n.i >= NPC_PHYS) { n.shot = null; return; }
+    if (!npcSimOk() || n.i >= NPC_PHYS) { n.shot = null; npcUse(n, n.bag[0]); return; }
     const rack = n.rack || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], spare = !!n.rack;
     const keep = spare ? (Math.random() < 0.25 ? 1 : 0) : Math.random() < 0.25 ? 1 : 0;
     const sh = aiThrowFor(rack, keep, null, NPC_LV[n.i % NPC_LV.length], 1, spare);
     const P = sh.p;   // 줄·속도·회전·축은 aiThrowFor가 매번 무작위로(스타일별로 회전을 더 바꾸면 포켓을 자주 놓쳐서 그대로 둬요)
     n.shot = sh; n.bx = sh.aim.x;
-    try { n.ball.material.map = ballTexOf(sh.ball); n.ball.material.needsUpdate = true; setGloss(n.ball.material, sh.ball); } catch (e) { }
+    npcUse(n, sh.ball);
   }
   function npcThrow(n) {
     const S = npcSim(n), sh = n.shot;
@@ -795,9 +810,10 @@ const BOWLER = (() => {
       n.rw = n.park ? mkWay([[n.x, n.z], [px, zP], [RXl, zP]]) : null; n.retT = n.rw ? Math.max(NT.ret, n.rw.len / 55) : NT.ret;
       go('ret');
     }
-    if (n.ph === 'ret' && t >= (n.retT || NT.ret)) { if (!n.S) npcPinsReset(n); go(n.park ? 'park' : 'grab'); }
-    if (n.ph === 'xret' && n.xw && n.xw.T && t >= n.xw.T) { n.xw = null; go('grab'); }
-    if (n.ph === 'grab' && t >= NT.grab) { n.bx = 6 + Math.random() * 9; npcPlan(n); n.wait = 1.2 + Math.random() * 3.5; go('walk'); }
+    const toGrab = () => { n.bx = 6 + Math.random() * 9; n.pl0 = !!n.sim; npcPlan(n); go('grab'); };   // 고를 공을 먼저 정해 그 칸에서 집어요
+    if (n.ph === 'ret' && t >= (n.retT || NT.ret)) { if (!n.S) npcPinsReset(n); if (n.park) go('park'); else toGrab(); }
+    if (n.ph === 'xret' && n.xw && n.xw.T && t >= n.xw.T) { n.xw = null; toGrab(); }
+    if (n.ph === 'grab' && t >= NT.grab) { if (n.pl0) { const c = n.cur; npcPlan(n); if (n.cur !== c) npcUse(n, c); } n.wait = 1.2 + Math.random() * 3.5; go('walk'); }   // 집을 때 핀이 아직 덜 멈췄으면 남은 핀으로 다시 노려요(공은 이미 든 것)
     if (n.ph === 'walk' && t >= NT.walk) go('addr');
     const PS = POSES[n.st], off = relOff(n.st, 1);
     const zRel = -BALL_START_Y - off.z, zSt = zRel + APPROACH * KS, xA = n.bx - off.x;
@@ -863,9 +879,9 @@ const BOWLER = (() => {
     anchor.position.copy(ANC0); apply(pose); anchor.updateWorldMatrix(true, false);
     if (hold) {
       anchor.getWorldPosition(_np);
-      if (n.ph === 'grab' && t < 1.0 && RET) { const e = ease(clamp((t - 0.55) / 0.45, 0, 1)); _w.set(L.rx, RET.cy, slotZ(0)); _np.lerp(_w, 1 - e); }
+      if (n.ph === 'grab' && t < 1.0 && RET) { const e = ease(clamp((t - 0.55) / 0.45, 0, 1)); _w.set(L.rx, RET.cy, npcSlot(n, n.cur)); _np.lerp(_w, 1 - e); }
       n.ball.position.copy(_np); n.ball.visible = true;
-    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab' || n.ph === 'park' || n.ph === 'xret')) { n.ball.position.set(L.rx, RET.cy, slotZ(0)); n.ball.visible = true; }   // 돌아온 공이 받침에
+    } else if (!n.roll && RET && (n.ph === 'ret' || n.ph === 'grab' || n.ph === 'park' || n.ph === 'xret')) { n.ball.position.set(L.rx, RET.cy, npcSlot(n, n.cur)); n.ball.visible = true; }   // 돌아온 공이 받침에
     npcRetarget(n);
     n.root.position.copy(root.position); n.root.rotation.y = yaw; n.root.scale.setScalar(n.sz);
   }
@@ -920,7 +936,7 @@ const BOWLER = (() => {
     while (show && NPCS.length < npcLanes.length) { try { NPCS.push(mkNpc(NPCS.length)); } catch (e) { console.warn('npc', e); npcSrc = null; return; } }
     NPCS.forEach((n, i) => {
       const L = npcLanes[i], on = show && !!L;
-      n.on = on; n.root.visible = on; if (!on) { n.ball.visible = false; return; }
+      n.on = on; n.root.visible = on; npcRackDraw(n, L, on); if (!on) { n.ball.visible = false; return; }
       n.t += rdt; n.L = L;
       n.vis = inView(n.root.position.x, n.root.position.z); n.root.visible = n.vis;
       if (!n.planned) { n.planned = true; npcPlan(n); }
@@ -1462,7 +1478,16 @@ const BOWLER = (() => {
     // 고르기: 공 id(게임이 curBall을 이미 바꾼 뒤) → 그 칸으로 가서 집어요
     choose(id) { const k = B.pick; if (k && k.st === 'choose') k.id = RACK.ids.includes(id) ? id : curBall; },
     // 다시 고르기(볼 교체 버튼): 리턴기로 걸어가 고르기부터
-    repick() { if (!ready || !RET || B.phase !== 'aim' || mode !== 'aim') return false; if (B.pick) return true; startPick(false); return true; },
+    // 볼 교체 중(걸어가는 중·내려놓는 중·새 공 들고 돌아가는 중)에 다시 누르면: 그 자리 걸음 없이 리턴기 앞에 공을 바로 내려놓고 고르기로(2026-12-10 대표님)
+    repick() {
+      if (!ready || !RET || B.phase !== 'aim' || mode !== 'aim') return false;
+      const k = B.pick; if (!k) { startPick(false); return true; }
+      if (k.st === 'choose' || RACK.ids.length < 2) return true;
+      const px = RET.RX - RET.side * 17, pz = pickZ();
+      root.position.x = px; root.position.z = pz; root.rotation.set(0, yawRet(), 0);
+      Object.assign(k, { st: 'choose', t: 0, put: false, way: null, id: null, from: null, roll: false, tz: null, dropped: false, xs: px, zs: pz, x0: px, z0: pz });
+      return true;
+    },
     // 화면 누르기: 고르는 중이면 지금 공으로, 그 밖엔 바로 어드레스로
     skip() { const k = B.pick; if (!k) return; if (k.st === 'choose') { k.id = curBall; return; } if (k.st === 'come' || k.st === 'put') { k.id = curBall; k.st = 'take'; k.put = false; k.xs = root.position.x; k.zs = root.position.z; } k.t = TK.end; },
     // st: 던진 사람의 스타일(모르면 관전 중엔 상대 마지막 값, 아니면 내 것), hd: 던진 사람의 손잡이(params.hand)

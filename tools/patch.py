@@ -1856,5 +1856,51 @@ rep("@media (prefers-reduced-motion: reduce){.titlebg{animation:none}}",
     "@media (min-aspect-ratio: 9/16){.titlebg{background-size:cover}}\n#title{background:#0e0330}\n@media (prefers-reduced-motion: reduce){.titlebg{animation:none}}")
 rep('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="preload" as="image" href="assets/ui/title.webp" type="image/webp">')
 
+# 55) 2026-12-10 대표님 「분석 및 오일맵 제거」「리플레이 전환 효과에 맞스트라이크 로고, 전체 스타일도 그 스타일로」
+#   ① 경기 화면 「분석」「오일 맵」 버튼을 없애요(분석 화면 코드는 남김 — 여는 곳은 이 버튼뿐). 새로고침 복원으로 오일 맵이 켜지지 않게 끔
+rep('        <button class="hbtn accent" id="anaBtn" hidden>분석</button>\n        <button class="hbtn" id="oilBtn" hidden aria-pressed="false">오일 맵</button>\n', '')
+rep("$('#anaBtn').addEventListener('click', () => openAnalysis());", "")
+repall("$('#anaBtn').hidden = !!(session.online || session.tour);", "")
+repall("$('#anaBtn').hidden = true;", "")
+rep("  $('#oilBtn').hidden = S.kind !== 'practice' && S.kind !== 'game';\n  $('#oilBtn').setAttribute('aria-pressed', String(oilMapOn));\n", "")
+repx("$('#oilBtn').addEventListener('click', () => {", "\n});\n", "")
+rep("if ((S.kind === 'practice' || S.kind === 'game') && typeof setOilMap === 'function') setOilMap(!!s.oilMap);", "if (typeof setOilMap === 'function') setOilMap(false);")
+assert '#anaBtn' not in s.split('</style>')[1] and "'#oilBtn'" not in s and '#oilBtn' not in s.split('</style>')[1], 'ana/oil 남음'
+#   ② 리플레이: 전환 띠 가운데 맞스트라이크 로고(다은 그림, assets/ui/logo.webp 720px) + REPLAY 꼬리표, 띠는 남보라 바탕·핫핑크 테·속도선
+#      화면 표·자막·건너뛰기도 로고 색(핫핑크 그라데이션 · 짙은 남보라 테 · 오른쪽 기울임 굵은 글자)으로
+rep('<div class="tv-band"><b>MATSTRIKE</b><i>REPLAY</i></div>', '<div class="tv-band"><img class="tv-logo" src="assets/ui/logo.webp" alt=""><i>REPLAY</i></div>')
+rep('<div class="tv-bug"><i></i><b>REPLAY</b>', '<div class="tv-bug"><i></i><img class="tv-mini" src="assets/ui/logo.webp" alt="맞스트라이크"><b>REPLAY</b>')
+rep('</style>', """/* 55 리플레이 맞스트라이크 스타일 */
+.tv-band{flex-direction:column;gap:calc(6px*var(--u));background:linear-gradient(90deg,#ff2f8f 0 2.6%,#ffe1f0 2.6% 3.1%,#2a0d55 3.1%,#140a2e 30% 70%,#2a0d55 96.9%,#ffe1f0 96.9% 97.4%,#ff2f8f 97.4%);transform:translateX(-110%) skewX(-14deg)}
+.tv-band::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(23px*var(--u)),rgba(255,79,168,.22) calc(23px*var(--u)) calc(25px*var(--u)),transparent calc(25px*var(--u)) calc(61px*var(--u)),rgba(255,255,255,.1) calc(61px*var(--u)) calc(62px*var(--u)));pointer-events:none}
+.tv-band::after{content:'';position:absolute;left:30%;right:30%;top:50%;height:calc(190px*var(--u));transform:translateY(-50%);background:radial-gradient(closest-side,rgba(255,47,143,.45),transparent);pointer-events:none}
+.tv-logo{position:relative;z-index:1;width:calc(340px*var(--u));max-width:80vw;height:auto;transform:skewX(14deg) scale(.7);filter:drop-shadow(0 calc(6px*var(--u)) calc(14px*var(--u)) rgba(0,0,0,.55))}
+#tvStg.go .tv-logo{animation:tvLogo .95s cubic-bezier(.2,.9,.25,1) both}
+@keyframes tvLogo{0%,18%{transform:skewX(14deg) scale(.6) rotate(-4deg)}38%{transform:skewX(14deg) scale(1.08) rotate(1deg)}50%,100%{transform:skewX(14deg) scale(1)}}
+.tv-band i{position:relative;z-index:1;font-style:italic;font-family:var(--font-display);font-size:calc(17px*var(--u));letter-spacing:.18em;color:#fff;background:linear-gradient(100deg,#ff2f8f,#c41a8c);padding:calc(3px*var(--u)) calc(14px*var(--u)) calc(3px*var(--u)) calc(16px*var(--u));border:calc(2px*var(--u)) solid #1b0a3a;border-radius:calc(4px*var(--u));box-shadow:0 calc(3px*var(--u)) 0 #1b0a3a;transform:skewX(4deg)}
+#tvStg.go .tv-band{animation:tvBand .95s cubic-bezier(.65,0,.35,1) both}
+@keyframes tvBand{0%{transform:translateX(-110%) skewX(-14deg)}30%,62%{transform:translateX(-17%) skewX(-14deg)}100%{transform:translateX(80%) skewX(-14deg)}}
+.tv-lb::before,.tv-lb::after{background:#0c0620}
+.tv-lb::before{box-shadow:inset 0 calc(-2px*var(--u)) 0 #ff2f8f}.tv-lb::after{box-shadow:inset 0 calc(2px*var(--u)) 0 #ff2f8f}
+.tv-bug{background:linear-gradient(100deg,rgba(20,10,46,.92),rgba(42,13,85,.92));border:calc(2px*var(--u)) solid #ff2f8f;border-radius:calc(6px*var(--u));transform:skewX(-8deg);box-shadow:0 calc(3px*var(--u)) 0 #1b0a3a}
+.tv-bug > *{transform:skewX(8deg)}
+.tv-bug i{background:#ff2f8f;box-shadow:0 0 calc(8px*var(--u)) #ff2f8f}
+.tv-mini{height:calc(24px*var(--u));width:auto;margin:calc(-4px*var(--u)) 0}
+.tv-bug b{font-style:italic;font-size:calc(13px*var(--u));letter-spacing:.1em}
+.tv-bug span{color:#ff9fd0;border-left-color:rgba(255,79,168,.5)}
+.tv-slow{top:calc(9% + 54px*var(--u));font-style:italic;background:linear-gradient(100deg,#ff2f8f,#c41a8c);border:calc(2px*var(--u)) solid #1b0a3a;border-radius:calc(4px*var(--u));box-shadow:0 calc(2px*var(--u)) 0 #1b0a3a}
+.tv-l3 b{font-style:italic;color:#fff;background:linear-gradient(100deg,#ff2f8f,#c41a8c);border:calc(2.5px*var(--u)) solid #1b0a3a;border-radius:calc(6px*var(--u)) calc(6px*var(--u)) calc(6px*var(--u)) 0;text-shadow:0 calc(2px*var(--u)) 0 #1b0a3a;box-shadow:0 calc(4px*var(--u)) 0 #1b0a3a,0 0 calc(18px*var(--u)) rgba(255,47,143,.45);transform:skewX(-8deg);transform-origin:left bottom}
+.tv-l3 span{background:rgba(20,10,46,.9);border:calc(1.5px*var(--u)) solid rgba(255,79,168,.6);border-top:0;color:#ffe1f0}
+.tv-skip{background:rgba(20,10,46,.82);border-color:#ff2f8f;font-style:italic}
+.tv-cut{background:radial-gradient(circle at 50% 50%,#fff 0 35%,#ffb3d9 100%)}
+.tv-l3{transition:opacity .3s}
+#tvRep.tv-pins .tv-l3{opacity:0}
+</style>""")
+
+# 55-2 그림 거터 깊이를 물리와 맞춰요(2026-12-10 대표님 「핀들이 거터에 파묻히지 않도록」): 그림은 반지름 4.6인치 반원(깊이 4.6),
+#   물리 거터 바닥은 1.9인치 깊이로 평평 → 가장자리 쪽에 떨어진 핀이 그림 벽 속에 묻혀 보였어요. 반원을 세로로 눌러 깊이 1.9인치 타원으로
+rep("gut.rotation.x = -Math.PI / 2; gut.position.set(side * (half + GUT / 2), 0, -(lenG / 2)); gut.receiveShadow = true; kit.add(gut);",
+    "gut.rotation.x = -Math.PI / 2; gut.scale.z = PHYS.GUT_D / PHYS.IN / (GUT / 2); gut.position.set(side * (half + GUT / 2), 0, -(lenG / 2)); gut.receiveShadow = true; kit.add(gut);")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

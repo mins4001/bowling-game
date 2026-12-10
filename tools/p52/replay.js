@@ -176,7 +176,9 @@ function tvPose() {
   const P = TV.pins || [];
   for (let i = 0; i < P.length; i++) { const p = P[i], o = i * 8; if (!a.pa || o >= a.pa.length) continue; p.visible = a.pa[o] > 0; tvVec(p.position, 'pa', o + 1, a0, a, b, b1, k, r); tvQuat(p.quaternion, 'pa', o + 4, a0, a, b, b1, k, r); }
   for (const id in pinMeshes) if (!P.includes(pinMeshes[id])) pinMeshes[id].visible = false;
-  try { BOWLER.put(a.bw, b.bw, k, a0.bw, b1.bw, r); BOWLER.root.visible = st.plan[st.ci][0] === 'behind'; } catch (e) { }   // 선수는 첫 컷(뒤에서)에서만 보여요
+  const cn = st.plan[st.ci][0];
+  // 선수는 첫 컷(뒤에서)과 마지막 컷(핀 뒤)에서 보여요. 마지막 컷은 멀리 파울 선에서 피니시 자세를 잡고 있는 모습(st.fin)으로 멈춰 둬요(2026-12-10 대표님)
+  try { if (cn === 'back' && st.fin) BOWLER.put(st.fin, st.fin, 0); else BOWLER.put(a.bw, b.bw, k, a0.bw, b1.bw, r); BOWLER.root.visible = cn === 'behind' || (cn === 'back' && !!st.fin); } catch (e) { }
   ballView.active = false;
 }
 // 컷 목록: [카메라, 기록 시작, 끝, 재생 속도]
@@ -197,7 +199,7 @@ function tvPlan() {
     R.push(['behind', s0, Math.min(tE, rel + 3), 1]);
     return Object.assign(R.filter(c => c[2] > c[1]), { t1: null });
   }
-  const f0 = Math.max(rel + 0.6, t1 - 1.25), b0 = t1 - 0.38, b1 = Math.min(Math.max(tE, t1 + 0.6), t1 + 1.9);   // 핀 컷이 마지막(넓은 컷은 합침)
+  const f0 = Math.max(rel + 0.6, t1 - 1.25), b0 = t1 - 0.38, b1 = t1 + 2.6;   // 핀 컷이 마지막(넓은 컷은 합침). 끝 0.8초는 기록 끝 장면 그대로 선수를 잡아요
   R.push(['behind', s0, f0, 1]);
   R.push(['front', f0, b0, 0.85]);
   R.push(['back', b0, b1, 1]);
@@ -225,10 +227,18 @@ function tvCam(rdt) {
     look = new THREE.Vector3(ball.x, 4.5, ball.z + 4); fov = 32;
   } else {   // 핀 뒤 위에서 핀 데크 전체와 양쪽 거터까지 넓게 — 공이 핀을 치는 장면(마지막 컷, 2026-12-10 대표님 「공이 핀을 칠 때 뷰를 마지막 뷰처럼, 마지막 뷰는 없어도 됨」)
     //   세로 화면은 가로 화각이 좁아(fov 58이면 ±16°) 거터 바깥(±31인치)까지 담으려면 맨 뒷줄 핀에서 100인치 넘게 물러나야 해요
-    pos = _tl.set(0, 64 + 4 * e, hz - 140 - 6 * e);
-    look = new THREE.Vector3(0, 0, hz + 30); fov = 58;
+    //   2026-12-10 대표님 「데크 뒤(피트)가 안 보이게 살짝 줌인 · 마지막 뷰에서 내 캐릭터가 피니시 자세를 잡고 있는 게 보이게」
+    //   ① 맞는 동안: fov 58 → 44, 화면 아래 끝(검은 띠 위)이 데크 뒤 끝에 오게 시선을 조금 위로 — 피트가 안 보여요
+    //   ② 슬로가 끝나면(t1+1.1~1.9) 그 자리에서 고개를 들어 멀리 파울 선의 선수(피니시 자세로 멈춤)를 당겨 잡아요(fov 13)
+    pos = _tl.set(0, 64, hz - 140);
+    const t1 = st.t1 != null ? st.t1 : c[1] + 0.38, w = clamp((st.t - (t1 + 1.1)) / 0.8, 0, 1), we = w * w * (3 - 2 * w);
+    //   아래 검은 띠(9%) 바로 위가 데크 뒤 끝(lane.deckEnd)이 되게 내려다보는 각도를 계산해요(fov 46: 가로 ±12°라 7·10번 핀까지 들어와요)
+    const F = 46, dE = Math.max(20, (LANE_LEN + 142) - lane.deckEnd), pA = -Math.atan2(64, dE) * 180 / Math.PI + F / 2 - 0.09 * F + 0.6, tp = Math.tan(-pA * Math.PI / 180);
+    const bw = st.fin || [0, 0, 30], la = new THREE.Vector3(0, 64 - 200 * tp, hz - 140 + 200), lb = new THREE.Vector3(bw[0], 40, bw[2]);
+    look = la.lerp(lb, we); fov = F + (13 - F) * we;
   }
   st.cut = false;
+  $('#tvRep').classList.toggle('tv-pins', c[0] === 'back' && !(st.t > (st.t1 != null ? st.t1 : c[1]) + 1.3));   // 핀 치는 동안 아래 자막을 숨겨요(핀이 화면 아래쪽)
   camera.position.copy(pos); camera.lookAt(look); camera.fov = fov; camera.updateProjectionMatrix();
 }
 function tvTick(rdt) {
@@ -259,7 +269,8 @@ function tvPlay(info, done) {
   $('#tvFrm').textContent = `${Math.min(S.fi + 1, S.n)}F`;
   $('#tvTitle').textContent = info.title || '';
   $('#tvStat').textContent = [L ? `${L.kmh.toFixed(1)} km/h` : '', L ? `${L.rpm} RPM` : '', e ? `진입 ${e.b.toFixed(1)}보드 · ${e.ang.toFixed(1)}°` : a && a.gutter ? '거터' : ''].filter(Boolean).join('  ·  ');
-  TV.st = { S, plan, ci: 0, t: plan[0][1], i: 0, t1: plan.t1, done, ending: false, cut: true, boom: false };
+  let fin = null, fd = 1e9; for (const f of TV.buf) { const d = Math.abs(f.t - (TV.rel + 1.35)); if (f.bw && d < fd) { fd = d; fin = f.bw; } }   // 피니시 자세(놓은 뒤 0.9~1.9초 유지) 한 장
+  TV.st = { S, plan, ci: 0, t: plan[0][1], i: 0, t1: plan.t1, done, ending: false, cut: true, boom: false, fin: fd < 0.4 ? fin : null };
   tvStinger(() => { if (TV.st && TV.st.S === session) { TV.on = true; tvSetShow(true); REFL.lt.value = 0; document.body.classList.add('tv-on'); $('#tvRep').hidden = false; } else { const d = TV.st && TV.st.done; TV.st = null; if (d) d(); } });
 }
 function tvEnd() {   // 끝(다 봤거나 건너뛰기): 띠가 덮은 순간 라이브로 돌아가요
@@ -269,7 +280,7 @@ function tvEnd() {   // 끝(다 봤거나 건너뛰기): 띠가 덮은 순간 �
 }
 function tvStop(silent) {
   const st = TV.st; TV.on = false; TV.st = null; tvSetShow(false); REFL.lt.value = 1; try { BOWLER.root.visible = true; } catch (e) { }
-  document.body.classList.remove('tv-on'); $('#tvRep').hidden = true; $('#tvSlow').classList.remove('on');
+  document.body.classList.remove('tv-on'); $('#tvRep').hidden = true; $('#tvRep').classList.remove('tv-pins'); $('#tvSlow').classList.remove('on');
   if (st && st.done && !silent) {
     st.done();
     // 리플레이가 끝나면 핀세터를 기다리지 않고 캐릭터가 리턴기 앞에서 공을 고르는 순간으로 가요(2026-12-10 대표님)
@@ -280,7 +291,7 @@ function tvStop(silent) {
 function tvStinger(mid) {
   const g = $('#tvStg'); g.hidden = false; g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
   setTimeout(mid, reduceMotion ? 0 : 280);
-  clearTimeout(tvStinger.t); tvStinger.t = setTimeout(() => { g.hidden = true; g.classList.remove('go'); }, reduceMotion ? 10 : 700);
+  clearTimeout(tvStinger.t); tvStinger.t = setTimeout(() => { g.hidden = true; g.classList.remove('go'); }, reduceMotion ? 10 : 950);
 }
 $('#tvRep').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tvEnd(); });
 $('#tvSkip').addEventListener('click', e => { e.stopPropagation(); tvEnd(); });
