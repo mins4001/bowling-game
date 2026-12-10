@@ -5965,7 +5965,7 @@ function startRoll() {
 /* ================= TV 리플레이(2026-12-10 대표님 「한 프레임이 끝날 때 리플레이 · 캐릭터를 다시 움직이는 게 아니라 기록 후 재생 · TV 중계 같은 전환·카메라 · 터치·건너뛰기로 스킵」)
    기록: 투구 차례가 시작되면(startRoll) 매 화면마다 보이는 그대로 적어 둬요 — 볼러 뼈 자세(BOWLER.snap), 공·공 그림자, 핀 10개의 위치·회전.
          물리를 다시 돌리지 않으니 언제나 본 것과 똑같아요. 표시: 놓은 때(rel) · 처음 맞은 때(hit) · 끝난 때(end)
-   재생: 프레임이 끝나면(gameRoll frameDone) 그 프레임 마지막 투구를 중계 카메라 4컷으로 — 옆 낮은 컷(릴리스) → 공 따라가기 → 핀 데크 슬로 모션 → 높은 데크 컷.
+   재생: 프레임이 끝나면(gameRoll frameDone) 그 프레임 마지막 투구를 중계 카메라 컷으로 — 공만 여러 각도(앞 낮은 곳 → 옆 → 뒤 위) → 마지막은 핀 뒤 위에서 공이 들어오는 슬로 모션(선수는 숨김, 2026-12-10).
          컷이 바뀔 땐 짧은 흰 번쩍임, 시작·끝은 REPLAY 띠가 화면을 쓸고 지나가요. 화면을 누르거나 「건너뛰기」로 바로 끝내요.
          재생 중에도 게임 상태는 'wait' 그대로이고, 화면에 그리기 직전에 기록을 덮어씌울 뿐이에요(끝나면 다음 화면부터 원래대로) */
 const TV = { buf: [], clk: 0, simB: null, rel: null, hit: null, hitE: 0, hitX: 0, end: null, pins: null, on: false, st: null };
@@ -6140,45 +6140,56 @@ function tvPose() {
   const P = TV.pins || [];
   for (let i = 0; i < P.length; i++) { const p = P[i], o = i * 8; if (!a.pa || o >= a.pa.length) continue; p.visible = a.pa[o] > 0; tvVec(p.position, 'pa', o + 1, a0, a, b, b1, k, r); tvQuat(p.quaternion, 'pa', o + 4, a0, a, b, b1, k, r); }
   for (const id in pinMeshes) if (!P.includes(pinMeshes[id])) pinMeshes[id].visible = false;
-  try { BOWLER.put(a.bw, b.bw, k, a0.bw, b1.bw, r); } catch (e) { }
+  try { BOWLER.put(a.bw, b.bw, k, a0.bw, b1.bw, r); BOWLER.root.visible = false; } catch (e) { }   // 선수는 숨겨요(공만 보여 줘요)
   ballView.active = false;
 }
-// 컷 목록: [카메라, 기록 시작, 끝, 재생 속도]
-function tvPlan() {
-  const B = TV.buf, t0 = B[0].t, tE = Math.min(B[B.length - 1].t, TV.end + 0.4), rel = TV.rel, hit = TV.hit, R = [];
-  const a0 = Math.max(t0, rel - 2.0), a1 = Math.min(tE, rel + 0.6);
-  R.push(['side', a0, a1, 1]);
-  if (hit != null && hit > a1) {
-    const c0 = Math.max(a1, hit - 0.32);
-    if (c0 - a1 > 0.35) R.push(['chase', a1, c0, 1.15]);
-    const c1 = Math.min(tE, hit + 0.8); R.push(['deck', c0, c1, 0.34]);
-    const d1 = Math.min(tE, hit + 2.3); if (d1 - c1 > 0.3) R.push(['high', c1, d1, 1]);
-  } else if (tE > a1 + 0.3) R.push(['chase', a1, Math.min(tE, a1 + 4.6), 1.15]);
-  return R.filter(c => c[2] > c[1]);
+// 컷 목록: [카메라, 기록 시작, 끝, 재생 속도] (2026-12-10 대표님 「선수 장면은 제거하고 공만 여러 각도로 · 마지막 샷은 핀 뒤에서 공이 오는 게 보이게 · 시야는 핀 높이보다 위」)
+//   front(공 앞 낮은 곳에서 다가오는 공) → side(옆에서 나란히 · 공 회전) → chase(공 뒤 위) → back(핀 뒤 위에서 공이 오는 쪽을 봄, 맞는 순간 슬로)
+//   공이 핀 데크에 닿는 때(t1) = 처음 맞은 때, 안 맞았으면(거터) 공이 헤드핀 줄을 지나는 때
+function tvArrive() {
+  if (TV.hit != null) return TV.hit;
+  const B = TV.buf, zH = -(LANE_LEN - 6);
+  for (const f of B) if (f.t > TV.rel && f.ba[0] > 0 && f.ba[3] <= zH) return f.t;
+  return null;
 }
-// 컷마다 카메라(레인 좌표 인치: x 가로, 높이 y, z = -레인 거리)
+function tvPlan() {
+  const B = TV.buf, t0 = B[0].t, tE = Math.min(B[B.length - 1].t, TV.end + 0.4), rel = TV.rel, t1 = tvArrive(), R = [];
+  const s0 = Math.max(t0, rel - 0.05);
+  if (t1 == null || t1 - rel < 0.6) {   // 공이 데크까지 못 갔어요: 앞 → 뒤 따라가기만
+    const m = Math.min(tE, rel + 0.9); R.push(['front', s0, m, 0.85]); if (tE > m + 0.3) R.push(['chase', m, Math.min(tE, m + 4), 1.1]);
+    return Object.assign(R.filter(c => c[2] > c[1]), { t1: null });
+  }
+  const D = t1 - rel, b0 = Math.max(rel + 0.5 * D, t1 - 0.8);   // back은 맞기 0.8초 전부터(공이 다가오는 게 보이게)
+  const f1 = Math.min(b0, rel + 0.28 * D);
+  let s1 = Math.min(b0, rel + 0.58 * D);
+  if (b0 - s1 < 0.35) s1 = b0;   // 따라가기가 너무 짧으면 옆 컷을 늘려요
+  R.push(['front', s0, f1, 0.85]);
+  if (s1 > f1 + 0.05) R.push(['side', f1, s1, 0.75]);
+  if (b0 > s1 + 0.05) R.push(['chase', s1, b0, 1]);
+  R.push(['back', b0, Math.min(Math.max(tE, t1 + 0.6), t1 + 2.4), 1]);
+  return Object.assign(R.filter(c => c[2] > c[1]), { t1 });
+}
+// 컷마다 카메라(레인 좌표 인치: x 가로, 높이 y, z = -레인 거리). 따라가는 카메라는 st.cp로 부드럽게
+function tvFollow(want, rdt, k = 6) { const st = TV.st; if (!st.cp || st.cut) st.cp = want.clone(); else st.cp.lerp(want, 1 - Math.exp(-k * rdt)); return st.cp; }
 function tvCam(rdt) {
   const st = TV.st, c = st.plan[st.ci], H = settings.hand, u = clamp((st.t - c[1]) / Math.max(0.01, c[2] - c[1]), 0, 1);
   const ball = tvBallAt(st.t, _tv), hz = -(LANE_LEN + 2);   // 헤드핀 근처
   let pos, look, fov;
-  if (c[0] === 'side') {   // 파울 선 앞, 리턴기 반대쪽 낮은 곳에서 다가오는 볼러를 봐요(천천히 옆으로 흐름)
-    const [a, b, k] = tvAt(st.t), ok = a.bw && b.bw, bx = ok ? a.bw[0] + (b.bw[0] - a.bw[0]) * k : ball.x, bz = ok ? a.bw[2] + (b.bw[2] - a.bw[2]) * k : 40;   // 볼러 자리도 사이를 이어요(한 장씩 건너뛰면 시선이 툭툭 넘어갔어요)
-    const sd = -(BOWLER.retSide || -1);   // 리턴기 반대쪽(리턴기가 화면 앞을 가리지 않게)
-    const rk = tvRelK(st.t), rp = TV.rel != null ? tvBallAt(TV.rel, new THREE.Vector3()) : ball;   // 놓는 순간: 공을 놓는 자리(굴러가는 공이 아니라)를 보고 살짝 당겨요
-    // 걷는 동안은 멀리서 넓게(전신·스텝이 다 보이게, 2026-12-10 대표님 「처음 전신 나오면서 스텝 밟을 때 줌아웃」), 놓는 순간에만 당겨요
-    const far = 1 - rk;
-    pos = _tl.set(st.bx + sd * (64 + 30 * far - 12 * u), 26 + 8 * far - 4 * rk, -70 - 16 * far - 12 * u);
-    const w = 0.45 + 0.2 * rk, bxz = st.t < (TV.rel || 0) ? ball : rp;
-    look = new THREE.Vector3(bx * (1 - w) + bxz.x * w, 24 - 4 * far - 7 * rk, bz * (1 - w) + bxz.z * w);
-    fov = 26 + 12 * far;
+  if (c[0] === 'front') {   // 공 앞 낮은 곳: 레인을 거꾸로 보며 다가오는 공(점점 가까워져요)
+    pos = _tl.set(ball.x - H * 9, 7 + 2 * u, ball.z - (120 - 50 * u));   // 공과 같은 빠르기로 물러나요(늦게 따라가면 공에 부딪힐 듯 붙었어요)
+    look = new THREE.Vector3(ball.x, 4, ball.z + 4); fov = 32;
+  } else if (c[0] === 'side') {   // 옆에서 나란히 달리며 공 회전을 보여요(공이 꺾여 들어가는 쪽 반대편 거터 밖)
+    pos = _tl.set(ball.x + H * (46 - 10 * u), 12, ball.z - 6 + 8 * u);   // 세로 화면이라 가로 화각이 15°쯤뿐: 공을 정면으로 봐야 화면 안에 들어와요
+    look = new THREE.Vector3(ball.x, 4, ball.z - 2); fov = 34;
   } else if (c[0] === 'chase') {   // 공 뒤 위에서 따라가요
-    const want = new THREE.Vector3(ball.x * 0.85 - H * 8, 20 + 6 * u, ball.z + 78);
-    if (!st.cp || st.cut) st.cp = want.clone(); else st.cp.lerp(want, 1 - Math.exp(-6 * rdt));
-    pos = st.cp; look = new THREE.Vector3(ball.x * 0.6, 4, Math.max(hz - 30, ball.z - 150)); fov = 36;
-  } else if (c[0] === 'deck') {   // 핀 데크 옆 낮은 곳, 슬로 모션 · 살짝 밀고 들어가요
-    pos = _tl.set(-H * (27 - 3 * u), 13 + 2 * u, hz + 80 - 14 * u); look = new THREE.Vector3(H * 2, 7, hz - 16); fov = 46 - 4 * u;   // 옆벽(킥백) 안쪽 거터 위
-  } else {   // 높은 데크 컷: 위에서 핀 더미를 내려다봐요
-    pos = _tl.set(H * 12, 74 - 8 * u, hz + 96 - 24 * u); look = new THREE.Vector3(0, 0, hz - 20); fov = 40;
+    pos = tvFollow(new THREE.Vector3(ball.x * 0.85 - H * 8, 20 + 6 * u, ball.z + 78), rdt);
+    look = new THREE.Vector3(ball.x * 0.6, 4, Math.max(hz - 30, ball.z - 150)); fov = 36;
+  } else {   // 핀 뒤 위(핀 키 15인치보다 높이): 레인 쪽을 보며 공이 핀으로 들어오는 걸 정면으로 · 맞은 뒤 살짝 내려앉아요
+    pos = _tl.set(-H * (8 - 4 * u), 40 - 3 * u, hz - 84 + 6 * u);
+    const lz = clamp(ball.z, hz, hz + 240), w = st.t < (st.t1 || 0) ? 0.55 : 0.25;   // 공이 오는 동안은 공과 핀 사이, 맞은 뒤엔 핀 쪽
+    const want = new THREE.Vector3(ball.x * 0.35 * w, 6, hz * (1 - w) + lz * w);
+    if (!st.lk || st.cut) st.lk = want.clone(); else st.lk.lerp(want, 1 - Math.exp(-4 * rdt));
+    look = st.lk; fov = 40;
   }
   st.cut = false;
   camera.position.copy(pos); camera.lookAt(look); camera.fov = fov; camera.updateProjectionMatrix();
@@ -6196,15 +6207,13 @@ function tvTick(rdt) {
   $('#tvSlow').classList.toggle('on', tvSpeed(c, st.t) < 0.6);
   tvPose(); tvCam(rdt);
 }
-// 컷 재생 속도. 릴리스 컷은 걸음을 천천히(×0.7), 공을 놓는 순간 앞뒤는 슬로 모션(×0.3)으로 부드럽게 늦춰요
-//   (2026-12-10 대표님 「스텝을 좀 더 천천히, 던질 때 릴리즈 하는 걸 잘 보이게」)
-const TV_REL = { walk: 0.7, slow: 0.3, pre: 0.55, post: 0.35, ease: 0.25 };
-function tvRelK(t) {   // 0(걸음) ~ 1(놓는 순간 슬로)
-  const r = TV.rel, R = TV_REL; if (r == null) return 0;
-  const d = t < r ? (r - R.pre) - t : t - (r + R.post);   // 슬로 구간 밖으로 나간 만큼(안이면 음수)
-  return d <= 0 ? 1 : d >= R.ease ? 0 : 1 - d / R.ease;
+// 컷 재생 속도. 핀 뒤 컷은 공이 들어와 맞는 순간 앞뒤를 슬로 모션(×0.35)으로 부드럽게 늦춰요
+const TV_HIT = { slow: 0.35, pre: 0.22, post: 0.7, ease: 0.25, after: 0.9 };
+function tvSpeed(c, t) {
+  const t1 = TV.st && TV.st.t1; if (c[0] !== 'back' || t1 == null || TV.hit == null) return c[3];   // 거터(안 맞음)는 슬로 없이
+  const R = TV_HIT, d = t < t1 ? (t1 - R.pre) - t : t - (t1 + R.post), k = d <= 0 ? 1 : d >= R.ease ? 0 : 1 - d / R.ease, base = t < t1 ? 1 : R.after;
+  return base + (R.slow - base) * k;
 }
-function tvSpeed(c, t) { if (c[0] !== 'side') return c[3]; const k = tvRelK(t); return TV_REL.walk + (TV_REL.slow - TV_REL.walk) * k; }
 function tvFlash() { const f = $('#tvCut'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 // 시작: REPLAY 띠가 화면을 덮은 순간(0.28초) 재생으로 바꿔요
 function tvPlay(info, done) {
@@ -6213,7 +6222,7 @@ function tvPlay(info, done) {
   $('#tvFrm').textContent = `${Math.min(S.fi + 1, S.n)}F`;
   $('#tvTitle').textContent = info.title || '';
   $('#tvStat').textContent = [L ? `${L.kmh.toFixed(1)} km/h` : '', L ? `${L.rpm} RPM` : '', e ? `진입 ${e.b.toFixed(1)}보드 · ${e.ang.toFixed(1)}°` : a && a.gutter ? '거터' : ''].filter(Boolean).join('  ·  ');
-  TV.st = { S, plan, ci: 0, t: plan[0][1], i: 0, bx: L ? L.params.x / IN : 0, done, ending: false, cut: true, boom: false };
+  TV.st = { S, plan, ci: 0, t: plan[0][1], i: 0, t1: plan.t1, done, ending: false, cut: true, boom: false };
   tvStinger(() => { if (TV.st && TV.st.S === session) { TV.on = true; tvSetShow(true); document.body.classList.add('tv-on'); $('#tvRep').hidden = false; } else { const d = TV.st && TV.st.done; TV.st = null; if (d) d(); } });
 }
 function tvEnd() {   // 끝(다 봤거나 건너뛰기): 띠가 덮은 순간 라이브로 돌아가요
@@ -6222,7 +6231,7 @@ function tvEnd() {   // 끝(다 봤거나 건너뛰기): 띠가 덮은 순간 �
   tvStinger(() => tvStop(false));
 }
 function tvStop(silent) {
-  const st = TV.st; TV.on = false; TV.st = null; tvSetShow(false);
+  const st = TV.st; TV.on = false; TV.st = null; tvSetShow(false); try { BOWLER.root.visible = true; } catch (e) { }
   document.body.classList.remove('tv-on'); $('#tvRep').hidden = true; $('#tvSlow').classList.remove('on');
   if (st && st.done && !silent) {
     st.done();
