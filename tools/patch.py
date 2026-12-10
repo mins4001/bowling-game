@@ -1820,5 +1820,32 @@ rep('</style>', """/* 52 TV 리플레이: 위아래 검은 띠 · 왼쪽 위 REP
 @media (prefers-reduced-motion: reduce){#tvStg{display:none}.tv-cut.on{animation:none}}
 </style>""")
 
+
+# 53) 게임 이름 「핀 크래시(PIN CRASH)」 → 「맞스트라이크(MATSTRIKE)」(2026-12-10 대표님). 화면에 보이는 글자만 바꿔요.
+#   저장 키(pincrash5-*)·로그인 저장(pincrash-auth)·온라인 채널(pincrash-*)은 그대로(바꾸면 기록이 사라지고 옛 버전과 대전이 끊겨요)
+#   영문 글꼴(Bungee) 자리는 MATSTRIKE(맞드라이브 MATDRIVE처럼), 한글 문장은 맞스트라이크
+for a, b in [('content="Pin Crash"', 'content="MatStrike"'), ('<title>핀 크래시</title>', '<title>맞스트라이크</title>'),
+             ("document.title = 'Pin Crash';", "document.title = 'MatStrike';"),
+             ('이 핀 크래시에 접속해 있어요": " playing Pin Crash now"', '이 맞스트라이크에 접속해 있어요": " playing MatStrike now"'),
+             ('핀 크래시에 접속해 있어요', '맞스트라이크에 접속해 있어요'),
+             ('PIN CRASH LANES', 'MATSTRIKE LANES'), ('PIN CRASH', 'MATSTRIKE')]:
+    repall(a, b)
+assert 'PIN CRASH' not in s and '핀 크래시' not in s and 'Pin Crash' not in s
+# 53-2 핀세터 스위프(핀 치우는 가로 판) 앞면에 게임 이름. 옆 레인 스위프는 psRake를 복제해서 같이 보여요
+rep("  const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.9, 1.8), accent); lip.position.y = 7.3; psRake.add(lip);\n",
+    "  const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.9, 1.8), accent); lip.position.y = 7.3; psRake.add(lip);\n"
+    "  { const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 116 }), g = c.getContext('2d'), w = c.width, h = c.height, tex = new THREE.CanvasTexture(c);   // 스위프 앞면 이름판(2026-12-10 대표님)\n"
+    "    const draw = () => {\n"
+    "      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2b2340'); bg.addColorStop(1, '#16121f'); g.fillStyle = bg; g.fillRect(0, 0, w, h);\n"
+    "      g.fillStyle = '#ff3d9a'; g.fillRect(0, h - 8, w, 8); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, 4);\n"
+    "      const tx = w / 2, ty = h / 2 + 2, tg = g.createLinearGradient(0, ty - 34, 0, ty + 34); tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.55, '#ffd1e8'); tg.addColorStop(1, '#ff4fa8');\n"
+    "      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = \"italic 900 74px 'IBM Plex Sans KR', sans-serif\"; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = '#0c0614'; g.strokeText('맞스트라이크', tx, ty); g.fillStyle = tg; g.fillText('맞스트라이크', tx, ty);\n"
+    "      g.font = \"900 22px 'Bungee', sans-serif\"; g.fillStyle = '#ffd84a'; g.textAlign = 'left'; g.fillText('MATSTRIKE', 22, h / 2); g.textAlign = 'right'; g.fillText('MATSTRIKE', w - 22, h / 2);\n"
+    "      tex.needsUpdate = true;\n"
+    "    };\n"
+    "    draw(); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;\n"
+    "    if (document.fonts) document.fonts.ready.then(draw).catch(() => {});   // 글꼴이 늦게 오면 다시 그려요\n"
+    "    const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 2, 6.6), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sign.position.set(0, 3.6, 0.82); psRake.add(sign); }\n")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

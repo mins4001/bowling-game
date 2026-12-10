@@ -182,7 +182,7 @@ function tvPose() {
 // 컷 목록: [카메라, 기록 시작, 끝, 재생 속도]
 //   (2026-12-10 대표님 참고 영상 「구성을 이렇게」 — 닌텐도 스위치 스포츠 볼링 리플레이)
 //   behind(볼러 뒤 위에서 굴러가는 공을 따라 앞으로 나아감) → front(핀 앞 낮은 곳에서 다가오는 공을 크게)
-//   → back(핀 바로 뒤에서 공이 핀 사이로 들어옴, 슬로 · 핀이 카메라 쪽으로 튐) → wide(핀 뒤에서 데크를 넓게, 끝)
+//   → back(핀 뒤 위에서 데크 전체·양쪽 거터를 넓게 보며 공이 핀을 침, 슬로 · 마지막 컷)
 //   공이 핀 데크에 닿는 때(t1) = 처음 맞은 때, 안 맞았으면(거터) 공이 헤드핀 줄을 지나는 때
 function tvArrive() {
   if (TV.hit != null) return TV.hit;
@@ -197,11 +197,10 @@ function tvPlan() {
     R.push(['behind', s0, Math.min(tE, rel + 3), 1]);
     return Object.assign(R.filter(c => c[2] > c[1]), { t1: null });
   }
-  const f0 = Math.max(rel + 0.6, t1 - 1.25), b0 = t1 - 0.38, b1 = Math.min(Math.max(tE, t1 + 0.6), t1 + 1.5);
+  const f0 = Math.max(rel + 0.6, t1 - 1.25), b0 = t1 - 0.38, b1 = Math.min(Math.max(tE, t1 + 0.6), t1 + 1.9);   // 핀 컷이 마지막(넓은 컷은 합침)
   R.push(['behind', s0, f0, 1]);
   R.push(['front', f0, b0, 0.85]);
   R.push(['back', b0, b1, 1]);
-  if (tE > b1 + 0.3 || TV.hit != null) R.push(['wide', b1, Math.max(b1 + 1.0, Math.min(tE, b1 + 1.3)), 1]);
   return Object.assign(R.filter(c => c[2] > c[1]), { t1 });
 }
 // 컷마다 카메라(레인 좌표 인치: x 가로, 높이 y, z = -레인 거리)
@@ -224,10 +223,7 @@ function tvCam(rdt) {
     const z = Math.max(ball.z - (110 - 70 * e), hz + 34);
     pos = _tl.set(ball.x * 0.7 - H * 6, 6 + 2 * (1 - e), z);
     look = new THREE.Vector3(ball.x, 4.5, ball.z + 4); fov = 32;
-  } else if (c[0] === 'back') {   // 핀 바로 뒤(핀 머리 높이): 핀 사이로 공이 들어오고 핀이 카메라 쪽으로 튀어요
-    pos = _tl.set(-H * 3, 15 + 2 * e, hz - 52 - 6 * e);
-    look = new THREE.Vector3(ball.x * 0.15, 8, hz + 70); fov = 48;
-  } else {   // 핀 뒤 위에서 핀 데크 전체와 양쪽 거터까지 넓게(끝, 2026-12-10 대표님 「전체 핀과 거터까지 시야에」)
+  } else {   // 핀 뒤 위에서 핀 데크 전체와 양쪽 거터까지 넓게 — 공이 핀을 치는 장면(마지막 컷, 2026-12-10 대표님 「공이 핀을 칠 때 뷰를 마지막 뷰처럼, 마지막 뷰는 없어도 됨」)
     //   세로 화면은 가로 화각이 좁아(fov 58이면 ±16°) 거터 바깥(±31인치)까지 담으려면 맨 뒷줄 핀에서 100인치 넘게 물러나야 해요
     pos = _tl.set(0, 64 + 4 * e, hz - 140 - 6 * e);
     look = new THREE.Vector3(0, 0, hz + 30); fov = 58;

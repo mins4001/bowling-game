@@ -1,4 +1,4 @@
-/* Pin Crash 서비스 워커: 앱 설치용. 화면(HTML)은 항상 네트워크에서 새로 받고(업데이트 확인과 충돌 없음),
+/* 맞스트라이크 서비스 워커: 앱 설치용. 화면(HTML)은 항상 네트워크에서 새로 받고(업데이트 확인과 충돌 없음),
    오프라인일 때만 마지막으로 받은 화면을 보여줘요. 다른 요청은 건드리지 않아요. */
 const CACHE = 'pincrash-shell-v1';
 self.addEventListener('install', e => { self.skipWaiting(); });
