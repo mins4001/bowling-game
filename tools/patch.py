@@ -1753,5 +1753,68 @@ rep('</style>', """/* 51 상점 다듬기: 상자 = 흰 진열판 위 실제 상
 .costile.on::after{content:'';position:absolute;top:calc(2px*var(--u));right:calc(2px*var(--u));width:calc(24px*var(--u));height:calc(24px*var(--u));border-radius:50%;border:calc(2.5px*var(--u)) solid #fff;box-sizing:border-box;background:#ff3d9a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
 </style>""")
 
+# 52) TV 리플레이(2026-12-10 대표님 「한번의 프레임이 끝날 때 리플레이 재생 · 캐릭터를 다시 움직이는 게 아니라 기록 후 재생 · TV 중계 같은 전환 및 카메라 연출 · 터치 또는 건너뛰기 버튼으로 스킵」)
+#   화면: 왼쪽 위 REPLAY 표(그 아래 SLOW MOTION) · 오른쪽 위 건너뛰기 · 왼쪽 아래 결과·기록 자막
+#   tools/p52/replay.js: 투구 차례마다 보이는 것(볼러 뼈·공·핀)을 기록 → 프레임이 끝나면 마지막 투구를 중계 카메라 4컷으로 재생. 볼러 기록은 bowler.js BOWLER.snap/put
+#   온라인 대전·연습 투구에서는 안 함(상대 차례 시간이 늘어나요). 설정 「프레임 리플레이」 켬/끔(settings.tvRep)
+_P52 = lambda n: open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'p52', n), encoding='utf-8').read().rstrip('\n')
+rep('    <div id="banner"><div class="big" id="bBig"></div><div class="sub" id="bSub"></div></div>\n',
+    '    <div id="banner"><div class="big" id="bBig"></div><div class="sub" id="bSub"></div></div>\n'
+    '    <div id="tvRep" hidden role="dialog" aria-label="리플레이 · 화면을 누르면 건너뛰어요"><div class="tv-lb"></div>'
+    '<div class="tv-bug"><i></i><b>REPLAY</b><span id="tvFrm"></span></div><div class="tv-slow" id="tvSlow">SLOW MOTION</div>'
+    '<div class="tv-l3"><b id="tvTitle"></b><span id="tvStat"></span></div>'
+    '<button class="tv-skip" id="tvSkip">건너뛰기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/></svg></button><div class="tv-cut" id="tvCut"></div></div>\n'
+    '    <div id="tvStg" hidden aria-hidden="true"><div class="tv-band"><b>PIN CRASH</b><i>REPLAY</i></div></div>\n')
+rep('/* ================= 투구 ================= */\nfunction throwBall(p) {', _P52('replay.js') + '\n\n/* ================= 투구 ================= */\nfunction throwBall(p) {')
+rep("  if (session.tour) try { tourSave(); } catch (e) {}\n}", "  if (session.tour) try { tourSave(); } catch (e) {}\n  tvReset();   // TV 리플레이: 이번 투구 차례부터 새로 기록(52)\n}")
+rep("  BOWLER.released(curStyle(), ballX, settings.hand);\n  beginRoll(false);", "  BOWLER.released(curStyle(), ballX, settings.hand);\n  tvMark('rel');\n  beginRoll(false);")
+rep("        sim.firstHit = { id: pin.id, t: sim.t };", "        sim.firstHit = { id: pin.id, t: sim.t }; tvMark('hit', E, px);")
+rep("  audio.rollStop();\n  mode = 'wait'; waitT = 0;", "  audio.rollStop();\n  mode = 'wait'; waitT = 0; tvMark('end');")
+rep("  const quick = (S.tour && frameDone) || !(frameDone && S.fi + 1 >= S.n);\n  setTimeout(() => {\n    if (frameDone) S.fi++;",
+    "  const quick = (S.tour && frameDone) || !(frameDone && S.fi + 1 >= S.n);\n  const goNext = () => {\n    if (session !== S) return;\n    if (frameDone) S.fi++;")
+rep("    mode = 'sweep'; sweepT = 0;\n  }, quick ? 150 : 1300);\n}\nconst lastThrowAfter",
+    "    mode = 'sweep'; sweepT = 0;\n  };\n  if (frameDone && tvWant()) setTimeout(() => { if (session === S) tvPlay({ title }, goNext); }, 1150);   // 프레임 끝: 결과 문구를 잠깐 본 뒤 TV 리플레이 → 다음(52)\n  else setTimeout(goNext, quick ? 150 : 1300);\n}\nconst lastThrowAfter")
+rep("  try { animLook(performance.now()); } catch (e) {}\n  if (quality === 'low') renderer.render(scene, camera); else composer.render();",
+    "  try { animLook(performance.now()); } catch (e) {}\n  try { if (TV.on) tvTick(rdt); else tvRecord(rdt); } catch (e) { if (!window.__tvErr) { window.__tvErr = 1; console.error('tv', e); } }   // TV 리플레이(52)\n  if (quality === 'low') renderer.render(scene, camera); else composer.render();")
+# 설정: 프레임 리플레이 켬/끔
+rep('        <div class="seg" id="segSound"><button data-v="on">켬</button><button data-v="off">끔</button></div>\n      </div>\n',
+    '        <div class="seg" id="segSound"><button data-v="on">켬</button><button data-v="off">끔</button></div>\n      </div>\n'
+    '      <div class="setgroup"><span>프레임 리플레이</span>\n        <div class="seg" id="segRep"><button data-v="on">켬</button><button data-v="off">끔</button></div>\n      </div>\n')
+rep("['#segSound', settings.sound ? 'on' : 'off'],", "['#segSound', settings.sound ? 'on' : 'off'], ['#segRep', settings.tvRep !== false ? 'on' : 'off'],")
+rep("$('#segSound').addEventListener('click',", "$('#segRep').addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v) return; settings.tvRep = v === 'on'; saveSettings(); syncSettingsUI(); });\n$('#segSound').addEventListener('click',")
+rep('</style>', """/* 52 TV 리플레이: 위아래 검은 띠 · 왼쪽 위 REPLAY 표 · 아래 자막 · 건너뛰기 · 컷 번쩍임 · 시작/끝 띠 */
+#tvRep{position:absolute;inset:0;z-index:40;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
+#tvRep[hidden],#tvStg[hidden]{display:none}
+.tv-on #hud,.tv-on #bottomBar,.tv-on #banner,.tv-on #pops,.tv-on #settingsBtn,.tv-on #aimTag,.tv-on #toast{visibility:hidden}
+.tv-lb::before,.tv-lb::after{content:'';position:absolute;left:0;right:0;height:9%;background:#06040a;animation:tvLb .45s cubic-bezier(.2,.9,.25,1) both}
+.tv-lb::before{top:0;transform-origin:top}.tv-lb::after{bottom:0;transform-origin:bottom}
+@keyframes tvLb{from{transform:scaleY(0)}}
+.tv-bug{position:absolute;top:calc(9% + 12px*var(--u));left:calc(14px*var(--u));display:flex;align-items:center;gap:calc(7px*var(--u));padding:calc(5px*var(--u)) calc(10px*var(--u)) calc(5px*var(--u)) calc(9px*var(--u));background:rgba(12,8,22,.78);border:calc(1.5px*var(--u)) solid rgba(255,255,255,.18);border-radius:calc(8px*var(--u));color:#fff;animation:tvIn .5s .1s cubic-bezier(.2,.9,.25,1) both}
+.tv-bug i{width:calc(9px*var(--u));height:calc(9px*var(--u));border-radius:50%;background:#ff3b4e;box-shadow:0 0 calc(8px*var(--u)) #ff3b4e;animation:tvDot 1s steps(2,jump-none) infinite}
+.tv-bug b{font-family:var(--font-display);font-weight:400;font-size:calc(15px*var(--u));letter-spacing:.06em}
+.tv-bug span{font-size:calc(11px*var(--u));font-weight:800;color:#ffd84a;font-variant-numeric:tabular-nums;padding-left:calc(7px*var(--u));border-left:calc(1.5px*var(--u)) solid rgba(255,255,255,.25)}
+@keyframes tvDot{50%{opacity:.25}}
+@keyframes tvIn{from{opacity:0;transform:translateX(calc(-14px*var(--u)))}}
+.tv-slow{position:absolute;top:calc(9% + 50px*var(--u));left:calc(14px*var(--u));font-family:var(--font-display);font-size:calc(12px*var(--u));letter-spacing:.12em;color:#fff;padding:calc(4px*var(--u)) calc(9px*var(--u));background:rgba(255,59,78,.9);border-radius:calc(6px*var(--u));opacity:0;transform:translateY(calc(-6px*var(--u)));transition:opacity .2s,transform .2s}
+.tv-slow.on{opacity:1;transform:none}
+.tv-l3{position:absolute;left:calc(14px*var(--u));bottom:calc(9% + 14px*var(--u));display:grid;gap:calc(3px*var(--u));max-width:calc(100% - 28px*var(--u));animation:tvIn .55s .2s cubic-bezier(.2,.9,.25,1) both}
+.tv-l3 b{justify-self:start;font-family:var(--font-display);font-weight:400;font-size:calc(26px*var(--u));line-height:1;color:var(--ink2);background:#ffd84a;padding:calc(6px*var(--u)) calc(12px*var(--u)) calc(5px*var(--u));border-radius:calc(6px*var(--u)) calc(6px*var(--u)) calc(6px*var(--u)) 0;box-shadow:0 calc(3px*var(--u)) calc(10px*var(--u)) rgba(0,0,0,.35)}
+.tv-l3 span{justify-self:start;font-size:calc(12px*var(--u));font-weight:800;color:#fff;background:rgba(12,8,22,.8);padding:calc(5px*var(--u)) calc(10px*var(--u));border-radius:0 calc(6px*var(--u)) calc(6px*var(--u)) calc(6px*var(--u));font-variant-numeric:tabular-nums;white-space:nowrap}
+.tv-l3 span:empty{display:none}
+.tv-skip{all:unset;position:absolute;right:calc(14px*var(--u));top:calc(9% + 10px*var(--u));display:flex;align-items:center;gap:calc(5px*var(--u));padding:calc(9px*var(--u)) calc(12px*var(--u)) calc(9px*var(--u)) calc(14px*var(--u));font-size:calc(13px*var(--u));font-weight:900;color:#fff;background:rgba(12,8,22,.72);border:calc(1.5px*var(--u)) solid rgba(255,255,255,.35);border-radius:999px;cursor:pointer}
+.tv-skip svg{width:calc(15px*var(--u));height:calc(15px*var(--u))}
+.tv-skip:focus-visible{outline:calc(2px*var(--u)) solid #ffd84a;outline-offset:calc(2px*var(--u))}
+.tv-cut{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.tv-cut.on{animation:tvCut .22s ease-out}
+@keyframes tvCut{from{opacity:.55}to{opacity:0}}
+#tvStg{position:absolute;inset:0;z-index:41;overflow:hidden;pointer-events:none}
+.tv-band{position:absolute;top:-20%;bottom:-20%;left:0;width:150%;display:flex;align-items:center;justify-content:center;gap:calc(14px*var(--u));background:linear-gradient(90deg,#ffd84a 0 6%,#1a1030 6% 94%,#ff3b4e 94%);transform:translateX(-110%) skewX(-14deg)}
+#tvStg.go .tv-band{animation:tvBand .7s cubic-bezier(.65,0,.35,1) both}
+.tv-band b{font-family:var(--font-display);font-weight:400;font-size:calc(22px*var(--u));color:#fff;transform:skewX(14deg)}
+.tv-band i{font-style:normal;font-family:var(--font-display);font-size:calc(22px*var(--u));color:var(--ink2);background:#ffd84a;padding:calc(2px*var(--u)) calc(10px*var(--u));transform:skewX(14deg)}
+@keyframes tvBand{0%{transform:translateX(-110%) skewX(-14deg)}40%,58%{transform:translateX(-17%) skewX(-14deg)}100%{transform:translateX(80%) skewX(-14deg)}}
+@media (prefers-reduced-motion: reduce){#tvStg{display:none}.tv-cut.on{animation:none}}
+</style>""")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

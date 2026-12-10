@@ -1389,6 +1389,25 @@ const BOWLER = (() => {
   return {
     // 옷 색(shirt·sleeve·trim·shorts)·머리 모양(hairId) 바꾸기. 머리 모델은 처음 쓸 때 받아 오고, 오기 전엔 코드 헤어
     preview,   // 꾸미기 창: preview(canvas)로 켜고 preview(null)로 꺼요
+    // TV 리플레이(2026-12-10): 화면에 보인 자세를 그대로 기록(snap)하고 되돌려 놓아요(put — a·b 사이 k만큼). 다시 계산하지 않아요
+    //   배열 = root 위치·회전·배율(10) + 모델 뼈마다 위치(3)·회전(4)
+    snap() {
+      if (!glb || !root) return null;
+      const L = glb.list || (glb.list = Object.values(glb.bones)), a = new Float32Array(10 + L.length * 7);
+      root.position.toArray(a, 0); root.quaternion.toArray(a, 3); root.scale.toArray(a, 7);
+      for (let i = 0; i < L.length; i++) { L[i].position.toArray(a, 10 + i * 7); L[i].quaternion.toArray(a, 13 + i * 7); }
+      return a;
+    },
+    put(a, b, k) {
+      if (!glb || !root || !a) return;
+      const L = glb.list || (glb.list = Object.values(glb.bones)); if (!b || b.length !== a.length) { b = a; k = 0; }
+      const lp = (o, i) => o.set(a[i] + (b[i] - a[i]) * k, a[i + 1] + (b[i + 1] - a[i + 1]) * k, a[i + 2] + (b[i + 2] - a[i + 2]) * k);
+      const lq = (q, i) => { const s = a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] + a[i + 3] * b[i + 3] < 0 ? -1 : 1;
+        q.set(a[i] + (s * b[i] - a[i]) * k, a[i + 1] + (s * b[i + 1] - a[i + 1]) * k, a[i + 2] + (s * b[i + 2] - a[i + 2]) * k, a[i + 3] + (s * b[i + 3] - a[i + 3]) * k).normalize(); };
+      lp(root.position, 0); lq(root.quaternion, 3); lp(root.scale, 7);
+      for (let i = 0; i < L.length; i++) { lp(L[i].position, 10 + i * 7); lq(L[i].quaternion, 13 + i * 7); }
+      root.updateMatrixWorld(true);
+    },
     setLook(k = {}) {
       for (const n of ['shirt', 'sleeve', 'trim', 'shorts', 'hairId', 'shoe', 'shoeA', 'shoeS']) if (k[n]) KIT[n] = k[n];
       if (k.shoeX != null) KIT.shoeX = k.shoeX;   // 신발(2026-12-10 상점 신발): 본색 · 포인트 띠(shoeA, shoeX 1이면 보임) · 밑창(shoeS)

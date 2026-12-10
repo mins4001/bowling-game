@@ -1,0 +1,126 @@
+/* ================= TV 리플레이(2026-12-10 대표님 「한 프레임이 끝날 때 리플레이 · 캐릭터를 다시 움직이는 게 아니라 기록 후 재생 · TV 중계 같은 전환·카메라 · 터치·건너뛰기로 스킵」)
+   기록: 투구 차례가 시작되면(startRoll) 매 화면마다 보이는 그대로 적어 둬요 — 볼러 뼈 자세(BOWLER.snap), 공·공 그림자, 핀 10개의 위치·회전.
+         물리를 다시 돌리지 않으니 언제나 본 것과 똑같아요. 표시: 놓은 때(rel) · 처음 맞은 때(hit) · 끝난 때(end)
+   재생: 프레임이 끝나면(gameRoll frameDone) 그 프레임 마지막 투구를 중계 카메라 4컷으로 — 옆 낮은 컷(릴리스) → 공 따라가기 → 핀 데크 슬로 모션 → 높은 데크 컷.
+         컷이 바뀔 땐 짧은 흰 번쩍임, 시작·끝은 REPLAY 띠가 화면을 쓸고 지나가요. 화면을 누르거나 「건너뛰기」로 바로 끝내요.
+         재생 중에도 게임 상태는 'wait' 그대로이고, 화면에 그리기 직전에 기록을 덮어씌울 뿐이에요(끝나면 다음 화면부터 원래대로) */
+const TV = { buf: [], clk: 0, rel: null, hit: null, hitE: 0, hitX: 0, end: null, pins: null, on: false, st: null };
+const TV_KEEP = 16;   // 초: 이보다 오래된 기록은 버려요(조준을 오래 해도 메모리가 늘지 않게)
+const tvWant = () => settings.tvRep !== false && !!session && !session.online && !session.warm && TV.rel != null && TV.end != null && TV.buf.length > 10;
+function tvReset() { if (TV.on || TV.st) tvStop(true); TV.buf.length = 0; TV.clk = 0; TV.rel = TV.hit = TV.end = null; TV.pins = null; }
+function tvMark(k, a, b) { if (replay || TV.on) return; if (k === 'hit') { if (TV.hit == null) { TV.hit = TV.clk; TV.hitE = a; TV.hitX = b; } } else TV[k] = TV.clk; }
+// 매 화면: 그리기 직전 보이는 것을 적어요(투구 차례 aim·roll·wait, 내 투구일 때만)
+function tvRecord(rdt) {
+  if (TV.on || replay || !session || (mode !== 'aim' && mode !== 'roll' && mode !== 'wait')) return;
+  if (mode === 'wait' && TV.end != null && TV.clk > TV.end + 0.6) return;   // 끝난 뒤 조금만
+  TV.clk += rdt;
+  if (!TV.pins) TV.pins = Object.values(pinMeshes);
+  const m = ballMeshes[0], s = ballShadows[0], P = TV.pins, pa = new Float32Array(P.length * 8);
+  for (let i = 0; i < P.length; i++) { const p = P[i]; pa[i * 8] = p.visible ? 1 : 0; p.position.toArray(pa, i * 8 + 1); p.quaternion.toArray(pa, i * 8 + 4); }
+  const ba = new Float32Array(14);
+  if (m) { ba[0] = m.visible ? 1 : 0; m.position.toArray(ba, 1); m.quaternion.toArray(ba, 4); }
+  if (s) { ba[8] = s.visible ? 1 : 0; s.position.toArray(ba, 9); ba[12] = s.scale.x; ba[13] = s.material.opacity; }
+  let bw = null; try { bw = BOWLER.snap(); } catch (e) { }
+  TV.buf.push({ t: TV.clk, ba, pa, bw });
+  while (TV.buf.length > 2 && TV.buf[0].t < TV.clk - TV_KEEP) TV.buf.shift();
+}
+/* ---- 재생 ---- */
+const _tq = new THREE.Quaternion(), _tq2 = new THREE.Quaternion(), _tv = new THREE.Vector3(), _tl = new THREE.Vector3();
+function tvAt(t) {   // 기록 시간 t에서 앞뒤 두 장과 비율
+  const B = TV.buf, st = TV.st; let i = st.i;
+  if (i > 0 && B[i].t > t) i = 0;
+  while (i < B.length - 2 && B[i + 1].t <= t) i++;
+  st.i = i; const a = B[i], b = B[Math.min(i + 1, B.length - 1)];
+  return [a, b, b.t > a.t ? clamp((t - a.t) / (b.t - a.t), 0, 1) : 0];
+}
+function tvLerpQ(q, a, b, i, k) { _tq.fromArray(a, i); _tq2.fromArray(b, i); q.copy(_tq).slerp(_tq2, k); }
+function tvBallAt(t, out) { const [a, b, k] = tvAt(t); return out.fromArray(a.ba, 1).lerp(_tl.fromArray(b.ba, 1), k); }
+// 보이는 것 덮어쓰기(syncBall·BOWLER.update 뒤, 그리기 전)
+function tvPose() {
+  const st = TV.st, [a, b, k] = tvAt(st.t), m = ballMeshes[0], s = ballShadows[0];
+  if (m) { m.visible = a.ba[0] > 0; m.position.fromArray(a.ba, 1).lerp(_tl.fromArray(b.ba, 1), k); tvLerpQ(m.quaternion, a.ba, b.ba, 4, k); m.scale.setScalar(BALL_R); m.material = ballMat; }
+  if (s) { s.visible = a.ba[8] > 0; s.position.fromArray(a.ba, 9).lerp(_tl.fromArray(b.ba, 9), k); const sc = a.ba[12] + (b.ba[12] - a.ba[12]) * k; s.scale.set(sc, sc, 1); s.material.opacity = a.ba[13]; }
+  for (let i = 1; i < ballMeshes.length; i++) { ballMeshes[i].visible = false; ballShadows[i].visible = false; }
+  const P = TV.pins || [];
+  for (let i = 0; i < P.length; i++) { const p = P[i], o = i * 8; if (!a.pa || o >= a.pa.length) continue; p.visible = a.pa[o] > 0; p.position.fromArray(a.pa, o + 1).lerp(_tl.fromArray(b.pa, o + 1), k); tvLerpQ(p.quaternion, a.pa, b.pa, o + 4, k); }
+  for (const id in pinMeshes) if (!P.includes(pinMeshes[id])) pinMeshes[id].visible = false;
+  try { BOWLER.put(a.bw, b.bw, k); } catch (e) { }
+  ballView.active = false;
+}
+// 컷 목록: [카메라, 기록 시작, 끝, 재생 속도]
+function tvPlan() {
+  const B = TV.buf, t0 = B[0].t, tE = Math.min(B[B.length - 1].t, TV.end + 0.4), rel = TV.rel, hit = TV.hit, R = [];
+  const a0 = Math.max(t0, rel - 2.0), a1 = Math.min(tE, rel + 0.6);
+  R.push(['side', a0, a1, 1]);
+  if (hit != null && hit > a1) {
+    const c0 = Math.max(a1, hit - 0.32);
+    if (c0 - a1 > 0.35) R.push(['chase', a1, c0, 1.15]);
+    const c1 = Math.min(tE, hit + 0.8); R.push(['deck', c0, c1, 0.34]);
+    const d1 = Math.min(tE, hit + 2.3); if (d1 - c1 > 0.3) R.push(['high', c1, d1, 1]);
+  } else if (tE > a1 + 0.3) R.push(['chase', a1, Math.min(tE, a1 + 4.6), 1.15]);
+  return R.filter(c => c[2] > c[1]);
+}
+// 컷마다 카메라(레인 좌표 인치: x 가로, 높이 y, z = -레인 거리)
+function tvCam(rdt) {
+  const st = TV.st, c = st.plan[st.ci], H = settings.hand, u = clamp((st.t - c[1]) / Math.max(0.01, c[2] - c[1]), 0, 1);
+  const ball = tvBallAt(st.t, _tv), hz = -(LANE_LEN + 2);   // 헤드핀 근처
+  let pos, look, fov;
+  if (c[0] === 'side') {   // 파울 선 앞, 리턴기 반대쪽 낮은 곳에서 다가오는 볼러를 봐요(천천히 옆으로 흐름)
+    const [a] = tvAt(st.t), bx = a.bw ? a.bw[0] : ball.x, bz = a.bw ? a.bw[2] : 40;
+    const sd = -(BOWLER.retSide || -1);   // 리턴기 반대쪽(리턴기가 화면 앞을 가리지 않게)
+    pos = _tl.set(st.bx + sd * (64 - 12 * u), 26, -70 - 12 * u);
+    look = new THREE.Vector3(bx * 0.55 + ball.x * 0.45, 24, bz * 0.55 + ball.z * 0.45);
+    fov = 30;
+  } else if (c[0] === 'chase') {   // 공 뒤 위에서 따라가요
+    const want = new THREE.Vector3(ball.x * 0.85 - H * 8, 20 + 6 * u, ball.z + 78);
+    if (!st.cp || st.cut) st.cp = want.clone(); else st.cp.lerp(want, 1 - Math.exp(-6 * rdt));
+    pos = st.cp; look = new THREE.Vector3(ball.x * 0.6, 4, Math.max(hz - 30, ball.z - 150)); fov = 36;
+  } else if (c[0] === 'deck') {   // 핀 데크 옆 낮은 곳, 슬로 모션 · 살짝 밀고 들어가요
+    pos = _tl.set(-H * (27 - 3 * u), 13 + 2 * u, hz + 80 - 14 * u); look = new THREE.Vector3(H * 2, 7, hz - 16); fov = 46 - 4 * u;   // 옆벽(킥백) 안쪽 거터 위
+  } else {   // 높은 데크 컷: 위에서 핀 더미를 내려다봐요
+    pos = _tl.set(H * 12, 74 - 8 * u, hz + 96 - 24 * u); look = new THREE.Vector3(0, 0, hz - 20); fov = 40;
+  }
+  st.cut = false;
+  camera.position.copy(pos); camera.lookAt(look); camera.fov = fov; camera.updateProjectionMatrix();
+}
+function tvTick(rdt) {
+  const st = TV.st; if (!st || !TV.on) return;
+  if (session !== st.S || TV.buf.length < 2) { tvStop(true); return; }
+  let c = st.plan[st.ci];
+  st.t += rdt * c[3];
+  if (!st.boom && TV.hit != null && st.t >= TV.hit) { st.boom = true; audio.impact(clamp(TV.hitE, 0.3, 1), TV.hitX, 1); for (let i = 0; i < 3; i++) setTimeout(() => audio.clack(0.6 + 0.3 * Math.random(), TV.hitX, 'normal'), 60 + i * 90); haptic(20); }
+  if (st.t >= c[2]) {
+    if (st.ci + 1 >= st.plan.length) { st.t = c[2]; tvEnd(); }
+    else { st.ci++; c = st.plan[st.ci]; st.t = c[1]; st.cut = true; tvFlash(); }
+  }
+  $('#tvSlow').classList.toggle('on', c[3] < 0.6);
+  tvPose(); tvCam(rdt);
+}
+function tvFlash() { const f = $('#tvCut'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+// 시작: REPLAY 띠가 화면을 덮은 순간(0.28초) 재생으로 바꿔요
+function tvPlay(info, done) {
+  const plan = tvPlan(); if (!plan.length) { done(); return; }
+  const S = session, L = lastThrow, a = L && L.result && L.result.ana, e = a && a.entry;
+  $('#tvFrm').textContent = `${Math.min(S.fi + 1, S.n)}F`;
+  $('#tvTitle').textContent = info.title || '';
+  $('#tvStat').textContent = [L ? `${L.kmh.toFixed(1)} km/h` : '', L ? `${L.rpm} RPM` : '', e ? `진입 ${e.b.toFixed(1)}보드 · ${e.ang.toFixed(1)}°` : a && a.gutter ? '거터' : ''].filter(Boolean).join('  ·  ');
+  TV.st = { S, plan, ci: 0, t: plan[0][1], i: 0, bx: L ? L.params.x / IN : 0, done, ending: false, cut: true, boom: false };
+  tvStinger(() => { if (TV.st && TV.st.S === session) { TV.on = true; document.body.classList.add('tv-on'); $('#tvRep').hidden = false; } else { const d = TV.st && TV.st.done; TV.st = null; if (d) d(); } });
+}
+function tvEnd() {   // 끝(다 봤거나 건너뛰기): 띠가 덮은 순간 라이브로 돌아가요
+  const st = TV.st; if (!st || st.ending) return; st.ending = true;
+  audio.tick && audio.tick(0.5);
+  tvStinger(() => tvStop(false));
+}
+function tvStop(silent) {
+  const st = TV.st; TV.on = false; TV.st = null;
+  document.body.classList.remove('tv-on'); $('#tvRep').hidden = true; $('#tvSlow').classList.remove('on');
+  if (st && st.done && !silent) st.done();
+}
+function tvStinger(mid) {
+  const g = $('#tvStg'); g.hidden = false; g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
+  setTimeout(mid, reduceMotion ? 0 : 280);
+  clearTimeout(tvStinger.t); tvStinger.t = setTimeout(() => { g.hidden = true; g.classList.remove('go'); }, reduceMotion ? 10 : 700);
+}
+$('#tvRep').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tvEnd(); });
+$('#tvSkip').addEventListener('click', e => { e.stopPropagation(); tvEnd(); });
