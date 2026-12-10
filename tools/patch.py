@@ -1847,5 +1847,14 @@ rep("  const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.9, 1.8), accent); l
     "    if (document.fonts) document.fonts.ready.then(draw).catch(() => {});   // 글꼴이 늦게 오면 다시 그려요\n"
     "    const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 2, 6.6), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sign.position.set(0, 3.6, 0.82); psRake.add(sign); }\n")
 
+# 54) 첫 로고 화면 그림 → 다은 「맞스트라이크」 타이틀(2026-12-10 대표님 「처음 로고화면도 맞드라이브 같이 캐릭터가 역동적으로 볼링을 치는 스타일, 지금 구도는 좋음」)
+#   원본 images/p55c6e6/2026-12-10-matstrike-title.png(1080×1920) → game/assets/ui/title.webp(품질 86). 옛 PIN CRASH 그림(index.html 안 데이터)은 빼요
+repx(".titlebg{position:absolute;inset:0;background:url(data:image/jpeg;base64,", ") center top/cover no-repeat;",
+     ".titlebg{position:absolute;inset:0;background:#0e0330 url(assets/ui/title.webp) center top/100% auto no-repeat;")
+#   9:16보다 길쭉한 화면은 cover면 양옆(로고 「크」·공)이 잘려서 폭에 맞추고, 아래 남는 자리는 그림 맨 아래 색 #0e0330으로 이어요
+rep("@media (prefers-reduced-motion: reduce){.titlebg{animation:none}}",
+    "@media (min-aspect-ratio: 9/16){.titlebg{background-size:cover}}\n#title{background:#0e0330}\n@media (prefers-reduced-motion: reduce){.titlebg{animation:none}}")
+rep('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="preload" as="image" href="assets/ui/title.webp" type="image/webp">')
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
