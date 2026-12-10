@@ -1401,15 +1401,20 @@ const BOWLER = (() => {
       return a;
     },
     jumpPick() { B.jump = true; },   // 다음 내 차례: 리턴기 앞에서 바로 공 고르기(TV 리플레이 뒤)
-    put(a, b, k) {
+    put(a, b, k, a0, b1, r) {   // a0·b1·r(간격 비율)이 있으면 곡선(캣멀롬) 보간 — 슬로에서 툭툭 끊기지 않게(2026-12-10)
       if (!glb || !root || !a) return;
       const L = glb.list || (glb.list = Object.values(glb.bones)); if (!b || b.length !== a.length) { b = a; k = 0; }
-      const lp = (o, i) => o.set(a[i] + (b[i] - a[i]) * k, a[i + 1] + (b[i + 1] - a[i + 1]) * k, a[i + 2] + (b[i + 2] - a[i + 2]) * k);
-      const lq = (q, i) => { const s = a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] + a[i + 3] * b[i + 3] < 0 ? -1 : 1;
-        q.set(a[i] + (s * b[i] - a[i]) * k, a[i + 1] + (s * b[i + 1] - a[i + 1]) * k, a[i + 2] + (s * b[i + 2] - a[i + 2]) * k, a[i + 3] + (s * b[i + 3] - a[i + 3]) * k).normalize(); };
+      if (!a0 || a0.length !== a.length) a0 = a; if (!b1 || b1.length !== a.length) b1 = b;
+      const r0 = r ? r[0] : 0.5, r1 = r ? r[1] : 0.5, k2 = k * k, k3 = k2 * k, h1 = 2 * k3 - 3 * k2 + 1, h2 = k3 - 2 * k2 + k, h3 = -2 * k3 + 3 * k2, h4 = k3 - k2;
+      const cr = (p0, p1, p2, p3) => h1 * p1 + h2 * (p2 - p0) * r0 + h3 * p2 + h4 * (p3 - p1) * r1;
+      const lp = (o, i) => o.set(cr(a0[i], a[i], b[i], b1[i]), cr(a0[i + 1], a[i + 1], b[i + 1], b1[i + 1]), cr(a0[i + 2], a[i + 2], b[i + 2], b1[i + 2]));
+      const sg = (x, i) => x[i] * a[i] + x[i + 1] * a[i + 1] + x[i + 2] * a[i + 2] + x[i + 3] * a[i + 3] < 0 ? -1 : 1;
+      const lq = (q, i) => { const s0 = sg(a0, i), s2 = sg(b, i), s3 = sg(b1, i);
+        q.set(cr(s0 * a0[i], a[i], s2 * b[i], s3 * b1[i]), cr(s0 * a0[i + 1], a[i + 1], s2 * b[i + 1], s3 * b1[i + 1]), cr(s0 * a0[i + 2], a[i + 2], s2 * b[i + 2], s3 * b1[i + 2]), cr(s0 * a0[i + 3], a[i + 3], s2 * b[i + 3], s3 * b1[i + 3])).normalize(); };
       // 몸 방향은 각도 그대로 넣어요(2026-12-10 「리플레이 이후 캐릭터가 거꾸로」: 쿼터니언으로 넣으면 90°보다 많이 돈 방향이 x·z 180°로 풀려
-      //   남고, 평소 코드는 rotation.y만 바꾸니 그 뒤로 방향이 뒤집혀 보였어요)
-      const ang = (i) => a[i] + (Math.atan2(Math.sin(b[i] - a[i]), Math.cos(b[i] - a[i]))) * k;
+      //   남고, 평소 코드는 rotation.y만 바꾸니 그 뒤로 방향이 뒤집혀 보였어요). 이웃 각도는 a 기준 가까운 쪽으로 펴서 곡선
+      const un = (x, i) => a[i] + Math.atan2(Math.sin(x[i] - a[i]), Math.cos(x[i] - a[i]));
+      const ang = (i) => cr(un(a0, i), a[i], un(b, i), un(b1, i));
       lp(root.position, 0); root.rotation.set(ang(3), ang(4), ang(5)); lp(root.scale, 7);
       for (let i = 0; i < L.length; i++) { lp(L[i].position, 10 + i * 7); lq(L[i].quaternion, 13 + i * 7); }
       root.updateMatrixWorld(true);
