@@ -227,9 +227,10 @@ function tvCam(rdt) {
   } else if (c[0] === 'back') {   // 핀 바로 뒤(핀 머리 높이): 핀 사이로 공이 들어오고 핀이 카메라 쪽으로 튀어요
     pos = _tl.set(-H * 3, 15 + 2 * e, hz - 52 - 6 * e);
     look = new THREE.Vector3(ball.x * 0.15, 8, hz + 70); fov = 48;
-  } else {   // 핀 뒤 조금 위에서 데크와 레인을 넓게(끝)
-    pos = _tl.set(0, 30 + 4 * e, hz - 92 - 10 * e);
-    look = new THREE.Vector3(0, 3, hz + 150); fov = 44;
+  } else {   // 핀 뒤 위에서 핀 데크 전체와 양쪽 거터까지 넓게(끝, 2026-12-10 대표님 「전체 핀과 거터까지 시야에」)
+    //   세로 화면은 가로 화각이 좁아(fov 58이면 ±16°) 거터 바깥(±31인치)까지 담으려면 맨 뒷줄 핀에서 100인치 넘게 물러나야 해요
+    pos = _tl.set(0, 64 + 4 * e, hz - 140 - 6 * e);
+    look = new THREE.Vector3(0, 0, hz + 30); fov = 58;
   }
   st.cut = false;
   camera.position.copy(pos); camera.lookAt(look); camera.fov = fov; camera.updateProjectionMatrix();
