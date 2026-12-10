@@ -397,10 +397,12 @@ const BOWLER = (() => {
     const T2 = Math.PI * 2, YR = yawRet(), sg = -RET.side, dy = root.rotation.y - YR, yaw0 = YR + (B.react === 'cheer' ? sg * ((((sg * dy) % T2) + T2) % T2) : dy - T2 * Math.round(dy / T2));
     const k = B.pick = { st: 'come', t: 0, roll, x0: root.position.x, z0: root.position.z, yaw0, from: B.last ? Object.assign({}, B.last) : null, id: null, T: COME, put: !roll };   // put: 볼 교체 — 들고 있던 공을 들고 가서 받침에 내려놓고 골라요
     // 리그에서 옆 레인으로 옮겨 오면: 걸어오지 않고 새 레인 리턴기 앞에 바로 서 있어요(2026-12-09 대표님 「내 캐릭터도 걸어서 레인 바꾸는 애니메이션 제거」)
-    if (B.cross) {
-      B.cross = false;
+    // TV 리플레이가 끝난 뒤(B.jump)도 같아요 — 걸어오는 시간(come) 없이 바로 공 고르기(2026-12-10 「리플레이가 끝났을 때는 캐릭터가 공 고르는 순간으로」)
+    if (B.cross || B.jump) {
+      if (B.jump) k.t = k.T;
+      B.cross = B.jump = false;
       const px = RET.RX - RET.side * 17, pz = pickZ();
-      root.position.x = k.x0 = px; root.position.z = k.z0 = pz; root.rotation.y = k.yaw0 = YR; k.from = null;
+      root.position.x = k.x0 = px; root.position.z = k.z0 = pz; root.rotation.set(0, k.yaw0 = YR, 0); k.from = null;
     }
   }
   const pickZ = () => (slotZ(0) + slotZ(Math.max(0, RACK.ids.length - 1))) / 2 + 1;   // 받침 앞에 서는 자리(z)
@@ -1394,17 +1396,21 @@ const BOWLER = (() => {
     snap() {
       if (!glb || !root) return null;
       const L = glb.list || (glb.list = Object.values(glb.bones)), a = new Float32Array(10 + L.length * 7);
-      root.position.toArray(a, 0); root.quaternion.toArray(a, 3); root.scale.toArray(a, 7);
+      root.position.toArray(a, 0); a[3] = root.rotation.x; a[4] = root.rotation.y; a[5] = root.rotation.z; root.scale.toArray(a, 7);   // 몸 방향은 쿼터니언이 아니라 각도로(아래 put)
       for (let i = 0; i < L.length; i++) { L[i].position.toArray(a, 10 + i * 7); L[i].quaternion.toArray(a, 13 + i * 7); }
       return a;
     },
+    jumpPick() { B.jump = true; },   // 다음 내 차례: 리턴기 앞에서 바로 공 고르기(TV 리플레이 뒤)
     put(a, b, k) {
       if (!glb || !root || !a) return;
       const L = glb.list || (glb.list = Object.values(glb.bones)); if (!b || b.length !== a.length) { b = a; k = 0; }
       const lp = (o, i) => o.set(a[i] + (b[i] - a[i]) * k, a[i + 1] + (b[i + 1] - a[i + 1]) * k, a[i + 2] + (b[i + 2] - a[i + 2]) * k);
       const lq = (q, i) => { const s = a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] + a[i + 3] * b[i + 3] < 0 ? -1 : 1;
         q.set(a[i] + (s * b[i] - a[i]) * k, a[i + 1] + (s * b[i + 1] - a[i + 1]) * k, a[i + 2] + (s * b[i + 2] - a[i + 2]) * k, a[i + 3] + (s * b[i + 3] - a[i + 3]) * k).normalize(); };
-      lp(root.position, 0); lq(root.quaternion, 3); lp(root.scale, 7);
+      // 몸 방향은 각도 그대로 넣어요(2026-12-10 「리플레이 이후 캐릭터가 거꾸로」: 쿼터니언으로 넣으면 90°보다 많이 돈 방향이 x·z 180°로 풀려
+      //   남고, 평소 코드는 rotation.y만 바꾸니 그 뒤로 방향이 뒤집혀 보였어요)
+      const ang = (i) => a[i] + (Math.atan2(Math.sin(b[i] - a[i]), Math.cos(b[i] - a[i]))) * k;
+      lp(root.position, 0); root.rotation.set(ang(3), ang(4), ang(5)); lp(root.scale, 7);
       for (let i = 0; i < L.length; i++) { lp(L[i].position, 10 + i * 7); lq(L[i].quaternion, 13 + i * 7); }
       root.updateMatrixWorld(true);
     },

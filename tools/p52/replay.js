@@ -68,9 +68,11 @@ function tvCam(rdt) {
   if (c[0] === 'side') {   // 파울 선 앞, 리턴기 반대쪽 낮은 곳에서 다가오는 볼러를 봐요(천천히 옆으로 흐름)
     const [a] = tvAt(st.t), bx = a.bw ? a.bw[0] : ball.x, bz = a.bw ? a.bw[2] : 40;
     const sd = -(BOWLER.retSide || -1);   // 리턴기 반대쪽(리턴기가 화면 앞을 가리지 않게)
-    pos = _tl.set(st.bx + sd * (64 - 12 * u), 26, -70 - 12 * u);
-    look = new THREE.Vector3(bx * 0.55 + ball.x * 0.45, 24, bz * 0.55 + ball.z * 0.45);
-    fov = 30;
+    const rk = tvRelK(st.t), rp = TV.rel != null ? tvBallAt(TV.rel, new THREE.Vector3()) : ball;   // 놓는 순간: 공을 놓는 자리(굴러가는 공이 아니라)를 보고 살짝 당겨요
+    pos = _tl.set(st.bx + sd * (64 - 12 * u), 26 - 4 * rk, -70 - 12 * u);
+    const w = 0.45 + 0.2 * rk, bxz = st.t < (TV.rel || 0) ? ball : rp;
+    look = new THREE.Vector3(bx * (1 - w) + bxz.x * w, 24 - 7 * rk, bz * (1 - w) + bxz.z * w);
+    fov = 30 - 4 * rk;
   } else if (c[0] === 'chase') {   // 공 뒤 위에서 따라가요
     const want = new THREE.Vector3(ball.x * 0.85 - H * 8, 20 + 6 * u, ball.z + 78);
     if (!st.cp || st.cut) st.cp = want.clone(); else st.cp.lerp(want, 1 - Math.exp(-6 * rdt));
@@ -87,15 +89,24 @@ function tvTick(rdt) {
   const st = TV.st; if (!st || !TV.on) return;
   if (session !== st.S || TV.buf.length < 2) { tvStop(true); return; }
   let c = st.plan[st.ci];
-  st.t += rdt * c[3];
+  st.t += rdt * tvSpeed(c, st.t);
   if (!st.boom && TV.hit != null && st.t >= TV.hit) { st.boom = true; audio.impact(clamp(TV.hitE, 0.3, 1), TV.hitX, 1); for (let i = 0; i < 3; i++) setTimeout(() => audio.clack(0.6 + 0.3 * Math.random(), TV.hitX, 'normal'), 60 + i * 90); haptic(20); }
   if (st.t >= c[2]) {
     if (st.ci + 1 >= st.plan.length) { st.t = c[2]; tvEnd(); }
     else { st.ci++; c = st.plan[st.ci]; st.t = c[1]; st.cut = true; tvFlash(); }
   }
-  $('#tvSlow').classList.toggle('on', c[3] < 0.6);
+  $('#tvSlow').classList.toggle('on', tvSpeed(c, st.t) < 0.6);
   tvPose(); tvCam(rdt);
 }
+// 컷 재생 속도. 릴리스 컷은 걸음을 천천히(×0.7), 공을 놓는 순간 앞뒤는 슬로 모션(×0.3)으로 부드럽게 늦춰요
+//   (2026-12-10 대표님 「스텝을 좀 더 천천히, 던질 때 릴리즈 하는 걸 잘 보이게」)
+const TV_REL = { walk: 0.7, slow: 0.3, pre: 0.55, post: 0.35, ease: 0.25 };
+function tvRelK(t) {   // 0(걸음) ~ 1(놓는 순간 슬로)
+  const r = TV.rel, R = TV_REL; if (r == null) return 0;
+  const d = t < r ? (r - R.pre) - t : t - (r + R.post);   // 슬로 구간 밖으로 나간 만큼(안이면 음수)
+  return d <= 0 ? 1 : d >= R.ease ? 0 : 1 - d / R.ease;
+}
+function tvSpeed(c, t) { if (c[0] !== 'side') return c[3]; const k = tvRelK(t); return TV_REL.walk + (TV_REL.slow - TV_REL.walk) * k; }
 function tvFlash() { const f = $('#tvCut'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 // 시작: REPLAY 띠가 화면을 덮은 순간(0.28초) 재생으로 바꿔요
 function tvPlay(info, done) {
@@ -115,7 +126,12 @@ function tvEnd() {   // 끝(다 봤거나 건너뛰기): 띠가 덮은 순간 �
 function tvStop(silent) {
   const st = TV.st; TV.on = false; TV.st = null;
   document.body.classList.remove('tv-on'); $('#tvRep').hidden = true; $('#tvSlow').classList.remove('on');
-  if (st && st.done && !silent) st.done();
+  if (st && st.done && !silent) {
+    st.done();
+    // 리플레이가 끝나면 핀세터를 기다리지 않고 캐릭터가 리턴기 앞에서 공을 고르는 순간으로 가요(2026-12-10 대표님)
+    //   핀은 startRoll이 새 랙으로 세워요. 토너먼트 상대 차례(afterSweep)·경기 끝은 원래대로
+    if (session === st.S && mode === 'sweep' && !st.S.afterSweep) { BOWLER.jumpPick(); sweepT = 0; finishSweep(); }
+  }
 }
 function tvStinger(mid) {
   const g = $('#tvStg'); g.hidden = false; g.classList.remove('go'); void g.offsetWidth; g.classList.add('go');
