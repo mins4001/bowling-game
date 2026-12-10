@@ -1831,20 +1831,20 @@ for a, b in [('content="Pin Crash"', 'content="MatStrike"'), ('<title>핀 크래
              ('PIN CRASH LANES', 'MATSTRIKE LANES'), ('PIN CRASH', 'MATSTRIKE')]:
     repall(a, b)
 assert 'PIN CRASH' not in s and '핀 크래시' not in s and 'Pin Crash' not in s
-# 53-2 핀세터 스위프(핀 치우는 가로 판) 앞면에 게임 이름. 옆 레인 스위프는 psRake를 복제해서 같이 보여요
+# 53-2 핀세터 스위프(핀 치우는 가로 판) 앞면 이름판 → 54-2(2026-12-10 대표님 「가로판 폰트 스타일 대신 그냥 기버터 로고」)로 GiverTUR 로고. 옆 레인 스위프는 psRake를 복제해서 같이 보여요
 rep("  const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.9, 1.8), accent); lip.position.y = 7.3; psRake.add(lip);\n",
     "  const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.9, 1.8), accent); lip.position.y = 7.3; psRake.add(lip);\n"
     "  { const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 116 }), g = c.getContext('2d'), w = c.width, h = c.height, tex = new THREE.CanvasTexture(c);   // 스위프 앞면 이름판(2026-12-10 대표님)\n"
     "    const draw = () => {\n"
     "      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2b2340'); bg.addColorStop(1, '#16121f'); g.fillStyle = bg; g.fillRect(0, 0, w, h);\n"
-    "      g.fillStyle = '#ff3d9a'; g.fillRect(0, h - 8, w, 8); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, 4);\n"
-    "      const tx = w / 2, ty = h / 2 + 2, tg = g.createLinearGradient(0, ty - 34, 0, ty + 34); tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.55, '#ffd1e8'); tg.addColorStop(1, '#ff4fa8');\n"
-    "      g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = \"italic 900 74px 'IBM Plex Sans KR', sans-serif\"; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = '#0c0614'; g.strokeText('맞스트라이크', tx, ty); g.fillStyle = tg; g.fillText('맞스트라이크', tx, ty);\n"
-    "      g.font = \"900 22px 'Bungee', sans-serif\"; g.fillStyle = '#ffd84a'; g.textAlign = 'left'; g.fillText('MATSTRIKE', 22, h / 2); g.textAlign = 'right'; g.fillText('MATSTRIKE', w - 22, h / 2);\n"
-    "      tex.needsUpdate = true;\n"
+    "      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, w, 4);\n"
     "    };\n"
+    "    const white = img => { const k = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }), q = k.getContext('2d'); q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffffff'; q.fillRect(0, 0, k.width, k.height); return k; };\n"
+    "    const ld = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });\n"
+    "    Promise.all([ld(PIN_LOGO.icon), ld(PIN_LOGO.text)]).then(([ic, tx]) => { if (!ic || !tx) return;   // GiverTUR 로고(핀과 같은 그림, 54-2): 아이콘 옆에 글자, 흰색\n"
+    "      draw(); const ih = 78, iw = ih * ic.width / ic.height, th = 34, tw = th * tx.width / tx.height, gap = 34, x0 = (w - iw - gap - tw) / 2;\n"
+    "      g.drawImage(white(ic), x0, (h - ih) / 2, iw, ih); g.drawImage(white(tx), x0 + iw + gap, (h - th) / 2, tw, th); tex.needsUpdate = true; });\n"
     "    draw(); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;\n"
-    "    if (document.fonts) document.fonts.ready.then(draw).catch(() => {});   // 글꼴이 늦게 오면 다시 그려요\n"
     "    const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 2, 6.6), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); sign.position.set(0, 3.6, 0.82); psRake.add(sign); }\n")
 
 # 54) 첫 로고 화면 그림 → 다은 「맞스트라이크」 타이틀(2026-12-10 대표님 「처음 로고화면도 맞드라이브 같이 캐릭터가 역동적으로 볼링을 치는 스타일, 지금 구도는 좋음」)
