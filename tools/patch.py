@@ -1765,6 +1765,10 @@ rep('    <div id="banner"><div class="big" id="bBig"></div><div class="sub" id="
     '<div class="tv-l3"><b id="tvTitle"></b><span id="tvStat"></span></div>'
     '<button class="tv-skip" id="tvSkip">건너뛰기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/></svg></button><div class="tv-cut" id="tvCut"></div></div>\n'
     '    <div id="tvStg" hidden aria-hidden="true"><div class="tv-band"><b>PIN CRASH</b><i>REPLAY</i></div></div>\n')
+# 52-2 리플레이 중엔 레인 판자에 비치는 천장 조명 줄(광택 셰이더의 lt)을 꺼요(2026-12-10 대표님 「리플레이에서 조명 보드에 안 보이게」). REFL.lt 0 = 끔
+rep("const REFL = { rT: { value: null }, rM: null, rOn: { value: 0 }, mats: [] };", "const REFL = { rT: { value: null }, rM: null, rOn: { value: 0 }, lt: { value: 1 }, mats: [] };")
+rep("sh.uniforms.uRefl = REFL.rOn; pc(sh); sh.fragmentShader = 'uniform sampler2D tRefl;\\nuniform mat4 reflM;\\nuniform float uRefl;\\n'", "sh.uniforms.uRefl = REFL.rOn; sh.uniforms.uLt = REFL.lt; pc(sh); sh.fragmentShader = 'uniform sampler2D tRefl;\\nuniform mat4 reflM;\\nuniform float uRefl;\\nuniform float uLt;\\n'")
+rep("lt * 1.5 * F * vec3(1.0, 0.95, 0.85)", "lt * uLt * 1.5 * F * vec3(1.0, 0.95, 0.85)")
 rep('/* ================= 투구 ================= */\nfunction throwBall(p) {', _P52('replay.js') + '\n\n/* ================= 투구 ================= */\nfunction throwBall(p) {')
 rep("  if (session.tour) try { tourSave(); } catch (e) {}\n}", "  if (session.tour) try { tourSave(); } catch (e) {}\n  tvReset();   // TV 리플레이: 이번 투구 차례부터 새로 기록(52)\n}")
 rep("  BOWLER.released(curStyle(), ballX, settings.hand);\n  beginRoll(false);", "  BOWLER.released(curStyle(), ballX, settings.hand);\n  tvMark('rel');\n  beginRoll(false);")
