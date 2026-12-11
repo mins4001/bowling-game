@@ -446,8 +446,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--alley);color:var
 .pat .pt em{font-style:normal;font-size:calc(10px*var(--u));font-weight:700;opacity:.6;white-space:nowrap}
 .pat.sel{outline:calc(3px*var(--u)) solid #ff5a4e;outline-offset:calc(2px*var(--u))}
 .pat.locked{background:#403126;color:#846e5e;border-color:#524236;box-shadow:none;cursor:default}
-.oilsvg{width:100%;height:calc(30px*var(--u));display:block;background:#efb05c;border-radius:calc(4px*var(--u))}
-.oilsvg rect{fill:#ffa83c;fill-opacity:.75}
+.oilsvg{width:100%;height:calc(30px*var(--u));display:block;background:#f7d794;border-radius:calc(4px*var(--u));box-shadow:inset 0 0 0 calc(1.5px*var(--u)) rgba(38,28,20,.22)}
+.oilsvg rect{fill:#ee6200;shape-rendering:crispEdges}
 .pat.locked .oilsvg{opacity:.3}
 .lockline{display:flex;align-items:center;gap:calc(4px*var(--u));font-size:calc(10px*var(--u));font-weight:700}
 .lk{width:calc(12px*var(--u));height:calc(12px*var(--u));flex:none}
@@ -8674,7 +8674,7 @@ let setup = { kind: 'game', sub: 'free', pattern: settings.lastPat || 'house', b
 function oilSvg(p) {
   const P = PATTERNS[p], W = 120, H = 34;
   let bars = '';
-  for (let b = 1; b <= 39; b++) { const a = P.amount(b), x = W - b * (W / 39); bars += `<rect x="${x.toFixed(1)}" y="${(H - a * H).toFixed(1)}" width="${(W / 39 - 0.4).toFixed(2)}" height="${(a * H).toFixed(1)}"/>`; }
+  for (let b = 1; b <= 39; b++) { const a = P.amount(b), x = W - b * (W / 39); bars += `<rect x="${x.toFixed(1)}" y="${(H - a * H).toFixed(1)}" width="${(W / 39 + 0.05).toFixed(2)}" height="${(a * H).toFixed(1)}"/>`; }
   return `<svg class="oilsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${bars}</svg>`;
 }
 const ownedBalls = () => Object.keys(BALLS).filter(ownsBall);

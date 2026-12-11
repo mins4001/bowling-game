@@ -2000,5 +2000,12 @@ warm_in('<linearGradient id="rtTray"', '<rect x="108" y="104" width="84" height=
 warm_in("const bagCard = `", "\n")
 warm_in("const el = $('#gradeUp'), N = STAGES[meta.stage], col = [", "]")
 
+# 57) 오일 패턴 미리보기 대비(2026-12-11 대표님 「패턴이 안 보임」): 원래 나무색(#efb05c) 위 파란 오일(#3c96ff)이었는데
+#   56의 CSS 일괄 변환으로 오일이 주황(#ffa83c)이 돼 바탕과 같은 색이 됐어요 → 레인은 팔레트 크림, 오일은 팔레트 진주황 + 얇은 테
+rep(".oilsvg{width:100%;height:calc(30px*var(--u));display:block;background:#efb05c;border-radius:calc(4px*var(--u))}\n.oilsvg rect{fill:#ffa83c;fill-opacity:.75}",
+    ".oilsvg{width:100%;height:calc(30px*var(--u));display:block;background:#f7d794;border-radius:calc(4px*var(--u));box-shadow:inset 0 0 0 calc(1.5px*var(--u)) rgba(38,28,20,.22)}\n.oilsvg rect{fill:#ee6200;shape-rendering:crispEdges}")
+#   막대 사이 0.4 틈이 크림색 세로줄로 보여서 막대를 붙여요(한 덩어리 오일 모양)
+rep('width="${(W / 39 - 0.4).toFixed(2)}"', 'width="${(W / 39 + 0.05).toFixed(2)}"')
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
