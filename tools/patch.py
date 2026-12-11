@@ -1902,5 +1902,91 @@ rep('</style>', """/* 55 리플레이 맞스트라이크 스타일 */
 rep("gut.rotation.x = -Math.PI / 2; gut.position.set(side * (half + GUT / 2), 0, -(lenG / 2)); gut.receiveShadow = true; kit.add(gut);",
     "gut.rotation.x = -Math.PI / 2; gut.scale.z = PHYS.GUT_D / PHYS.IN / (GUT / 2); gut.position.set(side * (half + GUT / 2), 0, -(lenG / 2)); gut.receiveShadow = true; kit.add(gut);")
 
+# 56) 색 체계를 대표님 팔레트로(2026-12-11 「로고페이지 및 인게임 디자인, 아이콘 등을 위 색상 조합으로. 보라 느낌이 아닌 레퍼런스 이미지 느낌으로」)
+#   팔레트 #FBA17E 살몬 · #F7D794 크림 · #FF9A00 주황 · #EE6200 진주황. 그림(아이콘·로고·첫 화면·홈 배경)은 tools/warm_recolor.py로 같은 규칙
+#   규칙: 파랑·보라·분홍 색상(185~350°)만 주황 쪽으로 돌림(하늘→주황 36°, 보라→진주황 22°, 분홍→살몬 17°, 분홍은 채도 덜어냄),
+#         빨강·주황·노랑·초록·흰·검정은 그대로. 공·유니폼·신발·등급 색 같은 아이템 고유색, 구글 로고는 안 건드림
+import colorsys
+_WS, _WD, _WT = [185, 215, 250, 290, 325, 350], [36, 33, 27, 22, 17, 12], [1, 1, 1, .95, .62, .7]
+def _interp(x, xs, ys):
+    if x <= xs[0]: return ys[0]
+    for i in range(1, len(xs)):
+        if x <= xs[i]: return ys[i-1] + (ys[i] - ys[i-1]) * (x - xs[i-1]) / (xs[i] - xs[i-1])
+    return ys[-1]
+def warm_rgb(r, g, b):
+    h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255); h *= 360
+    w = min(max((h - 160) / 25, 0), 1) * min(max((358 - h) / 8, 0), 1)
+    if w <= 0: return r, g, b
+    t = _interp(h, _WS, _WD)
+    nh = (h + w * (((t - h + 180) % 360) - 180)) % 360
+    ns = sat * (1 - w + w * _interp(h, _WS, _WT)) * (1 - 0.18 * w * (v < 0.35))
+    R, G, B = colorsys.hsv_to_rgb(nh / 360, ns, v)
+    return round(R * 255), round(G * 255), round(B * 255)
+def _whex(m):
+    p, hx = m.group(1), m.group(2)
+    if len(hx) == 3: hx = ''.join(c * 2 for c in hx)
+    r, g, b = warm_rgb(int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16))
+    return f'{p}{r:02x}{g:02x}{b:02x}'
+def _wrgba(m):
+    r, g, b = warm_rgb(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    return f'{m.group(1)}{r},{g},{b}'
+def warm_txt(t):
+    t = re.sub(r'(#)([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])', _whex, t)
+    t = re.sub(r'(0x)([0-9a-fA-F]{6})(?![0-9a-zA-Z])', _whex, t)
+    return re.sub(r'(rgba?\()\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)', _wrgba, t)
+def warm_in(a, b):   # a로 시작해 b로 끝나는 덩어리(처음 1곳)의 색을 바꿔요
+    global s
+    i = s.find(a); assert i >= 0, ('warm_in', a[:60]); j = s.find(b, i + len(a)); assert j >= 0, ('warm_in end', b[:60]); j += len(b)
+    s = s[:i] + warm_txt(s[i:j]) + s[j:]
+#   ① CSS 전체(아이템 고유색: 공 종류 표시 --tc, 희귀도 --rare는 그대로)
+_st0, _st1 = s.index('<style>'), s.index('</style>')
+_css = s[_st0:_st1]
+_keep = re.findall(r'\.shopcard\.t-[\w-]+\{--tc:#[0-9a-fA-F]+\}|--rare:#[0-9a-fA-F]+', _css)
+for k, v in enumerate(_keep): _css = _css.replace(v, f'@@KEEP{k}@@', 1)
+_css = warm_txt(_css)
+for k, v in enumerate(_keep): _css = _css.replace(f'@@KEEP{k}@@', v, 1)
+s = s[:_st0] + _css + s[_st1:]
+#   첫 화면 그림 아래 빈자리 색 = 바뀐 그림 맨 아래 색
+s, _n = re.subn(r'\.titlebg\{position:absolute;inset:0;background:#[0-9a-f]{6} url\(assets/ui/title\.webp\)', '.titlebg{position:absolute;inset:0;background:#301c0b url(assets/ui/title.webp)', s); assert _n == 1
+s, _n = re.subn(r'#title\{background:#[0-9a-f]{6}\}', '#title{background:#301c0b}', s); assert _n == 1
+rep('<meta name="theme-color" content="#160f24">', '<meta name="theme-color" content="#241a13">')
+#   ② 3D: 외곽선 먹색·공 외곽선·장면 바탕·훅 선·뒤 네온·레인 표시
+warm_in("uniforms: { thick: { value: th }, color: { value: new THREE.Color(0x1b1026) } }", ')')
+warm_in('outlineBallMat.uniforms.color.value.set(0x2a1d36)', ')')
+warm_in('scene.background = new THREE.Color(0x0b0a0d);', 'scene.fog = new THREE.Fog(0x0b0a0d, 700, 1800);')
+warm_in('hookLine = new THREE.Line(', ';')
+warm_in('backNeonMat = new THREE.MeshBasicMaterial({ color: 0xff3fb4', ';')
+warm_in("drawMarks(g, '#3ff0ff');", "g.fillStyle = '#ff3fb4';")
+#   리플레이 전환 띠: 바뀐 짙은 갈색은 탁해서, 가운데를 팔레트 진주황 → 주황으로 밝게 · 가장자리 크림 · 줄무늬 크림
+rep("</style>", """/* 56 리플레이 띠 팔레트 */
+.tv-band{background:linear-gradient(90deg,#fba17e 0 2.6%,#f7d794 2.6% 3.1%,#c94f00 3.1%,#ee6200 22%,#ff9a00 50%,#ee6200 78%,#c94f00 96.9%,#f7d794 96.9% 97.4%,#fba17e 97.4%)}
+.tv-band::before{background:repeating-linear-gradient(180deg,transparent 0 calc(23px*var(--u)),rgba(247,215,148,.28) calc(23px*var(--u)) calc(25px*var(--u)),transparent calc(25px*var(--u)) calc(61px*var(--u)),rgba(255,255,255,.14) calc(61px*var(--u)) calc(62px*var(--u)))}
+.tv-band::after{background:radial-gradient(closest-side,rgba(255,240,200,.5),transparent)}
+.tv-band i{background:linear-gradient(100deg,#fba17e,#ee6200)}
+</style>""")
+#   ③ 볼링장 틀(기본 색)·분위기 LOOKS(혼자하기 보라 → 주황 갈색, 대전 파랑 → 호박빛, 랭크 자홍 → 진주황)
+warm_in('const dark = TM({ color: 0x4a2f78 })', 'const wallMat = TM({ color: 0x2a1a44 })')
+warm_in('const LOOKS = [', '\n];')
+#   랭크 경기장: 무지개처럼 색이 한 바퀴 돌던 네온을 팔레트 안(진주황~주황~살몬)에서만 흐르게
+rep("neonMat.color.copy(_lc.setHSL((0.86 + s * 0.05) % 1, 1, 0.58));", "neonMat.color.copy(_lc.setHSL(0.06 + 0.035 * Math.sin(s * 0.6), 1, 0.56));")
+rep("backNeonMat.color.copy(_lc.setHSL((0.1 + s * 0.05) % 1, 1, 0.56));", "backNeonMat.color.copy(_lc.setHSL(0.09 + 0.025 * Math.sin(s * 0.8 + 1), 1, 0.56));")
+rep("if (ALLEY) ALLEY.glowMat.color.copy(_lc.setHSL((0.86 + s * 0.05 + 0.5) % 1, 1, 0.6));", "if (ALLEY) ALLEY.glowMat.color.copy(_lc.setHSL(0.04 + 0.03 * Math.sin(s * 0.6 + 2), 1, 0.62));")
+#   ④ 점수판·핀세터 이름판 바탕, 대신 쓰는 도형 캐릭터 옷, 수건 줄
+warm_in("const gr = g.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, '#16121c')", ';')
+warm_in("bg.addColorStop(0, '#2b2340'); bg.addColorStop(1, '#16121f');", ';')
+warm_in('shirt = TM({ color: 0x7b2fc9 })', ')')
+warm_in('cloth = 0xf4efe4, band = 0x7b2fc9', ',')
+#   ⑤ 리플레이 배경 볼링장(네온·벽·TV·간판·의자·장식 공)
+warm_in("box(XW, 4, 3, TM({ color: 0x2a2232 })", "BC = [")
+#   ⑥ 화면 그림: 시상 그림·꽃가루, 홈 아이콘 색 띠, 리턴기 그림, 가방 카드, 등급 올라감 꽃가루
+warm_in("medal: c => `<svg", "\n")
+warm_in("const col = tier === 1 ? '#ffd84a'", "\n")
+warm_in("const nConf = still ? 0 :", "\n")
+warm_in("${ico('rankboard', '#f3b22a'", "\n")
+warm_in("${ico('quick', '#4aa3ff'", "\n")
+warm_in('<linearGradient id="rtTray"', '<rect x="108" y="104" width="84" height="12" rx="6" fill="#1b1026"/>')
+warm_in("const bagCard = `", "\n")
+warm_in("const el = $('#gradeUp'), N = STAGES[meta.stage], col = [", "]")
+
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
