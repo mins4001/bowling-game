@@ -1947,8 +1947,8 @@ _css = warm_txt(_css)
 for k, v in enumerate(_keep): _css = _css.replace(f'@@KEEP{k}@@', v, 1)
 s = s[:_st0] + _css + s[_st1:]
 #   첫 화면 그림 아래 빈자리 색 = 바뀐 그림 맨 아래 색
-s, _n = re.subn(r'\.titlebg\{position:absolute;inset:0;background:#[0-9a-f]{6} url\(assets/ui/title\.webp\)', '.titlebg{position:absolute;inset:0;background:#301c0b url(assets/ui/title.webp)', s); assert _n == 1
-s, _n = re.subn(r'#title\{background:#[0-9a-f]{6}\}', '#title{background:#301c0b}', s); assert _n == 1
+s, _n = re.subn(r'\.titlebg\{position:absolute;inset:0;background:#[0-9a-f]{6} url\(assets/ui/title\.webp\)', '.titlebg{position:absolute;inset:0;background:#350805 url(assets/ui/title.webp)', s); assert _n == 1
+s, _n = re.subn(r'#title\{background:#[0-9a-f]{6}\}', '#title{background:#350805}', s); assert _n == 1
 rep('<meta name="theme-color" content="#160f24">', '<meta name="theme-color" content="#241a13">')
 #   ② 3D: 외곽선 먹색·공 외곽선·장면 바탕·훅 선·뒤 네온·레인 표시
 warm_in("uniforms: { thick: { value: th }, color: { value: new THREE.Color(0x1b1026) } }", ')')
@@ -1957,6 +1957,16 @@ warm_in('scene.background = new THREE.Color(0x0b0a0d);', 'scene.fog = new THREE.
 warm_in('hookLine = new THREE.Line(', ';')
 warm_in('backNeonMat = new THREE.MeshBasicMaterial({ color: 0xff3fb4', ';')
 warm_in("drawMarks(g, '#3ff0ff');", "g.fillStyle = '#ff3fb4';")
+#   다은 새 그림(2026-12-11 「필터 입힌 것 같음, 같은 색상으로 새로 제작」, tools/mk_ui_warm.py)에 맞춘 화면
+#   하위 화면(#menu 하위 목록·#setup·#records·#bag·#results·#info·#shop·#online·#settings·#tour·#cupRes)은 단색 짙은 갈색이라 홈과 따로 놀아서 → 홈 배경 그림을 짙은 적갈색으로 눌러 깔아요
+#   창(.overlay)은 무채색 검정 반투명 → 적갈색. 홈의 밝은 주황 바탕 위 노란 글씨(코인·미션)는 안 보여서 짙은 알약·크림 글씨로
+rep("</style>", """/* 57 새 그림에 맞춘 화면 */
+#menu:not(.hm),#setup,#records,#bag,#results,#info,#shop,#online,#settings,#tour,#cupRes{background:linear-gradient(180deg,rgba(92,28,4,.8),rgba(52,12,2,.93) 45%,#2c0902),url(assets/ui/home-bg.webp) center top/cover no-repeat,#2c0902}
+.overlay{background:rgba(44,11,2,.9)}
+.shtop{background:rgba(78,22,4,.95)}
+#menu.hm .coin{background:rgba(52,14,2,.62);border-radius:999px;padding:calc(3px*var(--u)) calc(10px*var(--u)) calc(3px*var(--u)) calc(6px*var(--u));color:#ffe9a8}
+.hl-t em{color:#fff4e0;text-shadow:0 calc(1.5px*var(--u)) 0 var(--ink2)}
+</style>""")
 #   리플레이 전환 띠: 바뀐 짙은 갈색은 탁해서, 가운데를 팔레트 진주황 → 주황으로 밝게 · 가장자리 크림 · 줄무늬 크림
 rep("</style>", """/* 56 리플레이 띠 팔레트 */
 .tv-band{background:linear-gradient(90deg,#fba17e 0 2.6%,#f7d794 2.6% 3.1%,#c94f00 3.1%,#ee6200 22%,#ff9a00 50%,#ee6200 78%,#c94f00 96.9%,#f7d794 96.9% 97.4%,#fba17e 97.4%)}
@@ -1964,6 +1974,8 @@ rep("</style>", """/* 56 리플레이 띠 팔레트 */
 .tv-band::after{background:radial-gradient(closest-side,rgba(255,240,200,.5),transparent)}
 .tv-band i{background:linear-gradient(100deg,#fba17e,#ee6200)}
 </style>""")
+#   홈 숨 쉬는 빛: 다은 새 홈 배경(2026-12-11)은 핀 데크가 세로 34% → 빛 중심도 거기로
+rep("#menu.hm::after{background-image:url(assets/ui/home-glow.webp);transform-origin:50% 22%;", "#menu.hm::after{background-image:url(assets/ui/home-glow.webp);transform-origin:50% 34%;")
 #   ③ 볼링장 틀(기본 색)·분위기 LOOKS(혼자하기 보라 → 주황 갈색, 대전 파랑 → 호박빛, 랭크 자홍 → 진주황)
 warm_in('const dark = TM({ color: 0x4a2f78 })', 'const wallMat = TM({ color: 0x2a1a44 })')
 warm_in('const LOOKS = [', '\n];')
